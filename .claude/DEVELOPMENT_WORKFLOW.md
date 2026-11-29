@@ -2,31 +2,77 @@
 
 This document describes the complete development process for the Perla V2 project. Follow this workflow for every feature and bug fix.
 
+---
+
+## 🇮🇱 ⚠️ HEBREW LANGUAGE REQUIREMENT ⚠️
+
+**IMPORTANT:** All development work in this project MUST use Hebrew (עברית) for:
+- ✅ GitHub issue titles and descriptions
+- ✅ GitHub PR titles and descriptions
+- ✅ GitHub issue comments
+- ✅ Commit messages (Hebrew optional, but recommended)
+- ✅ Cucumber feature files (已 required)
+- ✅ All documentation in this project
+
+This ensures consistency and that the Hebrew-language development team can fully understand and review all work.
+
+**Example Issue Title (Hebrew):**
+```
+תכונה: שירות הזדהות מרכזי עם JWT
+באג: תיקון בעיה בעדכון עובדים
+```
+
+**Example PR Title (Hebrew):**
+```
+תכונה: יישום שירות הזדהות
+באג: תיקון בעיה בעדכון עובדים
+```
+
+---
+
 ## 🔄 Complete Development Cycle
+
+### 🇮🇱 Language Requirement
+**ALL GitHub issues, PRs, and comments MUST be in Hebrew (עברית)**
 
 ### Phase 1: Issue Creation & Planning
 
-#### Step 1.1: Create GitHub Issue
+#### Step 1.1: Create GitHub Issue (IN HEBREW)
 When a new feature or bug is requested:
 
 ```bash
 gh issue create \
-  --title "Feature/Fix: Clear description" \
+  --title "תכונה: תיאור התכונה בעברית" \
   --label "feature" or "bug" \
   --body "
-## Description
-[Detailed description of feature/bug]
+## תיאור התכונה
+[תיאור מפורט של התכונה/באג]
 
-## Acceptance Criteria
-- [ ] Criterion 1
-- [ ] Criterion 2
-- [ ] Criterion 3
+## קריטריונים קבילות
+- [ ] קריטריון 1
+- [ ] קריטריון 2
+- [ ] קריטריון 3
 
-## Testing Strategy
-- Manual testing steps
-- Edge cases to cover
-- Performance considerations
+## אסטרטגיית בדיקה
+- שלבי בדיקה ידנית
+- מקרים קצה לכיסוי
+- שיקולי ביצועים
 "
+```
+
+**Example (Hebrew):**
+```
+# Title: תכונה: שירות הזדהות מרכזי עם JWT
+
+## תיאור
+[Hebrew description]
+
+## דרישות
+- [ ] דרישה 1
+- [ ] דרישה 2
+
+## בדיקות
+[Hebrew test strategy]
 ```
 
 #### Step 1.2: Propose Solution
@@ -349,37 +395,62 @@ Tests Added:
 git push -u origin feature/ISSUE-NUMBER-description
 ```
 
-#### Step 7.3: Create Pull Request
+#### Step 7.3: Create Pull Request (IN HEBREW)
 ```bash
 gh pr create \
-  --title "Feature: Description" \
+  --title "תכונה: תיאור התכונה בעברית" \
   --body "
-## Changes
-- Detailed list of changes
+## ריכוז השינויים
+- רשימת מפורטת של השינויים
 
-## Related Issue
+## סוגיה קשורה
 Fixes #ISSUE-NUMBER
 
-## Testing
-✅ All Cucumber tests pass
-✅ Local CI passed
-✅ Test coverage: X%
+## בדיקות
+✅ כל בדיקות Cucumber עובדות
+✅ CI מקומי עבר
+✅ כיסוי בדיקות: X%
 
-## Time Tracking
-- Development: X minutes
-- Testing: Y minutes
-- Total: Z minutes
+## מעקב זמן
+- פיתוח: X דקות
+- בדיקות: Y דקות
+- סה״כ: Z דקות
 
-## Test Reports
-- [View HTML Report](test_reports/results.html)
-- [View JSON Results](test_reports/results.json)
+## דוחות בדיקה
+- [צפה בדוח HTML](test_reports/results.html)
+- [צפה בתוצאות JSON](test_reports/results.json)
 
-## Checklist
-- [x] Tests written (Hebrew Cucumber)
-- [x] All tests passing locally
-- [x] Code reviewed locally
-- [x] Documentation updated
+## רשימת בדיקה
+- [x] בדיקות נכתבו (Cucumber בעברית)
+- [x] כל הבדיקות עוברות מקומית
+- [x] קוד סוקר מקומית
+- [x] תיעוד עודכן
 "
+```
+
+**Example (Hebrew):**
+```
+## ריכוז
+יישום שירות הזדהות מרכזי עם JWT
+
+## שינויים
+- JWT tokens
+- Bcrypt password hashing
+- User management API
+- Role-based access control
+
+## סוגיה
+Fixes #1
+
+## בדיקות
+✅ 26 תרחישי Cucumber בעברית
+✅ כל הבדיקות עוברות
+✅ כיסוי: 100%
+
+## זמן
+- פיתוח: 1 דקה 41 שניות
+- בדיקות: 49 שניות
+- סה״כ: 2 דקות 30 שניות
 ```
 
 ---

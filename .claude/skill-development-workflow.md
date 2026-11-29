@@ -4,6 +4,27 @@
 
 **What this skill does:** Guides the complete development process from issue creation through merge, with full time tracking and Hebrew Cucumber testing.
 
+---
+
+## 🇮🇱 HEBREW LANGUAGE REQUIREMENT
+
+**ALL GitHub content MUST be in Hebrew (עברית):**
+- ✅ Issue titles: `תכונה: שירות הזדהות`
+- ✅ Issue descriptions: Full Hebrew text
+- ✅ PR titles: `תכונה: יישום שירות הזדהות`
+- ✅ PR descriptions: Full Hebrew text
+- ✅ Issue comments: Full Hebrew text
+- ✅ Cucumber tests: 100% Hebrew (עברית)
+- ✅ Commit messages: Recommended in Hebrew
+
+**Example:**
+```
+Issue Title: תכונה: שירות הזדהות מרכזי עם JWT
+PR Title: תכונה: יישום שירות הזדהות מרכזי עם JWT
+```
+
+---
+
 ## Complete Workflow Steps
 
 ### 1️⃣ Issue & Planning (5-10 minutes)
