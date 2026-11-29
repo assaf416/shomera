@@ -9,21 +9,25 @@ import (
 
 // User represents an application user (agent or employer staff)
 type User struct {
-	ID           uint           `gorm:"primaryKey"`
-	Name         string
-	Email        string `gorm:"uniqueIndex"`
-	PhoneNo      sql.NullString
-	ImageURL     sql.NullString
-	EmployerID   uint
-	Employer     *Employer
-	Agent        bool
-	Client       bool
-	Blocked      bool
-	BlockedAt    *time.Time
-	RedirectURL  sql.NullString
-	PasswordHash string
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
+	ID              uint           `gorm:"primaryKey"`
+	Name            string
+	Email           string `gorm:"uniqueIndex"`
+	PhoneNo         sql.NullString
+	ImageURL        sql.NullString
+	EmployerID      *uint
+	Employer        *Employer
+	PasswordHash    string // Hashed password (bcrypt)
+	Role            string // agent, employer_staff, employee, admin
+	Agent           bool   // Legacy field, use Role instead
+	Client          bool   // Legacy field, use Role instead
+	IsActive        bool   `gorm:"default:true"`
+	LastLoginAt     *time.Time
+	LoginAttempts   int    `gorm:"default:0"`
+	LockedUntil     *time.Time
+	BlockedAt       *time.Time
+	RedirectURL     sql.NullString
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 }
 
 // Employee represents a foreign worker

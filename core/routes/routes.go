@@ -2,6 +2,7 @@ package routes
 
 import (
 	"perla/core/handlers"
+	"perla/shared/auth"
 
 	"github.com/gin-gonic/gin"
 )
@@ -51,12 +52,27 @@ func SetupAdminRoutes(api *gin.RouterGroup) {
 }
 
 // SetupAuthRoutes sets up authentication routes
-func SetupAuthRoutes(api *gin.RouterGroup) {
-	auth := api.Group("/auth")
+func SetupAuthRoutes(api *gin.RouterGroup, jwtManager *auth.JWTManager) {
+	authGroup := api.Group("/auth")
 	{
-		auth.POST("/login", handlers.Login)
-		auth.POST("/logout", handlers.Logout)
-		auth.GET("/me", handlers.GetCurrentUser)
+		// Public routes
+		authGroup.POST("/login", handlers.Login)
+		authGroup.POST("/refresh", handlers.RefreshToken)
+
+		// Protected routes
+		authGroup.POST("/logout", auth.AuthMiddleware(jwtManager), handlers.Logout)
+		authGroup.GET("/me", auth.AuthMiddleware(jwtManager), handlers.GetCurrentUser)
+		authGroup.POST("/change-password", auth.AuthMiddleware(jwtManager), handlers.ChangePassword)
+	}
+
+	// User management routes
+	users := api.Group("/users")
+	users.Use(auth.AuthMiddleware(jwtManager))
+	{
+		users.POST("", auth.RequireRole("admin", "agent"), handlers.CreateUser)
+		users.GET("", auth.RequireRole("admin", "agent"), handlers.GetUsers)
+		users.PUT("/:id", handlers.UpdateUser)
+		users.DELETE("/:id", auth.RequireRole("admin"), handlers.DeleteUser)
 	}
 }
 

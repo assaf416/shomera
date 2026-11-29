@@ -6,6 +6,7 @@ import (
 	"os"
 	"perla/core/handlers"
 	"perla/core/routes"
+	"perla/shared/auth"
 	"perla/shared/db"
 
 	"github.com/gin-gonic/gin"
@@ -36,6 +37,10 @@ func main() {
 		}
 	}
 
+	// Initialize JWT manager
+	jwtManager := auth.NewJWTManager()
+	handlers.InitAuthHandlers(jwtManager)
+
 	// Setup Gin router
 	r := gin.Default()
 
@@ -44,6 +49,7 @@ func main() {
 
 	// Middleware
 	r.Use(corsMiddleware())
+	r.Use(loggingMiddleware())
 
 	// Health check
 	r.GET("/health", handlers.HealthCheck)
@@ -51,11 +57,11 @@ func main() {
 	// API v1 routes
 	api := r.Group("/api/v1")
 	{
+		routes.SetupAuthRoutes(api, jwtManager)
 		routes.SetupEmployeeRoutes(api)
 		routes.SetupEmployerRoutes(api)
 		routes.SetupEmploymentRoutes(api)
 		routes.SetupAdminRoutes(api)
-		routes.SetupAuthRoutes(api)
 	}
 
 	// Web UI routes
@@ -92,5 +98,14 @@ func corsMiddleware() gin.HandlerFunc {
 		}
 
 		c.Next()
+	}
+}
+
+func loggingMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Next()
+		if c.Request.Method != "OPTIONS" {
+			log.Printf("[%s] %s %s - Status: %d", c.Request.Method, c.Request.URL.Path, c.ClientIP(), c.Writer.Status())
+		}
 	}
 }
