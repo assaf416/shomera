@@ -1,3 +1,6 @@
+# Large files (import data exceeds GitHub limits)
+import\ data/*.json
+
 # Binaries
 *.exe
 *.exe~
