@@ -261,11 +261,12 @@ func seedUsers(users []UserJSON) error {
 	}
 
 	for _, u := range users {
+		employerID := uint(u.EmployerID)
 		user := models.User{
 			ID:         uint(u.ID),
 			Name:       u.Name,
 			Email:      u.Email,
-			EmployerID: uint(u.EmployerID),
+			EmployerID: &employerID,
 			Agent:      u.Agent,
 			Client:     u.Client,
 		}
