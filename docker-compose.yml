@@ -1,6 +1,7 @@
 version: '3.8'
 
 services:
+  # PostgreSQL Database (Optional - for production-like testing)
   postgres:
     image: postgres:16-alpine
     container_name: perla-postgres
@@ -17,7 +18,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - perla-network
 
+  # pgAdmin for database management
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: perla-pgadmin
@@ -30,11 +34,110 @@ services:
       - postgres
     volumes:
       - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - perla-network
+
+  # Core API Service
+  core-api:
+    build:
+      context: ./core
+      dockerfile: Dockerfile
+    container_name: perla-core-api
+    ports:
+      - "3001:3001"
+    environment:
+      ENV: development
+      PORT: 3001
+      SQLITE_PATH: /data/perla.db
+      LOG_LEVEL: info
+      JWT_SECRET: dev-secret-change-in-production
+    volumes:
+      - ./core:/app
+      - core_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - perla-network
+    command: go run main.go
+
+  # Agent Web App (Placeholder)
+  # Uncomment when agent-web is implemented
+  # agent-web:
+  #   build:
+  #     context: ./agent-web
+  #     dockerfile: Dockerfile
+  #   container_name: perla-agent-web
+  #   ports:
+  #     - "3002:3002"
+  #   environment:
+  #     ENV: development
+  #     PORT: 3002
+  #   depends_on:
+  #     - core-api
+  #   networks:
+  #     - perla-network
+  #   command: go run main.go
+
+  # Employer Web App (Placeholder)
+  # Uncomment when employer-web is implemented
+  # employer-web:
+  #   build:
+  #     context: ./employer-web
+  #     dockerfile: Dockerfile
+  #   container_name: perla-employer-web
+  #   ports:
+  #     - "3003:3003"
+  #   environment:
+  #     ENV: development
+  #     PORT: 3003
+  #   depends_on:
+  #     - core-api
+  #   networks:
+  #     - perla-network
+  #   command: go run main.go
+
+  # Medical Forms Service (Placeholder)
+  # Uncomment when medical-forms is implemented
+  # medical-forms:
+  #   build:
+  #     context: ./medical-forms
+  #     dockerfile: Dockerfile
+  #   container_name: perla-medical-forms
+  #   ports:
+  #     - "3004:3004"
+  #   environment:
+  #     ENV: development
+  #     PORT: 3004
+  #   depends_on:
+  #     - core-api
+  #   networks:
+  #     - perla-network
+  #   command: go run main.go
+
+  # Documents Service (Placeholder)
+  # Uncomment when documents is implemented
+  # documents:
+  #   build:
+  #     context: ./documents
+  #     dockerfile: Dockerfile
+  #   container_name: perla-documents
+  #   ports:
+  #     - "3005:3005"
+  #   environment:
+  #     ENV: development
+  #     PORT: 3005
+  #   depends_on:
+  #     - core-api
+  #   networks:
+  #     - perla-network
+  #   command: go run main.go
 
 volumes:
   postgres_data:
   pgadmin_data:
+  core_data:
 
 networks:
-  default:
+  perla-network:
     name: perla-network
