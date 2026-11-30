@@ -22,7 +22,7 @@ func main() {
 
 	// Setup Gin
 	r := gin.Default()
-	r.LoadHTMLGlob("templates/**/*.html")
+	r.LoadHTMLGlob("templates/*.html")
 
 	// Middleware
 	r.Use(corsMiddleware())
@@ -46,23 +46,26 @@ func main() {
 
 // Handlers
 func homeHandler(c *gin.Context) {
-	c.HTML(http.StatusOK, "home.html", gin.H{
+	c.HTML(http.StatusOK, "layout.html", gin.H{
 		"title": "דשבורד סוכן",
+		"page":  "home",
 	})
 }
 
 func employeesListHandler(c *gin.Context) {
 	page := c.DefaultQuery("page", "1")
-	c.HTML(http.StatusOK, "employees_list.html", gin.H{
+	c.HTML(http.StatusOK, "layout.html", gin.H{
 		"title": "עובדים",
-		"page":  page,
+		"page":  "employees_list",
+		"pageNum": page,
 	})
 }
 
 func employeeDetailHandler(c *gin.Context) {
 	id := c.Param("id")
-	c.HTML(http.StatusOK, "employee_detail.html", gin.H{
+	c.HTML(http.StatusOK, "layout.html", gin.H{
 		"title":      "פרטי עובד",
+		"page":       "employee_detail",
 		"employeeID": id,
 	})
 }

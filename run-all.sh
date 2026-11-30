@@ -19,25 +19,6 @@ EMPLOYER_PORT=3003
 MEDICAL_PORT=3004
 DOCS_PORT=3005
 
-echo -e "${BLUE}╔════════════════════════════════════════════════════════╗${NC}"
-echo -e "${BLUE}║   Perla V2 - Running All Services Locally              ║${NC}"
-echo -e "${BLUE}╚════════════════════════════════════════════════════════╝${NC}"
-echo ""
-
-# Check if running all in background or with tmux
-USE_TMUX=${1:-""}
-
-if [ "$USE_TMUX" == "tmux" ]; then
-    echo -e "${YELLOW}📋 Starting services with tmux...${NC}"
-    run_tmux
-elif [ "$USE_TMUX" == "parallel" ]; then
-    echo -e "${YELLOW}📋 Starting services in parallel...${NC}"
-    run_parallel
-else
-    echo -e "${YELLOW}📋 Starting services in background...${NC}"
-    run_background
-fi
-
 run_tmux() {
     # Create a new tmux session
     SESSION_NAME="perla-v2"
@@ -113,21 +94,24 @@ run_background() {
     # Create logs directory
     mkdir -p logs
 
+    # Save current directory
+    ROOT_DIR=$(pwd)
+
     # Core API
     echo -e "${GREEN}✓ Starting Core API on port ${CORE_PORT}...${NC}"
-    cd core && PORT=$CORE_PORT go run main.go > ../logs/core.log 2>&1 &
+    cd "$ROOT_DIR/core" && PORT=$CORE_PORT go run main.go > "$ROOT_DIR/logs/core.log" 2>&1 &
     CORE_PID=$!
-    echo $CORE_PID > ../logs/core.pid
-    cd ..
+    echo $CORE_PID > "$ROOT_DIR/logs/core.pid"
+    cd "$ROOT_DIR"
     sleep 2
 
     # Agent Web App
     if [ -f "agent-web/main.go" ]; then
         echo -e "${GREEN}✓ Starting Agent Web App on port ${AGENT_PORT}...${NC}"
-        cd agent-web && PORT=$AGENT_PORT go run main.go > ../logs/agent.log 2>&1 &
+        cd "$ROOT_DIR/agent-web" && PORT=$AGENT_PORT go run main.go > "$ROOT_DIR/logs/agent.log" 2>&1 &
         AGENT_PID=$!
-        echo $AGENT_PID > ../logs/agent.pid
-        cd ..
+        echo $AGENT_PID > "$ROOT_DIR/logs/agent.pid"
+        cd "$ROOT_DIR"
         sleep 1
     else
         echo -e "${YELLOW}⊘ Agent Web App not yet implemented${NC}"
@@ -136,10 +120,10 @@ run_background() {
     # Employer Web App
     if [ -f "employer-web/main.go" ]; then
         echo -e "${GREEN}✓ Starting Employer Web App on port ${EMPLOYER_PORT}...${NC}"
-        cd employer-web && PORT=$EMPLOYER_PORT go run main.go > ../logs/employer.log 2>&1 &
+        cd "$ROOT_DIR/employer-web" && PORT=$EMPLOYER_PORT go run main.go > "$ROOT_DIR/logs/employer.log" 2>&1 &
         EMPLOYER_PID=$!
-        echo $EMPLOYER_PID > ../logs/employer.pid
-        cd ..
+        echo $EMPLOYER_PID > "$ROOT_DIR/logs/employer.pid"
+        cd "$ROOT_DIR"
         sleep 1
     else
         echo -e "${YELLOW}⊘ Employer Web App not yet implemented${NC}"
@@ -148,10 +132,10 @@ run_background() {
     # Medical Forms Service
     if [ -f "medical-forms/main.go" ]; then
         echo -e "${GREEN}✓ Starting Medical Forms Service on port ${MEDICAL_PORT}...${NC}"
-        cd medical-forms && PORT=$MEDICAL_PORT go run main.go > ../logs/medical.log 2>&1 &
+        cd "$ROOT_DIR/medical-forms" && PORT=$MEDICAL_PORT go run main.go > "$ROOT_DIR/logs/medical.log" 2>&1 &
         MEDICAL_PID=$!
-        echo $MEDICAL_PID > ../logs/medical.pid
-        cd ..
+        echo $MEDICAL_PID > "$ROOT_DIR/logs/medical.pid"
+        cd "$ROOT_DIR"
         sleep 1
     else
         echo -e "${YELLOW}⊘ Medical Forms Service not yet implemented${NC}"
@@ -160,10 +144,10 @@ run_background() {
     # Documents Service
     if [ -f "documents/main.go" ]; then
         echo -e "${GREEN}✓ Starting Documents Service on port ${DOCS_PORT}...${NC}"
-        cd documents && PORT=$DOCS_PORT go run main.go > ../logs/docs.log 2>&1 &
+        cd "$ROOT_DIR/documents" && PORT=$DOCS_PORT go run main.go > "$ROOT_DIR/logs/docs.log" 2>&1 &
         DOCS_PID=$!
-        echo $DOCS_PID > ../logs/docs.pid
-        cd ..
+        echo $DOCS_PID > "$ROOT_DIR/logs/docs.pid"
+        cd "$ROOT_DIR"
         sleep 1
     else
         echo -e "${YELLOW}⊘ Documents Service not yet implemented${NC}"
@@ -253,21 +237,27 @@ print_summary() {
 }
 
 # Main execution
-main() {
-    if [ "$USE_TMUX" == "tmux" ]; then
-        run_tmux
-    elif [ "$USE_TMUX" == "parallel" ]; then
-        run_parallel
-        print_summary
-    else
-        run_background
-        print_summary
+echo -e "${BLUE}╔════════════════════════════════════════════════════════╗${NC}"
+echo -e "${BLUE}║   Perla V2 - Running All Services Locally              ║${NC}"
+echo -e "${BLUE}╚════════════════════════════════════════════════════════╝${NC}"
+echo ""
 
-        echo -e "${YELLOW}📌 Services running in background...${NC}"
-        echo "   To view logs: tail -f logs/core.log"
-        echo "   To stop all: ./stop-all.sh"
-        echo ""
-    fi
-}
+USE_TMUX=${1:-""}
 
-main "$@"
+if [ "$USE_TMUX" == "tmux" ]; then
+    echo -e "${YELLOW}📋 Starting services with tmux...${NC}"
+    run_tmux
+elif [ "$USE_TMUX" == "parallel" ]; then
+    echo -e "${YELLOW}📋 Starting services in parallel...${NC}"
+    run_parallel
+    print_summary
+else
+    echo -e "${YELLOW}📋 Starting services in background...${NC}"
+    run_background
+    print_summary
+
+    echo -e "${YELLOW}📌 Services running in background...${NC}"
+    echo "   To view logs: tail -f logs/core.log"
+    echo "   To stop all: ./stop-all.sh"
+    echo ""
+fi

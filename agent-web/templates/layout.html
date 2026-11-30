@@ -145,7 +145,15 @@
     <!-- Main Content -->
     <div class="main-content">
         <div class="container-fluid">
-            {{ template "content" . }}
+            {{ if eq .page "home" }}
+                {{ template "home-content" . }}
+            {{ else if eq .page "employees_list" }}
+                {{ template "employees-list-content" . }}
+            {{ else if eq .page "employee_detail" }}
+                {{ template "employee-detail-content" . }}
+            {{ else }}
+                {{ template "home-content" . }}
+            {{ end }}
         </div>
     </div>
 

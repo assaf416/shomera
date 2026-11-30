@@ -1,4 +1,4 @@
-{{ define "content" }}
+{{ define "employee-detail-content" }}
 <div x-data="employeeDetail('{{ .employeeID }}')">
     <!-- Desktop View -->
     <div class="desktop-only">
@@ -21,7 +21,7 @@
                     <div class="card-body">
                         <div class="mb-3">
                             <label class="form-label text-muted small">שם מלא</label>
-                            <div class="h5" x-text="`${employee.FirstName} ${employee.LastName}`"></div>
+                            <div class="h5" x-text="employee.FirstName + ' ' + employee.LastName"></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label text-muted small">תעודת זהות</label>
@@ -177,7 +177,7 @@
                 <div class="box">
                     <div style="margin-bottom: 1.5rem;">
                         <small style="color: #999;">שם מלא</small>
-                        <div style="font-weight: bold; font-size: 1.1rem;" x-text="`${employee.FirstName} ${employee.LastName}`"></div>
+                        <div style="font-weight: bold; font-size: 1.1rem;" x-text="employee.FirstName + ' ' + employee.LastName"></div>
                     </div>
                     <div style="margin-bottom: 1.5rem;">
                         <small style="color: #999;">תעודת זהות</small>
@@ -204,8 +204,8 @@
                             <strong x-text="employment.EmployerName"></strong>
                         </div>
                         <div style="font-size: 0.875rem; color: #666;">
-                            <div x-text="`מס' עובד: ${employment.EmployeeNo || 'לא צוין'}`"></div>
-                            <div x-text="`התחלה: ${employment.StartDate ? new Date(employment.StartDate).toLocaleDateString('he-IL') : 'לא צוין'}`"></div>
+                            <div x-text="'מס\' עובד: ' + (employment.EmployeeNo || 'לא צוין')"></div>
+                            <div x-text="'התחלה: ' + (employment.StartDate ? new Date(employment.StartDate).toLocaleDateString('he-IL') : 'לא צוין')"></div>
                             <div style="margin-top: 0.5rem;">
                                 <span class="tag" :class="employment.Status === 'active' ? 'is-success' : 'is-grey-light'"
                                       x-text="employment.Status || 'לא צוין'">

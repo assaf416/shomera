@@ -1,4 +1,4 @@
-{{ define "content" }}
+{{ define "employees-list-content" }}
 <div x-data="employeesList()">
     <div class="desktop-only">
         <div class="row mb-4">
@@ -56,7 +56,7 @@
                             <template x-for="employee in employees" :key="employee.ID">
                                 <tr>
                                     <td>
-                                        <strong x-text="`${employee.FirstName} ${employee.LastName}`"></strong>
+                                        <strong x-text="employee.FirstName + ' ' + employee.LastName"></strong>
                                     </td>
                                     <td x-text="employee.Passport"></td>
                                     <td x-text="employee.PhoneNo || '-'"></td>
@@ -67,7 +67,7 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <a :href="`/employees/${employee.ID}`" class="btn btn-sm btn-primary">
+                                        <a :href="'/employees/' + employee.ID" class="btn btn-sm btn-primary">
                                             <i class="bi bi-eye"></i> צפה
                                         </a>
                                     </td>
@@ -79,7 +79,7 @@
 
                 <!-- Pagination -->
                 <div class="d-flex justify-content-between align-items-center mt-3">
-                    <small x-text="`סה"כ: ${total} עובדים`" class="text-muted"></small>
+                    <small x-text="'סה״כ: ' + total + ' עובדים'" class="text-muted"></small>
                     <nav aria-label="Page navigation">
                         <ul class="pagination mb-0">
                             <li class="page-item" :class="currentPage === 1 ? 'disabled' : ''">
@@ -123,7 +123,7 @@
             <div class="box" style="padding: 1rem; margin-bottom: 1rem;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
                     <div>
-                        <div style="font-weight: bold; font-size: 1rem;" x-text="`${employee.FirstName} ${employee.LastName}`"></div>
+                        <div style="font-weight: bold; font-size: 1rem;" x-text="employee.FirstName + ' ' + employee.LastName"></div>
                         <small style="color: #999;" x-text="employee.Passport"></small>
                     </div>
                     <span class="tag" :class="employee.Status === 'active' ? 'is-success' : 'is-grey-light'"
@@ -131,10 +131,10 @@
                     </span>
                 </div>
                 <div style="font-size: 0.875rem; color: #666; margin-bottom: 0.75rem;">
-                    <div x-text="`📱 ${employee.PhoneNo || 'לא זמין'}`"></div>
-                    <div x-text="`📧 ${employee.Email || 'לא זמין'}`"></div>
+                    <div x-text="'📱 ' + (employee.PhoneNo || 'לא זמין')"></div>
+                    <div x-text="'📧 ' + (employee.Email || 'לא זמין')"></div>
                 </div>
-                <a :href="`/employees/${employee.ID}`" class="button is-primary is-small is-fullwidth">
+                <a :href="'/employees/' + employee.ID" class="button is-primary is-small is-fullwidth">
                     <i class="bi bi-eye"></i> צפה בפרטים
                 </a>
             </div>

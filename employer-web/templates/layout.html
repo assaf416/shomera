@@ -131,13 +131,17 @@
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar">
+    <nav class="navbar" x-data="appLanguage()" x-init="init()">
         <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; color: white;">
             <div class="navbar-brand">
-                <i class="bi bi-building"></i> אפליקציית מעסיק פרלה
+                <i class="bi bi-building"></i> <span x-text="t('appTitle')">אפליקציית מעסיק פרלה</span>
             </div>
-            <div>
-                <small>מעסיק</small>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button @click="toggleLanguage()" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                    <span x-show="lang === 'he'">EN</span>
+                    <span x-show="lang === 'en'">עברית</span>
+                </button>
+                <small x-text="t('role')">מעסיק</small>
             </div>
         </div>
     </nav>
@@ -145,15 +149,116 @@
     <!-- Main Content -->
     <div class="main-content">
         <div class="container-fluid">
-            {{ template "content" . }}
+            {{ if eq .page "home" }}
+                {{ template "home-content" . }}
+            {{ else if eq .page "employees_list" }}
+                {{ template "employees-list-content" . }}
+            {{ else if eq .page "employee_detail" }}
+                {{ template "employee-detail-content" . }}
+            {{ else }}
+                {{ template "home-content" . }}
+            {{ end }}
         </div>
     </div>
 
     <!-- Footer -->
-    <footer style="text-align: center; padding: 2rem; color: #666; border-top: 1px solid #eee; margin-top: 3rem;">
-        <small>© 2026 פרלה - כל הזכויות שמורות</small>
+    <footer style="text-align: center; padding: 2rem; color: #666; border-top: 1px solid #eee; margin-top: 3rem;" x-data="appLanguage()">
+        <small x-text="window.t('copyright')">© 2026 פרלה - כל הזכויות שמורות</small>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Translation system
+        const translations = {
+            he: {
+                appTitle: 'אפליקציית מעסיק פרלה',
+                role: 'מעסיק',
+                dashboard: 'דשבורד מעסיק',
+                welcome: 'ברוכים הבאים לאפליקציית ניהול פרלה',
+                employees: 'עובדים',
+                employments: 'מעסיקויות',
+                insurances: 'ביטוחים',
+                totalInsured: 'סכומי ביטוח',
+                manageEmployees: 'ניהול עובדים',
+                newEmployee: 'עובד חדש',
+                reports: 'דוחות',
+                settings: 'הגדרות',
+                search: 'חיפוש לפי שם או תעודה זהות...',
+                allStatuses: 'כל הסטטוסים',
+                active: 'פעיל',
+                inactive: 'לא פעיל',
+                refresh: 'רענן',
+                name: 'שם',
+                id: 'תעודת זהות',
+                phone: 'טלפון',
+                email: 'דוא"ל',
+                status: 'סטטוס',
+                actions: 'פעולות',
+                view: 'צפה',
+                total: 'סה״כ',
+                next: 'הבא',
+                previous: 'הקודם',
+                quickActions: 'פעולות מהירות',
+                copyright: '© 2026 פרלה - כל הזכויות שמורות'
+            },
+            en: {
+                appTitle: 'Perla Employer Application',
+                role: 'Employer',
+                dashboard: 'Employer Dashboard',
+                welcome: 'Welcome to Perla management application',
+                employees: 'Employees',
+                employments: 'Employments',
+                insurances: 'Insurances',
+                totalInsured: 'Total Insured',
+                manageEmployees: 'Manage Employees',
+                newEmployee: 'New Employee',
+                reports: 'Reports',
+                settings: 'Settings',
+                search: 'Search by name or ID...',
+                allStatuses: 'All statuses',
+                active: 'Active',
+                inactive: 'Inactive',
+                refresh: 'Refresh',
+                name: 'Name',
+                id: 'ID',
+                phone: 'Phone',
+                email: 'Email',
+                status: 'Status',
+                actions: 'Actions',
+                view: 'View',
+                total: 'Total',
+                next: 'Next',
+                previous: 'Previous',
+                quickActions: 'Quick actions',
+                copyright: '© 2026 Perla - All rights reserved'
+            }
+        };
+
+        function appLanguage() {
+            return {
+                lang: localStorage.getItem('app-lang') || 'he',
+                init() {
+                    this.applyLanguage();
+                    document.documentElement.lang = this.lang;
+                    document.documentElement.dir = this.lang === 'he' ? 'rtl' : 'ltr';
+                },
+                toggleLanguage() {
+                    this.lang = this.lang === 'he' ? 'en' : 'he';
+                    localStorage.setItem('app-lang', this.lang);
+                    this.applyLanguage();
+                    document.documentElement.lang = this.lang;
+                    document.documentElement.dir = this.lang === 'he' ? 'rtl' : 'ltr';
+                    location.reload();
+                },
+                applyLanguage() {
+                    window.t = (key) => translations[this.lang][key] || key;
+                },
+                t(key) {
+                    return translations[this.lang][key] || key;
+                }
+            };
+        }
+    </script>
 </body>
 </html>
