@@ -31,6 +31,8 @@ func main() {
 	r.GET("/", homeHandler)
 	r.GET("/employees", employeesListHandler)
 	r.GET("/employees/:id", employeeDetailHandler)
+	r.GET("/reports", reportsHandler)
+	r.GET("/policies", policiesHandler)
 
 	// Start server
 	port := os.Getenv("PORT")
@@ -67,6 +69,20 @@ func employeeDetailHandler(c *gin.Context) {
 		"title":      "פרטי עובד",
 		"page":       "employee_detail",
 		"employeeID": id,
+	})
+}
+
+func reportsHandler(c *gin.Context) {
+	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"title": "דוחות",
+		"page":  "reports",
+	})
+}
+
+func policiesHandler(c *gin.Context) {
+	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"title": "פוליסות",
+		"page":  "policies",
 	})
 }
 
