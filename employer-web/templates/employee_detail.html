@@ -1,0 +1,267 @@
+{{ define "content" }}
+<div x-data="employeeDetail('{{ .employeeID }}')">
+    <!-- Desktop View -->
+    <div class="desktop-only">
+        <div class="row mb-4">
+            <div class="col-12">
+                <a href="/employees" class="btn btn-sm btn-secondary mb-3">
+                    <i class="bi bi-arrow-left"></i> חזור לעובדים
+                </a>
+                <h1 class="display-6">פרטי עובד</h1>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Employee Info Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">פרטים אישיים</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">שם מלא</label>
+                            <div class="h5" x-text="`${employee.FirstName} ${employee.LastName}`"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">תעודת זהות</label>
+                            <div class="h6 font-monospace" x-text="employee.Passport"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">טלפון</label>
+                            <div x-text="employee.PhoneNo || 'לא זמין'"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">דוא"ל</label>
+                            <div x-text="employee.Email || 'לא זמין'"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">סטטוס</label>
+                            <span class="badge" :class="employee.Status === 'active' ? 'bg-success' : 'bg-secondary'"
+                                  x-text="employee.Status === 'active' ? 'פעיל' : 'לא פעיל'">
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact & Location -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="card-title mb-0">פרטי יצירת קשר</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">רחוב</label>
+                            <div x-text="employee.Street || 'לא זמין'"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">עיר</label>
+                            <div x-text="employee.City || 'לא זמין'"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">מדינה</label>
+                            <div x-text="employee.Country || 'לא זמין'"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">מיקוד</label>
+                            <div x-text="employee.Zip || 'לא זמין'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employment Info -->
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title mb-0">עסקיות</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">תעסוקה</label>
+                            <div x-text="employee.Occupation || 'לא זמין'"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">תאריך כניסה</label>
+                            <div x-text="employee.EnterDate ? new Date(employee.EnterDate).toLocaleDateString('he-IL') : 'לא זמין'"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">מין</label>
+                            <div x-text="employee.Gender === 'male' ? 'זכר' : employee.Gender === 'female' ? 'נקבה' : 'לא צוין'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employments Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-warning">
+                        <h5 class="card-title mb-0">מעסיקויות</h5>
+                    </div>
+                    <div class="card-body">
+                        <template x-for="employment in employments" :key="employment.ID">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label class="text-muted small">מעסיק</label>
+                                            <div class="h6" x-text="employment.EmployerName"></div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="text-muted small">מספר עובד</label>
+                                            <div class="font-monospace" x-text="employment.EmployeeNo || 'לא צוין'"></div>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-3">
+                                        <div class="col-md-6">
+                                            <label class="text-muted small">תאריך התחלה</label>
+                                            <div x-text="employment.StartDate ? new Date(employment.StartDate).toLocaleDateString('he-IL') : 'לא צוין'"></div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="text-muted small">סטטוס</label>
+                                            <span class="badge" :class="employment.Status === 'active' ? 'bg-success' : 'bg-secondary'"
+                                                  x-text="employment.Status || 'לא צוין'">
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <button @click="editEmployee()" class="btn btn-primary me-2">
+                    <i class="bi bi-pencil"></i> עדכן
+                </button>
+                <button @click="deleteEmployee()" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> מחק
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile View -->
+    <div class="mobile-only">
+        <div class="box">
+            <a href="/employees" style="display: inline-block; margin-bottom: 1rem;">
+                <i class="bi bi-arrow-right"></i> חזור
+            </a>
+            <h1 style="font-size: 1.5rem; margin-top: 1rem;">פרטי עובד</h1>
+        </div>
+
+        <!-- Mobile Tabs -->
+        <div class="tabs">
+            <ul style="border-bottom: 1px solid #ddd; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+                <li :class="activeTab === 'personal' ? 'has-text-primary' : ''" @click="activeTab = 'personal'" style="cursor: pointer; padding: 0.5rem; display: inline-block;">
+                    <strong>אישי</strong>
+                </li>
+                <li :class="activeTab === 'employments' ? 'has-text-primary' : ''" @click="activeTab = 'employments'" style="cursor: pointer; padding: 0.5rem; display: inline-block; margin-right: 1rem;">
+                    <strong>עסקיות</strong>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Personal Tab -->
+        <template x-if="activeTab === 'personal'">
+            <div>
+                <div class="box">
+                    <div style="margin-bottom: 1.5rem;">
+                        <small style="color: #999;">שם מלא</small>
+                        <div style="font-weight: bold; font-size: 1.1rem;" x-text="`${employee.FirstName} ${employee.LastName}`"></div>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <small style="color: #999;">תעודת זהות</small>
+                        <div class="is-family-monospace" x-text="employee.Passport"></div>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <small style="color: #999;">טלפון</small>
+                        <div x-text="employee.PhoneNo || 'לא זמין'"></div>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <small style="color: #999;">דוא"ל</small>
+                        <div x-text="employee.Email || 'לא זמין'"></div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Employments Tab -->
+        <template x-if="activeTab === 'employments'">
+            <div>
+                <template x-for="employment in employments" :key="employment.ID">
+                    <div class="box" style="margin-bottom: 1rem;">
+                        <div style="margin-bottom: 1rem;">
+                            <strong x-text="employment.EmployerName"></strong>
+                        </div>
+                        <div style="font-size: 0.875rem; color: #666;">
+                            <div x-text="`מס' עובד: ${employment.EmployeeNo || 'לא צוין'}`"></div>
+                            <div x-text="`התחלה: ${employment.StartDate ? new Date(employment.StartDate).toLocaleDateString('he-IL') : 'לא צוין'}`"></div>
+                            <div style="margin-top: 0.5rem;">
+                                <span class="tag" :class="employment.Status === 'active' ? 'is-success' : 'is-grey-light'"
+                                      x-text="employment.Status || 'לא צוין'">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
+</div>
+
+<script>
+function employeeDetail(id) {
+    return {
+        employee: {},
+        employments: [],
+        activeTab: 'personal',
+
+        init() {
+            this.loadEmployee();
+            this.loadEmployments();
+        },
+
+        async loadEmployee() {
+            try {
+                const response = await fetch(`http://localhost:3001/api/v1/employees/${id}`);
+                this.employee = await response.json();
+            } catch (error) {
+                console.error('Failed to load employee:', error);
+            }
+        },
+
+        async loadEmployments() {
+            try {
+                const response = await fetch(
+                    `http://localhost:3001/api/v1/employments?employee_id=${id}`
+                );
+                const data = await response.json();
+                this.employments = data.data || [];
+            } catch (error) {
+                console.error('Failed to load employments:', error);
+            }
+        },
+
+        editEmployee() {
+            alert('עדכון עובד בקרוב...');
+        },
+
+        deleteEmployee() {
+            if (confirm('האם אתה בטוח שברצונך למחוק את העובד?')) {
+                alert('מחיקה בקרוב...');
+            }
+        }
+    };
+}
+</script>
+{{ end }}

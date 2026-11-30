@@ -29,7 +29,7 @@ USE_TMUX=${1:-""}
 
 if [ "$USE_TMUX" == "tmux" ]; then
     echo -e "${YELLOW}📋 Starting services with tmux...${NC}"
-    run_with_tmux
+    run_tmux
 elif [ "$USE_TMUX" == "parallel" ]; then
     echo -e "${YELLOW}📋 Starting services in parallel...${NC}"
     run_parallel
@@ -37,9 +37,6 @@ else
     echo -e "${YELLOW}📋 Starting services in background...${NC}"
     run_background
 fi
-
-print_summary
-}
 
 run_tmux() {
     # Create a new tmux session

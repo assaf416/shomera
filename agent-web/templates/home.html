@@ -1,0 +1,167 @@
+{{ define "content" }}
+<div x-data="dashboard()">
+    <!-- Desktop View -->
+    <div class="desktop-only">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="display-6 mb-2">דשבורד סוכן</h1>
+                <p class="text-muted">ברוכים הבאים לאפליקציית ניהול פרלה</p>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">עובדים</p>
+                                <h2 x-text="stats.employees" class="mb-0">0</h2>
+                            </div>
+                            <i class="bi bi-people text-primary" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">מעסיקים</p>
+                                <h2 x-text="stats.employers" class="mb-0">0</h2>
+                            </div>
+                            <i class="bi bi-building text-success" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">מעסיקויות</p>
+                                <h2 x-text="stats.employments" class="mb-0">0</h2>
+                            </div>
+                            <i class="bi bi-briefcase text-warning" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">ביטוחים</p>
+                                <h2 x-text="stats.insurances" class="mb-0">0</h2>
+                            </div>
+                            <i class="bi bi-shield-check text-danger" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="row">
+            <div class="col-12">
+                <h3 class="mb-3">פעולות מהירות</h3>
+                <a href="/employees" class="btn btn-primary btn-lg me-2 mb-2">
+                    <i class="bi bi-people-fill"></i> ניהול עובדים
+                </a>
+                <a href="#" class="btn btn-success btn-lg me-2 mb-2">
+                    <i class="bi bi-plus-circle"></i> עובד חדש
+                </a>
+                <a href="#" class="btn btn-info btn-lg me-2 mb-2">
+                    <i class="bi bi-file-earmark-text"></i> דוחות
+                </a>
+                <a href="#" class="btn btn-warning btn-lg mb-2">
+                    <i class="bi bi-gear"></i> הגדרות
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile View -->
+    <div class="mobile-only">
+        <div class="box">
+            <div style="text-align: center;">
+                <h1 style="font-size: 1.75rem; margin-bottom: 0.5rem;">דשבורד סוכן</h1>
+                <p style="color: #999;">ברוכים הבאים לאפליקציית ניהול פרלה</p>
+            </div>
+        </div>
+
+        <!-- Mobile Stats -->
+        <div class="box" style="text-align: center; padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-around; margin-bottom: 1rem;">
+                <div>
+                    <div style="font-size: 2rem; color: #0d6efd;">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div x-text="stats.employees" style="font-size: 1.5rem; font-weight: bold;">0</div>
+                    <small>עובדים</small>
+                </div>
+                <div>
+                    <div style="font-size: 2rem; color: #198754;">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div x-text="stats.employers" style="font-size: 1.5rem; font-weight: bold;">0</div>
+                    <small>מעסיקים</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Links -->
+        <div class="box">
+            <a href="/employees" class="button is-primary is-fullwidth" style="margin-bottom: 0.75rem;">
+                <i class="bi bi-people-fill"></i> ניהול עובדים
+            </a>
+            <a href="#" class="button is-success is-fullwidth" style="margin-bottom: 0.75rem;">
+                <i class="bi bi-plus-circle"></i> עובד חדש
+            </a>
+            <a href="#" class="button is-info is-fullwidth" style="margin-bottom: 0.75rem;">
+                <i class="bi bi-file-earmark-text"></i> דוחות
+            </a>
+            <a href="#" class="button is-warning is-fullwidth">
+                <i class="bi bi-gear"></i> הגדרות
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+function dashboard() {
+    return {
+        stats: {
+            employees: 0,
+            employers: 0,
+            employments: 0,
+            insurances: 0
+        },
+        init() {
+            this.loadStats();
+        },
+        async loadStats() {
+            try {
+                const response = await fetch('http://localhost:3001/api/v1/admin/stats');
+                const data = await response.json();
+                this.stats = {
+                    employees: data.employees || 0,
+                    employers: data.employers || 0,
+                    employments: data.employments || 0,
+                    insurances: 0
+                };
+            } catch (error) {
+                console.error('Failed to load statistics:', error);
+            }
+        }
+    };
+}
+</script>
+{{ end }}
