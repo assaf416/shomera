@@ -27,9 +27,15 @@
     host.style.background = '#fff';
     host.style.boxShadow = '0 2px 14px rgba(16,42,99,.12)';
 
-    var img = el('img', 'display:block;width:100%;height:auto;');
-    img.src = tmpl.bg;
-    host.appendChild(img);
+    // Background: one image (tmpl.bg) or several stacked pages (tmpl.pages).
+    var pageImgs = [];
+    var srcs = (tmpl.pages && tmpl.pages.length) ? tmpl.pages : [tmpl.bg];
+    srcs.forEach(function (src) {
+      var im = el('img', 'display:block;width:100%;height:auto;');
+      im.src = src;
+      host.appendChild(im);
+      pageImgs.push(im);
+    });
 
     var layer = el('div', 'position:absolute;inset:0;');
     host.appendChild(layer);
@@ -102,7 +108,7 @@
         textEls.forEach(function (t) { t.el.style.fontSize = (t.px * s) + 'px'; });
         sigEls.forEach(function (t) { t.el.style.height = (t.px * s) + 'px'; });
       };
-      img.addEventListener('load', rescale);
+      pageImgs.forEach(function (im) { im.addEventListener('load', rescale); });
       rescale();
       global.addEventListener('resize', rescale);
     }
