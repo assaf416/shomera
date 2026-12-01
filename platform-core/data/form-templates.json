@@ -7865,5 +7865,2666 @@
     "hpx": 70
    }
   ]
+ },
+ "ayalon-zh": {
+  "id": "ayalon-zh",
+  "insurer": "איילון",
+  "lang": "zh",
+  "title": "הצהרת בריאות — איילון (中文)",
+  "bg": "/bg/ayalon-chiniese.png",
+  "w": 1000,
+  "coordW": 1000.0,
+  "questions": [
+   {
+    "key": "surgery",
+    "label": "ניתוחים"
+   },
+   {
+    "key": "hospitalize",
+    "label": "אשפוזים"
+   },
+   {
+    "key": "medication",
+    "label": "תרופות קבועות"
+   },
+   {
+    "key": "defects",
+    "label": "מומים מולדים"
+   },
+   {
+    "key": "alcohol",
+    "label": "צריכת אלכוהול"
+   },
+   {
+    "key": "drugs",
+    "label": "שימוש בסמים"
+   },
+   {
+    "key": "smoke",
+    "label": "עישון"
+   },
+   {
+    "key": "weight_change",
+    "label": "שינוי במשקל"
+   },
+   {
+    "key": "diagnostic",
+    "label": "בדיקות אבחנתיות"
+   },
+   {
+    "key": "incapacity",
+    "label": "אי כושר עבודה"
+   },
+   {
+    "key": "disabled",
+    "label": "נכות"
+   },
+   {
+    "key": "medical",
+    "label": "טיפול רפואי נוכחי"
+   },
+   {
+    "key": "autoimmune",
+    "label": "מחלות אוטואימוניות"
+   },
+   {
+    "key": "waiting",
+    "label": "ממתין לאבחון"
+   },
+   {
+    "key": "pregnant",
+    "label": "הריון"
+   },
+   {
+    "key": "gyn_disorders",
+    "label": "הפרעות גינקולוגיות"
+   },
+   {
+    "key": "breast",
+    "label": "בעיות בשד"
+   },
+   {
+    "key": "caeserian",
+    "label": "ניתוח קיסרי"
+   },
+   {
+    "key": "nervous",
+    "label": "מערכת העצבים"
+   },
+   {
+    "key": "mental",
+    "label": "מצב נפשי"
+   },
+   {
+    "key": "allergies",
+    "label": "אלרגיות"
+   },
+   {
+    "key": "respiratory",
+    "label": "דרכי נשימה"
+   },
+   {
+    "key": "blood",
+    "label": "מחלות דם"
+   },
+   {
+    "key": "heart",
+    "label": "מחלות לב"
+   },
+   {
+    "key": "hernia",
+    "label": "בקע"
+   },
+   {
+    "key": "kidneys",
+    "label": "כליות"
+   },
+   {
+    "key": "bones",
+    "label": "פרקים ועצמות"
+   },
+   {
+    "key": "metabolic",
+    "label": "סוכרת / מטבולי"
+   },
+   {
+    "key": "malignant",
+    "label": "מחלות ממאירות"
+   },
+   {
+    "key": "dermatology",
+    "label": "עור"
+   },
+   {
+    "key": "eyes",
+    "label": "עיניים"
+   },
+   {
+    "key": "otolaryngology",
+    "label": "אף אוזן גרון"
+   }
+  ],
+  "fields": [
+   {
+    "key": "last_name",
+    "label": "שם משפחה",
+    "type": "text",
+    "x": 8.0,
+    "y": 6.895,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "first_name",
+    "label": "שם פרטי",
+    "type": "text",
+    "x": 30.0,
+    "y": 6.895,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "passport",
+    "label": "דרכון",
+    "type": "text",
+    "x": 44.0,
+    "y": 6.895,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "gender",
+    "label": "מין",
+    "type": "text",
+    "x": 60.0,
+    "y": 6.895,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "birth_date",
+    "label": "תאריך לידה",
+    "type": "text",
+    "x": 63.2,
+    "y": 6.895,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "weight",
+    "label": "משקל",
+    "type": "text",
+    "x": 80.0,
+    "y": 6.895,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "height",
+    "label": "גובה",
+    "type": "text",
+    "x": 90.0,
+    "y": 6.895,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "no_of_smokes",
+    "label": "כמות סיגריות",
+    "type": "text",
+    "x": 8.0,
+    "y": 59.753,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "quit_smoking_on",
+    "label": "הפסקת עישון",
+    "type": "text",
+    "x": 20.0,
+    "y": 59.753,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "hospitalized_reason",
+    "label": "סיבת אשפוז",
+    "type": "text",
+    "x": 8.0,
+    "y": 59.753,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "diagnostic_tests",
+    "label": "פירוט בדיקות",
+    "type": "text",
+    "x": 8.0,
+    "y": 61.168,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "malignant_diseases_treatment",
+    "label": "טיפול במחלה ממאירה",
+    "type": "text",
+    "x": 8.0,
+    "y": 61.168,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "sign_date",
+    "label": "תאריך חתימה",
+    "type": "text",
+    "x": 8.0,
+    "y": 63.643,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "employee_name",
+    "label": "שם מלא",
+    "type": "text",
+    "x": 38.0,
+    "y": 64.703,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "sign_date",
+    "label": "תאריך חתימה",
+    "type": "text",
+    "x": 8.0,
+    "y": 87.862,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "employee_name",
+    "label": "שם מלא",
+    "type": "text",
+    "x": 30.0,
+    "y": 87.862,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "surgery",
+    "label": "ניתוחים",
+    "type": "yesno",
+    "y": 13.082,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hospitalize",
+    "label": "אשפוזים",
+    "type": "yesno",
+    "y": 14.32,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "medication",
+    "label": "תרופות קבועות",
+    "type": "yesno",
+    "y": 15.522,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "defects",
+    "label": "מומים מולדים",
+    "type": "yesno",
+    "y": 16.688,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "alcohol",
+    "label": "צריכת אלכוהול",
+    "type": "yesno",
+    "y": 17.678,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "drugs",
+    "label": "שימוש בסמים",
+    "type": "yesno",
+    "y": 18.562,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "smoke",
+    "label": "עישון",
+    "type": "yesno",
+    "y": 19.658,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "weight_change",
+    "label": "שינוי במשקל",
+    "type": "yesno",
+    "y": 20.507,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "diagnostic",
+    "label": "בדיקות אבחנתיות",
+    "type": "yesno",
+    "y": 22.452,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "incapacity",
+    "label": "אי כושר עבודה",
+    "type": "yesno",
+    "y": 23.3,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "disabled",
+    "label": "נכות",
+    "type": "yesno",
+    "y": 24.396,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "medical",
+    "label": "טיפול רפואי נוכחי",
+    "type": "yesno",
+    "y": 25.634,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "autoimmune",
+    "label": "מחלות אוטואימוניות",
+    "type": "yesno",
+    "y": 27.578,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "waiting",
+    "label": "ממתין לאבחון",
+    "type": "yesno",
+    "y": 28.462,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "pregnant",
+    "label": "הריון",
+    "type": "yesno",
+    "y": 30.584,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "gyn_disorders",
+    "label": "הפרעות גינקולוגיות",
+    "type": "yesno",
+    "y": 31.821,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "breast",
+    "label": "בעיות בשד",
+    "type": "yesno",
+    "y": 32.705,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "caeserian",
+    "label": "ניתוח קיסרי",
+    "type": "yesno",
+    "y": 33.943,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "nervous",
+    "label": "מערכת העצבים",
+    "type": "yesno",
+    "y": 36.418,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "mental",
+    "label": "מצב נפשי",
+    "type": "yesno",
+    "y": 37.655,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "allergies",
+    "label": "אלרגיות",
+    "type": "yesno",
+    "y": 38.362,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "respiratory",
+    "label": "דרכי נשימה",
+    "type": "yesno",
+    "y": 39.6,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "blood",
+    "label": "מחלות דם",
+    "type": "yesno",
+    "y": 40.837,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "heart",
+    "label": "מחלות לב",
+    "type": "yesno",
+    "y": 41.898,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hernia",
+    "label": "בקע",
+    "type": "yesno",
+    "y": 44.727,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "kidneys",
+    "label": "כליות",
+    "type": "yesno",
+    "y": 45.787,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "bones",
+    "label": "פרקים ועצמות",
+    "type": "yesno",
+    "y": 52.859,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "metabolic",
+    "label": "סוכרת / מטבולי",
+    "type": "yesno",
+    "y": 53.919,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "malignant",
+    "label": "מחלות ממאירות",
+    "type": "yesno",
+    "y": 55.122,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "dermatology",
+    "label": "עור",
+    "type": "yesno",
+    "y": 56.041,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "eyes",
+    "label": "עיניים",
+    "type": "yesno",
+    "y": 56.748,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "otolaryngology",
+    "label": "אף אוזן גרון",
+    "type": "yesno",
+    "y": 57.632,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "signature",
+    "type": "signature",
+    "x": 75.0,
+    "y": 64.35,
+    "hpx": 40
+   },
+   {
+    "key": "signature",
+    "type": "signature",
+    "x": 70.0,
+    "y": 87.509,
+    "hpx": 40
+   }
+  ]
+ },
+ "ayalon-ru": {
+  "id": "ayalon-ru",
+  "insurer": "איילון",
+  "lang": "ru",
+  "title": "הצהרת בריאות — איילון (Русский)",
+  "bg": "/bg/ayalon-ru.png",
+  "w": 1000,
+  "coordW": 1000.0,
+  "questions": [
+   {
+    "key": "surgery",
+    "label": "ניתוחים"
+   },
+   {
+    "key": "hospitalize",
+    "label": "אשפוזים"
+   },
+   {
+    "key": "medication",
+    "label": "תרופות קבועות"
+   },
+   {
+    "key": "defects",
+    "label": "מומים מולדים"
+   },
+   {
+    "key": "alcohol",
+    "label": "צריכת אלכוהול"
+   },
+   {
+    "key": "drugs",
+    "label": "שימוש בסמים"
+   },
+   {
+    "key": "smoke",
+    "label": "עישון"
+   },
+   {
+    "key": "weight_change",
+    "label": "שינוי במשקל"
+   },
+   {
+    "key": "diagnostic",
+    "label": "בדיקות אבחנתיות"
+   },
+   {
+    "key": "incapacity",
+    "label": "אי כושר עבודה"
+   },
+   {
+    "key": "disabled",
+    "label": "נכות"
+   },
+   {
+    "key": "medical",
+    "label": "טיפול רפואי נוכחי"
+   },
+   {
+    "key": "autoimmune",
+    "label": "מחלות אוטואימוניות"
+   },
+   {
+    "key": "waiting",
+    "label": "ממתין לאבחון"
+   },
+   {
+    "key": "pregnant",
+    "label": "הריון"
+   },
+   {
+    "key": "gyn_disorders",
+    "label": "הפרעות גינקולוגיות"
+   },
+   {
+    "key": "breast",
+    "label": "בעיות בשד"
+   },
+   {
+    "key": "caeserian",
+    "label": "ניתוח קיסרי"
+   },
+   {
+    "key": "nervous",
+    "label": "מערכת העצבים"
+   },
+   {
+    "key": "mental",
+    "label": "מצב נפשי"
+   },
+   {
+    "key": "allergies",
+    "label": "אלרגיות"
+   },
+   {
+    "key": "respiratory",
+    "label": "דרכי נשימה"
+   },
+   {
+    "key": "blood",
+    "label": "מחלות דם"
+   },
+   {
+    "key": "heart",
+    "label": "מחלות לב"
+   },
+   {
+    "key": "hernia",
+    "label": "בקע"
+   },
+   {
+    "key": "kidneys",
+    "label": "כליות"
+   },
+   {
+    "key": "bones",
+    "label": "פרקים ועצמות"
+   },
+   {
+    "key": "metabolic",
+    "label": "סוכרת / מטבולי"
+   },
+   {
+    "key": "malignant",
+    "label": "מחלות ממאירות"
+   },
+   {
+    "key": "dermatology",
+    "label": "עור"
+   },
+   {
+    "key": "eyes",
+    "label": "עיניים"
+   },
+   {
+    "key": "otolaryngology",
+    "label": "אף אוזן גרון"
+   }
+  ],
+  "fields": [
+   {
+    "key": "last_name",
+    "label": "שם משפחה",
+    "type": "text",
+    "x": 8.0,
+    "y": 10.43,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "first_name",
+    "label": "שם פרטי",
+    "type": "text",
+    "x": 30.0,
+    "y": 10.43,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "passport",
+    "label": "דרכון",
+    "type": "text",
+    "x": 44.0,
+    "y": 10.43,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "gender",
+    "label": "מין",
+    "type": "text",
+    "x": 60.0,
+    "y": 10.43,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "birth_date",
+    "label": "תאריך לידה",
+    "type": "text",
+    "x": 63.2,
+    "y": 10.43,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "weight",
+    "label": "משקל",
+    "type": "text",
+    "x": 80.0,
+    "y": 10.43,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "height",
+    "label": "גובה",
+    "type": "text",
+    "x": 90.0,
+    "y": 10.43,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "no_of_smokes",
+    "label": "כמות סיגריות",
+    "type": "text",
+    "x": 8.0,
+    "y": 61.875,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "quit_smoking_on",
+    "label": "הפסקת עישון",
+    "type": "text",
+    "x": 20.0,
+    "y": 61.875,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "hospitalized_reason",
+    "label": "סיבת אשפוז",
+    "type": "text",
+    "x": 8.0,
+    "y": 62.582,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "diagnostic_tests",
+    "label": "פירוט בדיקות",
+    "type": "text",
+    "x": 8.0,
+    "y": 63.643,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "malignant_diseases_treatment",
+    "label": "טיפול במחלה ממאירה",
+    "type": "text",
+    "x": 8.0,
+    "y": 64.35,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "sign_date",
+    "label": "תאריך חתימה",
+    "type": "text",
+    "x": 8.0,
+    "y": 70.36,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "employee_name",
+    "label": "שם מלא",
+    "type": "text",
+    "x": 38.0,
+    "y": 70.36,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "sign_date",
+    "label": "תאריך חתימה",
+    "type": "text",
+    "x": 8.0,
+    "y": 89.276,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "employee_name",
+    "label": "שם מלא",
+    "type": "text",
+    "x": 30.0,
+    "y": 89.276,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "surgery",
+    "label": "ניתוחים",
+    "type": "yesno",
+    "y": 17.325,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hospitalize",
+    "label": "אשפוזים",
+    "type": "yesno",
+    "y": 18.562,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "medication",
+    "label": "תרופות קבועות",
+    "type": "yesno",
+    "y": 19.765,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "defects",
+    "label": "מומים מולדים",
+    "type": "yesno",
+    "y": 20.578,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "alcohol",
+    "label": "צריכת אלכוהול",
+    "type": "yesno",
+    "y": 21.426,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "drugs",
+    "label": "שימוש בסמים",
+    "type": "yesno",
+    "y": 22.275,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "smoke",
+    "label": "עישון",
+    "type": "yesno",
+    "y": 23.194,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "weight_change",
+    "label": "שינוי במשקל",
+    "type": "yesno",
+    "y": 24.043,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "diagnostic",
+    "label": "בדיקות אבחנתיות",
+    "type": "yesno",
+    "y": 26.341,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "incapacity",
+    "label": "אי כושר עבודה",
+    "type": "yesno",
+    "y": 27.19,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "disabled",
+    "label": "נכות",
+    "type": "yesno",
+    "y": 27.932,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "medical",
+    "label": "טיפול רפואי נוכחי",
+    "type": "yesno",
+    "y": 28.816,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "autoimmune",
+    "label": "מחלות אוטואימוניות",
+    "type": "yesno",
+    "y": 30.407,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "waiting",
+    "label": "ממתין לאבחון",
+    "type": "yesno",
+    "y": 31.291,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "pregnant",
+    "label": "הריון",
+    "type": "yesno",
+    "y": 33.059,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "gyn_disorders",
+    "label": "הפרעות גינקולוגיות",
+    "type": "yesno",
+    "y": 33.766,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "breast",
+    "label": "בעיות בשד",
+    "type": "yesno",
+    "y": 35.534,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "caeserian",
+    "label": "ניתוח קיסרי",
+    "type": "yesno",
+    "y": 36.418,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "nervous",
+    "label": "מערכת העצבים",
+    "type": "yesno",
+    "y": 39.6,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "mental",
+    "label": "מצב נפשי",
+    "type": "yesno",
+    "y": 40.484,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "allergies",
+    "label": "אלרגיות",
+    "type": "yesno",
+    "y": 41.191,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "respiratory",
+    "label": "דרכי נשימה",
+    "type": "yesno",
+    "y": 42.075,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "blood",
+    "label": "מחלות דם",
+    "type": "yesno",
+    "y": 43.666,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "heart",
+    "label": "מחלות לב",
+    "type": "yesno",
+    "y": 45.257,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hernia",
+    "label": "בקע",
+    "type": "yesno",
+    "y": 52.505,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "kidneys",
+    "label": "כליות",
+    "type": "yesno",
+    "y": 53.389,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "bones",
+    "label": "פרקים ועצמות",
+    "type": "yesno",
+    "y": 54.98,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "metabolic",
+    "label": "סוכרת / מטבולי",
+    "type": "yesno",
+    "y": 55.687,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "malignant",
+    "label": "מחלות ממאירות",
+    "type": "yesno",
+    "y": 57.278,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "dermatology",
+    "label": "עור",
+    "type": "yesno",
+    "y": 58.162,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "eyes",
+    "label": "עיניים",
+    "type": "yesno",
+    "y": 59.011,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "otolaryngology",
+    "label": "אף אוזן גרון",
+    "type": "yesno",
+    "y": 59.753,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "signature",
+    "type": "signature",
+    "x": 75.0,
+    "y": 70.36,
+    "hpx": 40
+   },
+   {
+    "key": "signature",
+    "type": "signature",
+    "x": 70.0,
+    "y": 89.276,
+    "hpx": 40
+   }
+  ]
+ },
+ "ayalon-img": {
+  "id": "ayalon-img",
+  "insurer": "איילון",
+  "lang": "he",
+  "title": "הצהרת בריאות — איילון (טופס 2 עמ׳)",
+  "pages": [
+   "/bg/ayalon_1.png",
+   "/bg/ayalon_2.png"
+  ],
+  "w": 1000,
+  "coordW": 1000.0,
+  "questions": [
+   {
+    "key": "nervous",
+    "label": "מערכת העצבים"
+   },
+   {
+    "key": "respiratory",
+    "label": "דרכי נשימה"
+   },
+   {
+    "key": "heart",
+    "label": "מחלות לב"
+   },
+   {
+    "key": "blood",
+    "label": "מחלות דם"
+   },
+   {
+    "key": "hernia",
+    "label": "בקע"
+   },
+   {
+    "key": "kidneys",
+    "label": "כליות"
+   },
+   {
+    "key": "bones",
+    "label": "פרקים ועצמות"
+   },
+   {
+    "key": "metabolic",
+    "label": "סוכרת / מטבולי"
+   },
+   {
+    "key": "malignant",
+    "label": "מחלות ממאירות"
+   },
+   {
+    "key": "hiv",
+    "label": "נשא HIV"
+   },
+   {
+    "key": "eyes",
+    "label": "עיניים"
+   },
+   {
+    "key": "otolaryngology",
+    "label": "אף אוזן גרון"
+   },
+   {
+    "key": "medication",
+    "label": "תרופות קבועות"
+   },
+   {
+    "key": "hospitalize",
+    "label": "אשפוזים"
+   },
+   {
+    "key": "alcohol",
+    "label": "צריכת אלכוהול"
+   },
+   {
+    "key": "smoke",
+    "label": "עישון"
+   },
+   {
+    "key": "surgery",
+    "label": "ניתוחים"
+   },
+   {
+    "key": "incapacity",
+    "label": "אי כושר עבודה"
+   },
+   {
+    "key": "weight_change",
+    "label": "שינוי במשקל"
+   },
+   {
+    "key": "infectious",
+    "label": "מחלות זיהומיות"
+   },
+   {
+    "key": "defects",
+    "label": "מומים מולדים"
+   },
+   {
+    "key": "autoimmune",
+    "label": "מחלות אוטואימוניות"
+   },
+   {
+    "key": "chronic",
+    "label": "מחלה כרונית"
+   },
+   {
+    "key": "women",
+    "label": "שאלות לנשים"
+   }
+  ],
+  "fields": [
+   {
+    "key": "last_name",
+    "label": "שם משפחה",
+    "type": "text",
+    "x": 38.0,
+    "y": 7.285,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "first_name",
+    "label": "שם פרטי",
+    "type": "text",
+    "x": 8.0,
+    "y": 7.285,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "passport",
+    "label": "דרכון",
+    "type": "text",
+    "x": 70.0,
+    "y": 7.285,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "weight",
+    "label": "משקל",
+    "type": "text",
+    "x": 70.0,
+    "y": 8.487,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "height",
+    "label": "גובה",
+    "type": "text",
+    "x": 83.0,
+    "y": 8.487,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "birth_date",
+    "label": "תאריך לידה",
+    "type": "text",
+    "x": 37.0,
+    "y": 8.487,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "gender",
+    "label": "מין",
+    "type": "text",
+    "x": 7.0,
+    "y": 8.841,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "positive_findings",
+    "label": "ממצאים חיוביים",
+    "type": "text",
+    "x": 10.0,
+    "y": 53.22,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "no_of_smokes",
+    "label": "כמות סיגריות",
+    "type": "text",
+    "x": 10.0,
+    "y": 54.281,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "quit_smoking_on",
+    "label": "הפסקת עישון",
+    "type": "text",
+    "x": 20.0,
+    "y": 54.281,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "hospitalized_reason",
+    "label": "סיבת אשפוז",
+    "type": "text",
+    "x": 10.0,
+    "y": 55.342,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "diagnostic_tests",
+    "label": "פירוט בדיקות",
+    "type": "text",
+    "x": 10.0,
+    "y": 56.402,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "malignant_diseases_treatment",
+    "label": "טיפול במחלה ממאירה",
+    "type": "text",
+    "x": 10.0,
+    "y": 57.463,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "employee_name",
+    "label": "שם מלא",
+    "type": "text",
+    "x": 28.0,
+    "y": 96.185,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "nervous",
+    "label": "מערכת העצבים",
+    "type": "yesno",
+    "y": 14.852,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "respiratory",
+    "label": "דרכי נשימה",
+    "type": "yesno",
+    "y": 18.388,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "heart",
+    "label": "מחלות לב",
+    "type": "yesno",
+    "y": 20.51,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "blood",
+    "label": "מחלות דם",
+    "type": "yesno",
+    "y": 21.924,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hernia",
+    "label": "בקע",
+    "type": "yesno",
+    "y": 27.582,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "kidneys",
+    "label": "כליות",
+    "type": "yesno",
+    "y": 29.704,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "bones",
+    "label": "פרקים ועצמות",
+    "type": "yesno",
+    "y": 32.179,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "metabolic",
+    "label": "סוכרת / מטבולי",
+    "type": "yesno",
+    "y": 34.301,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "malignant",
+    "label": "מחלות ממאירות",
+    "type": "yesno",
+    "y": 37.837,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hiv",
+    "label": "נשא HIV",
+    "type": "yesno",
+    "y": 39.605,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "eyes",
+    "label": "עיניים",
+    "type": "yesno",
+    "y": 42.434,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "otolaryngology",
+    "label": "אף אוזן גרון",
+    "type": "yesno",
+    "y": 44.556,
+    "xYes": 42.0,
+    "xNo": 46.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "medication",
+    "label": "תרופות קבועות",
+    "type": "yesno",
+    "y": 14.852,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hospitalize",
+    "label": "אשפוזים",
+    "type": "yesno",
+    "y": 15.913,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "alcohol",
+    "label": "צריכת אלכוהול",
+    "type": "yesno",
+    "y": 16.974,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "smoke",
+    "label": "עישון",
+    "type": "yesno",
+    "y": 18.388,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "surgery",
+    "label": "ניתוחים",
+    "type": "yesno",
+    "y": 22.632,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "incapacity",
+    "label": "אי כושר עבודה",
+    "type": "yesno",
+    "y": 24.046,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "weight_change",
+    "label": "שינוי במשקל",
+    "type": "yesno",
+    "y": 26.168,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "infectious",
+    "label": "מחלות זיהומיות",
+    "type": "yesno",
+    "y": 27.229,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "defects",
+    "label": "מומים מולדים",
+    "type": "yesno",
+    "y": 28.997,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "autoimmune",
+    "label": "מחלות אוטואימוניות",
+    "type": "yesno",
+    "y": 30.411,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "chronic",
+    "label": "מחלה כרונית",
+    "type": "yesno",
+    "y": 31.826,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hiv",
+    "label": "נשא HIV",
+    "type": "yesno",
+    "y": 34.301,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "women",
+    "label": "שאלות לנשים",
+    "type": "yesno",
+    "y": 36.069,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "signature",
+    "type": "signature",
+    "x": 70.0,
+    "y": 95.124,
+    "hpx": 70
+   }
+  ]
+ },
+ "ayalon-new": {
+  "id": "ayalon-new",
+  "insurer": "איילון",
+  "lang": "he",
+  "title": "הצהרת בריאות — איילון (טופס 3 עמ׳)",
+  "pages": [
+   "/bg/ayalon-new-p2.png",
+   "/bg/ayalon-new-p3.png",
+   "/bg/ayalon-new-p1.png"
+  ],
+  "w": 1000,
+  "coordW": 1000.0,
+  "questions": [
+   {
+    "key": "surgery",
+    "label": "ניתוחים"
+   },
+   {
+    "key": "hospitalize",
+    "label": "אשפוזים"
+   },
+   {
+    "key": "medication",
+    "label": "תרופות קבועות"
+   },
+   {
+    "key": "defects",
+    "label": "מומים מולדים"
+   },
+   {
+    "key": "alcohol",
+    "label": "צריכת אלכוהול"
+   },
+   {
+    "key": "drugs",
+    "label": "שימוש בסמים"
+   },
+   {
+    "key": "smoke",
+    "label": "עישון"
+   },
+   {
+    "key": "weight_change",
+    "label": "שינוי במשקל"
+   },
+   {
+    "key": "diagnostic",
+    "label": "בדיקות אבחנתיות"
+   },
+   {
+    "key": "incapacity",
+    "label": "אי כושר עבודה"
+   },
+   {
+    "key": "disabled",
+    "label": "נכות"
+   },
+   {
+    "key": "medical",
+    "label": "טיפול רפואי נוכחי"
+   },
+   {
+    "key": "autoimmune",
+    "label": "מחלות אוטואימוניות"
+   },
+   {
+    "key": "waiting",
+    "label": "ממתין לאבחון"
+   },
+   {
+    "key": "hiv",
+    "label": "נשא HIV"
+   },
+   {
+    "key": "pregnant",
+    "label": "הריון"
+   },
+   {
+    "key": "gyn_disorders",
+    "label": "הפרעות גינקולוגיות"
+   },
+   {
+    "key": "breast",
+    "label": "בעיות בשד"
+   },
+   {
+    "key": "caeserian",
+    "label": "ניתוח קיסרי"
+   },
+   {
+    "key": "nervous",
+    "label": "מערכת העצבים"
+   },
+   {
+    "key": "mental",
+    "label": "מצב נפשי"
+   },
+   {
+    "key": "allergies",
+    "label": "אלרגיות"
+   },
+   {
+    "key": "respiratory",
+    "label": "דרכי נשימה"
+   },
+   {
+    "key": "blood",
+    "label": "מחלות דם"
+   },
+   {
+    "key": "heart",
+    "label": "מחלות לב"
+   },
+   {
+    "key": "hernia",
+    "label": "בקע"
+   },
+   {
+    "key": "kidneys",
+    "label": "כליות"
+   },
+   {
+    "key": "bones",
+    "label": "פרקים ועצמות"
+   },
+   {
+    "key": "metabolic",
+    "label": "סוכרת / מטבולי"
+   },
+   {
+    "key": "malignant",
+    "label": "מחלות ממאירות"
+   },
+   {
+    "key": "dermatology",
+    "label": "עור"
+   },
+   {
+    "key": "eyes",
+    "label": "עיניים"
+   },
+   {
+    "key": "otolaryngology",
+    "label": "אף אוזן גרון"
+   }
+  ],
+  "fields": [
+   {
+    "key": "last_name",
+    "label": "שם משפחה",
+    "type": "text",
+    "x": 8.0,
+    "y": 6.132,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "first_name",
+    "label": "שם פרטי",
+    "type": "text",
+    "x": 30.0,
+    "y": 6.132,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "passport",
+    "label": "דרכון",
+    "type": "text",
+    "x": 44.0,
+    "y": 6.132,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "gender",
+    "label": "מין",
+    "type": "text",
+    "x": 60.0,
+    "y": 6.132,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "birth_date",
+    "label": "תאריך לידה",
+    "type": "text",
+    "x": 65.0,
+    "y": 6.132,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "weight",
+    "label": "משקל",
+    "type": "text",
+    "x": 80.0,
+    "y": 6.132,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "height",
+    "label": "גובה",
+    "type": "text",
+    "x": 90.0,
+    "y": 6.132,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "no_of_smokes",
+    "label": "כמות סיגריות",
+    "type": "text",
+    "x": 8.0,
+    "y": 43.867,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "quit_smoking_on",
+    "label": "הפסקת עישון",
+    "type": "text",
+    "x": 20.0,
+    "y": 43.867,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "hospitalized_reason",
+    "label": "סיבת אשפוז",
+    "type": "text",
+    "x": 8.0,
+    "y": 44.338,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "diagnostic_tests",
+    "label": "פירוט בדיקות",
+    "type": "text",
+    "x": 8.0,
+    "y": 44.81,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "malignant_diseases_treatment",
+    "label": "טיפול במחלה ממאירה",
+    "type": "text",
+    "x": 8.0,
+    "y": 45.282,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "employee_name",
+    "label": "שם מלא",
+    "type": "text",
+    "x": 30.0,
+    "y": 63.441,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "sign_date",
+    "label": "תאריך חתימה",
+    "type": "text",
+    "x": 8.0,
+    "y": 63.441,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "gender",
+    "label": "מין",
+    "type": "text",
+    "x": 8.0,
+    "y": 79.361,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "birth_date",
+    "label": "תאריך לידה",
+    "type": "text",
+    "x": 20.0,
+    "y": 79.361,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "first_name",
+    "label": "שם פרטי",
+    "type": "text",
+    "x": 40.0,
+    "y": 79.361,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "last_name",
+    "label": "שם משפחה",
+    "type": "text",
+    "x": 60.0,
+    "y": 79.361,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "passport",
+    "label": "דרכון",
+    "type": "text",
+    "x": 80.0,
+    "y": 79.361,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "country",
+    "label": "מדינה",
+    "type": "text",
+    "x": 80.0,
+    "y": 80.894,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "city",
+    "label": "עיר",
+    "type": "text",
+    "x": 80.0,
+    "y": 82.545,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "street",
+    "label": "רחוב",
+    "type": "text",
+    "x": 40.0,
+    "y": 82.545,
+    "align": "left",
+    "fontPx": 18
+   },
+   {
+    "key": "surgery",
+    "label": "ניתוחים",
+    "type": "yesno",
+    "y": 11.438,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hospitalize",
+    "label": "אשפוזים",
+    "type": "yesno",
+    "y": 12.264,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "medication",
+    "label": "תרופות קבועות",
+    "type": "yesno",
+    "y": 12.971,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "defects",
+    "label": "מומים מולדים",
+    "type": "yesno",
+    "y": 13.443,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "alcohol",
+    "label": "צריכת אלכוהול",
+    "type": "yesno",
+    "y": 13.915,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "drugs",
+    "label": "שימוש בסמים",
+    "type": "yesno",
+    "y": 14.386,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "smoke",
+    "label": "עישון",
+    "type": "yesno",
+    "y": 15.0,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "weight_change",
+    "label": "שינוי במשקל",
+    "type": "yesno",
+    "y": 15.566,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "diagnostic",
+    "label": "בדיקות אבחנתיות",
+    "type": "yesno",
+    "y": 16.273,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "incapacity",
+    "label": "אי כושר עבודה",
+    "type": "yesno",
+    "y": 17.452,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "disabled",
+    "label": "נכות",
+    "type": "yesno",
+    "y": 18.042,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "medical",
+    "label": "טיפול רפואי נוכחי",
+    "type": "yesno",
+    "y": 18.514,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "autoimmune",
+    "label": "מחלות אוטואימוניות",
+    "type": "yesno",
+    "y": 19.693,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "waiting",
+    "label": "ממתין לאבחון",
+    "type": "yesno",
+    "y": 20.282,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hiv",
+    "label": "נשא HIV",
+    "type": "yesno",
+    "y": 20.754,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "pregnant",
+    "label": "הריון",
+    "type": "yesno",
+    "y": 21.933,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "gyn_disorders",
+    "label": "הפרעות גינקולוגיות",
+    "type": "yesno",
+    "y": 22.405,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "breast",
+    "label": "בעיות בשד",
+    "type": "yesno",
+    "y": 23.82,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "caeserian",
+    "label": "ניתוח קיסרי",
+    "type": "yesno",
+    "y": 24.528,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "nervous",
+    "label": "מערכת העצבים",
+    "type": "yesno",
+    "y": 26.65,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "mental",
+    "label": "מצב נפשי",
+    "type": "yesno",
+    "y": 27.476,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "allergies",
+    "label": "אלרגיות",
+    "type": "yesno",
+    "y": 28.065,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "respiratory",
+    "label": "דרכי נשימה",
+    "type": "yesno",
+    "y": 28.773,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "blood",
+    "label": "מחלות דם",
+    "type": "yesno",
+    "y": 29.48,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "heart",
+    "label": "מחלות לב",
+    "type": "yesno",
+    "y": 30.659,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "hernia",
+    "label": "בקע",
+    "type": "yesno",
+    "y": 35.612,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "kidneys",
+    "label": "כליות",
+    "type": "yesno",
+    "y": 36.438,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "bones",
+    "label": "פרקים ועצמות",
+    "type": "yesno",
+    "y": 37.145,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "metabolic",
+    "label": "סוכרת / מטבולי",
+    "type": "yesno",
+    "y": 38.088,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "malignant",
+    "label": "מחלות ממאירות",
+    "type": "yesno",
+    "y": 38.796,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "dermatology",
+    "label": "עור",
+    "type": "yesno",
+    "y": 39.621,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "eyes",
+    "label": "עיניים",
+    "type": "yesno",
+    "y": 40.447,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "otolaryngology",
+    "label": "אף אוזן גרון",
+    "type": "yesno",
+    "y": 41.39,
+    "xYes": 88.6,
+    "xNo": 92.0,
+    "yesMark": "Y",
+    "noMark": "N",
+    "fontPx": 18,
+    "align": "left"
+   },
+   {
+    "key": "signature",
+    "type": "signature",
+    "x": 70.0,
+    "y": 63.441,
+    "hpx": 40
+   }
+  ]
  }
 }
