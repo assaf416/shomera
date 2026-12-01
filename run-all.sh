@@ -16,27 +16,7 @@ NC='\033[0m' # No Color
 CORE_PORT=3001
 AGENT_PORT=3002
 EMPLOYER_PORT=3003
-MEDICAL_PORT=3004
-DOCS_PORT=3005
-
-echo -e "${BLUE}╔════════════════════════════════════════════════════════╗${NC}"
-echo -e "${BLUE}║   Perla V2 - Running All Services Locally              ║${NC}"
-echo -e "${BLUE}╚════════════════════════════════════════════════════════╝${NC}"
-echo ""
-
-# Check if running all in background or with tmux
-USE_TMUX=${1:-""}
-
-if [ "$USE_TMUX" == "tmux" ]; then
-    echo -e "${YELLOW}📋 Starting services with tmux...${NC}"
-    run_tmux
-elif [ "$USE_TMUX" == "parallel" ]; then
-    echo -e "${YELLOW}📋 Starting services in parallel...${NC}"
-    run_parallel
-else
-    echo -e "${YELLOW}📋 Starting services in background...${NC}"
-    run_background
-fi
+PLATFORM_CORE_PORT=3004
 
 run_tmux() {
     # Create a new tmux session
@@ -76,24 +56,14 @@ run_tmux() {
         echo -e "${YELLOW}⊘ Employer Web App not yet implemented${NC}"
     fi
 
-    # Medical Forms Service
-    if [ -f "medical-forms/main.go" ]; then
-        echo -e "${GREEN}✓ Starting Medical Forms Service on port ${MEDICAL_PORT}...${NC}"
-        tmux new-window -t $SESSION_NAME -n "medical" -c "$(pwd)/medical-forms"
-        tmux send-keys -t $SESSION_NAME:medical "PORT=$MEDICAL_PORT go run main.go" Enter
+    # Platform Core (Documents, Medical Forms, Contracts)
+    if [ -f "platform-core/main.go" ]; then
+        echo -e "${GREEN}✓ Starting Platform Core on port ${PLATFORM_CORE_PORT}...${NC}"
+        tmux new-window -t $SESSION_NAME -n "platform" -c "$(pwd)/platform-core"
+        tmux send-keys -t $SESSION_NAME:platform "go run main.go" Enter
         sleep 1
     else
-        echo -e "${YELLOW}⊘ Medical Forms Service not yet implemented${NC}"
-    fi
-
-    # Documents Service
-    if [ -f "documents/main.go" ]; then
-        echo -e "${GREEN}✓ Starting Documents Service on port ${DOCS_PORT}...${NC}"
-        tmux new-window -t $SESSION_NAME -n "docs" -c "$(pwd)/documents"
-        tmux send-keys -t $SESSION_NAME:docs "PORT=$DOCS_PORT go run main.go" Enter
-        sleep 1
-    else
-        echo -e "${YELLOW}⊘ Documents Service not yet implemented${NC}"
+        echo -e "${YELLOW}⊘ Platform Core not yet implemented${NC}"
     fi
 
     echo ""
@@ -113,21 +83,24 @@ run_background() {
     # Create logs directory
     mkdir -p logs
 
+    # Save current directory
+    ROOT_DIR=$(pwd)
+
     # Core API
     echo -e "${GREEN}✓ Starting Core API on port ${CORE_PORT}...${NC}"
-    cd core && PORT=$CORE_PORT go run main.go > ../logs/core.log 2>&1 &
+    cd "$ROOT_DIR/core" && PORT=$CORE_PORT go run main.go > "$ROOT_DIR/logs/core.log" 2>&1 &
     CORE_PID=$!
-    echo $CORE_PID > ../logs/core.pid
-    cd ..
+    echo $CORE_PID > "$ROOT_DIR/logs/core.pid"
+    cd "$ROOT_DIR"
     sleep 2
 
     # Agent Web App
     if [ -f "agent-web/main.go" ]; then
         echo -e "${GREEN}✓ Starting Agent Web App on port ${AGENT_PORT}...${NC}"
-        cd agent-web && PORT=$AGENT_PORT go run main.go > ../logs/agent.log 2>&1 &
+        cd "$ROOT_DIR/agent-web" && PORT=$AGENT_PORT go run main.go > "$ROOT_DIR/logs/agent.log" 2>&1 &
         AGENT_PID=$!
-        echo $AGENT_PID > ../logs/agent.pid
-        cd ..
+        echo $AGENT_PID > "$ROOT_DIR/logs/agent.pid"
+        cd "$ROOT_DIR"
         sleep 1
     else
         echo -e "${YELLOW}⊘ Agent Web App not yet implemented${NC}"
@@ -136,37 +109,25 @@ run_background() {
     # Employer Web App
     if [ -f "employer-web/main.go" ]; then
         echo -e "${GREEN}✓ Starting Employer Web App on port ${EMPLOYER_PORT}...${NC}"
-        cd employer-web && PORT=$EMPLOYER_PORT go run main.go > ../logs/employer.log 2>&1 &
+        cd "$ROOT_DIR/employer-web" && PORT=$EMPLOYER_PORT go run main.go > "$ROOT_DIR/logs/employer.log" 2>&1 &
         EMPLOYER_PID=$!
-        echo $EMPLOYER_PID > ../logs/employer.pid
-        cd ..
+        echo $EMPLOYER_PID > "$ROOT_DIR/logs/employer.pid"
+        cd "$ROOT_DIR"
         sleep 1
     else
         echo -e "${YELLOW}⊘ Employer Web App not yet implemented${NC}"
     fi
 
-    # Medical Forms Service
-    if [ -f "medical-forms/main.go" ]; then
-        echo -e "${GREEN}✓ Starting Medical Forms Service on port ${MEDICAL_PORT}...${NC}"
-        cd medical-forms && PORT=$MEDICAL_PORT go run main.go > ../logs/medical.log 2>&1 &
-        MEDICAL_PID=$!
-        echo $MEDICAL_PID > ../logs/medical.pid
-        cd ..
+    # Platform Core (Documents, Medical Forms, Contracts)
+    if [ -f "platform-core/main.go" ]; then
+        echo -e "${GREEN}✓ Starting Platform Core on port ${PLATFORM_CORE_PORT}...${NC}"
+        cd "$ROOT_DIR/platform-core" && go run main.go > "$ROOT_DIR/logs/platform.log" 2>&1 &
+        PLATFORM_PID=$!
+        echo $PLATFORM_PID > "$ROOT_DIR/logs/platform.pid"
+        cd "$ROOT_DIR"
         sleep 1
     else
-        echo -e "${YELLOW}⊘ Medical Forms Service not yet implemented${NC}"
-    fi
-
-    # Documents Service
-    if [ -f "documents/main.go" ]; then
-        echo -e "${GREEN}✓ Starting Documents Service on port ${DOCS_PORT}...${NC}"
-        cd documents && PORT=$DOCS_PORT go run main.go > ../logs/docs.log 2>&1 &
-        DOCS_PID=$!
-        echo $DOCS_PID > ../logs/docs.pid
-        cd ..
-        sleep 1
-    else
-        echo -e "${YELLOW}⊘ Documents Service not yet implemented${NC}"
+        echo -e "${YELLOW}⊘ Platform Core not yet implemented${NC}"
     fi
 }
 
@@ -188,8 +149,7 @@ run_parallel() {
     [ -f "core/main.go" ] && services+=("core:$CORE_PORT")
     [ -f "agent-web/main.go" ] && services+=("agent-web:$AGENT_PORT")
     [ -f "employer-web/main.go" ] && services+=("employer-web:$EMPLOYER_PORT")
-    [ -f "medical-forms/main.go" ] && services+=("medical-forms:$MEDICAL_PORT")
-    [ -f "documents/main.go" ] && services+=("documents:$DOCS_PORT")
+    [ -f "platform-core/main.go" ] && services+=("platform-core:$PLATFORM_CORE_PORT")
 
     # Run all services in parallel
     for service_port in "${services[@]}"; do
@@ -227,15 +187,12 @@ print_summary() {
         echo ""
     fi
 
-    if [ -f "medical-forms/main.go" ]; then
-        echo -e "${GREEN}✅ Medical Forms Service${NC}"
-        echo "   URL: http://localhost:$MEDICAL_PORT"
-        echo ""
-    fi
-
-    if [ -f "documents/main.go" ]; then
-        echo -e "${GREEN}✅ Documents Service${NC}"
-        echo "   URL: http://localhost:$DOCS_PORT"
+    if [ -f "platform-core/main.go" ]; then
+        echo -e "${GREEN}✅ Platform Core${NC}"
+        echo "   URL: http://localhost:$PLATFORM_CORE_PORT"
+        echo "   Docs: http://localhost:$PLATFORM_CORE_PORT/documents"
+        echo "   Forms: http://localhost:$PLATFORM_CORE_PORT/medical-forms"
+        echo "   Contracts: http://localhost:$PLATFORM_CORE_PORT/contracts"
         echo ""
     fi
 
@@ -253,21 +210,27 @@ print_summary() {
 }
 
 # Main execution
-main() {
-    if [ "$USE_TMUX" == "tmux" ]; then
-        run_tmux
-    elif [ "$USE_TMUX" == "parallel" ]; then
-        run_parallel
-        print_summary
-    else
-        run_background
-        print_summary
+echo -e "${BLUE}╔════════════════════════════════════════════════════════╗${NC}"
+echo -e "${BLUE}║   Perla V2 - Running All Services Locally              ║${NC}"
+echo -e "${BLUE}╚════════════════════════════════════════════════════════╝${NC}"
+echo ""
 
-        echo -e "${YELLOW}📌 Services running in background...${NC}"
-        echo "   To view logs: tail -f logs/core.log"
-        echo "   To stop all: ./stop-all.sh"
-        echo ""
-    fi
-}
+USE_TMUX=${1:-""}
 
-main "$@"
+if [ "$USE_TMUX" == "tmux" ]; then
+    echo -e "${YELLOW}📋 Starting services with tmux...${NC}"
+    run_tmux
+elif [ "$USE_TMUX" == "parallel" ]; then
+    echo -e "${YELLOW}📋 Starting services in parallel...${NC}"
+    run_parallel
+    print_summary
+else
+    echo -e "${YELLOW}📋 Starting services in background...${NC}"
+    run_background
+    print_summary
+
+    echo -e "${YELLOW}📌 Services running in background...${NC}"
+    echo "   To view logs: tail -f logs/core.log"
+    echo "   To stop all: ./stop-all.sh"
+    echo ""
+fi

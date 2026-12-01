@@ -1,0 +1,107 @@
+{{ define "documents-desktop" }}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="pcard">
+            <div class="pcard-head"><h2>העלאת קובץ</h2></div>
+            <div class="pcard-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">בחר קובץ</label>
+                    <input type="file" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">סוג מסמך</label>
+                    <select class="form-select">
+                        <option>תעודת זהות</option>
+                        <option>דרכון</option>
+                        <option>ויזה</option>
+                        <option>חוזה</option>
+                        <option>אחר</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">תיאור</label>
+                    <input type="text" class="form-control" placeholder="תיאור קצר">
+                </div>
+                <button class="btn text-white w-100" style="background:#018ccf;">
+                    <i class="bi bi-cloud-upload me-1"></i> העלה ל-S3
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="pcard">
+            <div class="pcard-head">
+                <h2>מסמכים אחרונים</h2>
+                <div class="input-group" style="max-width:240px;">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" placeholder="חיפוש...">
+                </div>
+            </div>
+            <div class="pcard-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th class="ps-4">קובץ</th><th>סוג</th><th>תאריך</th><th>גודל</th><th class="text-start pe-4">פעולות</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="ps-4"><i class="bi bi-file-pdf text-danger me-2"></i>passport_scan.pdf</td>
+                            <td><span class="badge bg-info-subtle text-info-emphasis">דרכון</span></td>
+                            <td>01/12/2026</td><td>2.4MB</td>
+                            <td class="text-start pe-4"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4"><i class="bi bi-file-earmark-image text-success me-2"></i>visa_front.png</td>
+                            <td><span class="badge bg-success-subtle text-success-emphasis">ויזה</span></td>
+                            <td>30/11/2026</td><td>880KB</td>
+                            <td class="text-start pe-4"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4"><i class="bi bi-file-word text-primary me-2"></i>employment_contract.docx</td>
+                            <td><span class="badge bg-secondary-subtle text-secondary-emphasis">חוזה</span></td>
+                            <td>28/11/2026</td><td>1.1MB</td>
+                            <td class="text-start pe-4"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+
+{{ define "documents-mobile" }}
+<a class="button is-link is-fullwidth mb-4" style="background:#018ccf;"><i class="bi bi-cloud-upload ms-2"></i> העלאת קובץ</a>
+
+<div class="box" style="border-radius:14px;">
+    <article class="media">
+        <figure class="media-left"><span class="icon is-large has-text-danger"><i class="bi bi-file-pdf" style="font-size:2rem;"></i></span></figure>
+        <div class="media-content">
+            <strong>passport_scan.pdf</strong><br>
+            <small class="has-text-grey">דרכון · 2.4MB · 01/12/2026</small>
+        </div>
+        <div class="media-right"><button class="button is-small is-light"><i class="bi bi-download"></i></button></div>
+    </article>
+</div>
+<div class="box" style="border-radius:14px;">
+    <article class="media">
+        <figure class="media-left"><span class="icon is-large has-text-success"><i class="bi bi-file-earmark-image" style="font-size:2rem;"></i></span></figure>
+        <div class="media-content">
+            <strong>visa_front.png</strong><br>
+            <small class="has-text-grey">ויזה · 880KB · 30/11/2026</small>
+        </div>
+        <div class="media-right"><button class="button is-small is-light"><i class="bi bi-download"></i></button></div>
+    </article>
+</div>
+<div class="box" style="border-radius:14px;">
+    <article class="media">
+        <figure class="media-left"><span class="icon is-large has-text-link"><i class="bi bi-file-word" style="font-size:2rem;"></i></span></figure>
+        <div class="media-content">
+            <strong>employment_contract.docx</strong><br>
+            <small class="has-text-grey">חוזה · 1.1MB · 28/11/2026</small>
+        </div>
+        <div class="media-right"><button class="button is-small is-light"><i class="bi bi-download"></i></button></div>
+    </article>
+</div>
+{{ end }}

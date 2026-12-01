@@ -1,83 +1,235 @@
 package main
 
 import (
-	"fmt"
+	"html/template"
 	"log"
 	"net/http"
 	"os"
-	"perla/shared/db"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
 
+// ---------- Models (shaped from the real Perla export) ----------
+
+type InsuranceCompany struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+}
+
+type Employer struct {
+	ID      int    `json:"id"`
+	Name    string `json:"name"`
+	UID     string `json:"uid"`
+	City    string `json:"city"`
+	PhoneNo string `json:"phone_no"`
+	Contact string `json:"contact"`
+	Email   string `json:"email"`
+}
+
+type Employee struct {
+	ID           int    `json:"id"`
+	FirstName    string `json:"first_name"`
+	LastName     string `json:"last_name"`
+	Passport     string `json:"passport"`
+	Gender       string `json:"gender"`
+	BirthDate    string `json:"birth_date"`
+	Country      string `json:"country"`
+	Occupation   string `json:"occupation"`
+	PhoneNo      string `json:"phone_no"`
+	City         string `json:"city"`
+	Status       string `json:"status"`
+	EmployerID   int    `json:"employer_id"`
+	EmployerName string `json:"employer_name"`
+	KpName       string `json:"kp_name"`
+}
+
+type Policy struct {
+	ID                   int    `json:"id"`
+	EmployeeID           int    `json:"employee_id"`
+	EmployeeName         string `json:"employee_name"`
+	EmployerID           int    `json:"employer_id"`
+	EmployerName         string `json:"employer_name"`
+	InsuranceCompanyName string `json:"insurance_company_name"`
+	PolicyNo             string `json:"policy_no"`
+	KpNo                 string `json:"kp_no"`
+	KpName               string `json:"kp_name"`
+	Passport             string `json:"passport"`
+	EmployeeNo           string `json:"employee_no"`
+	StartDate            string `json:"start_date"`
+	EndDate              string `json:"end_date"`
+	BMI                  string `json:"bmi"`
+	Status               string `json:"status"`
+	RequestDate          string `json:"request_date"`
+	Signed               bool   `json:"signed"`
+}
+
+type Store struct {
+	Insurers  []InsuranceCompany `json:"insurance_companies"`
+	Employers []Employer         `json:"employers"`
+	Employees []Employee         `json:"employees"`
+	Policies  []Policy           `json:"policies"`
+}
+
+
+// Policy status metadata: key -> (hebrew label, color)
+type statusMeta struct {
+	Key   string
+	Label string
+	Color string // bootstrap contextual + hex for mobile
+	Hex   string
+}
+
+var policyStatuses = []statusMeta{
+	{"open", "בפתיחה", "info", "#018ccf"},
+	{"active", "פעילות", "success", "#16a34a"},
+	{"renewal", "לחידוש", "primary", "#2563eb"},
+	{"pending", "בברור", "secondary", "#64748b"},
+	{"cancel_request", "בקשת ביטול", "warning", "#d97706"},
+	{"cancelled", "מבוטלות", "danger", "#dc2626"},
+	{"rejected", "נדחו", "dark", "#475569"},
+}
+
+func statusLabel(key string) string {
+	for _, s := range policyStatuses {
+		if s.Key == key {
+			return s.Label
+		}
+	}
+	return key
+}
+func statusColor(key string) string {
+	for _, s := range policyStatuses {
+		if s.Key == key {
+			return s.Color
+		}
+	}
+	return "secondary"
+}
+func statusHex(key string) string {
+	for _, s := range policyStatuses {
+		if s.Key == key {
+			return s.Hex
+		}
+	}
+	return "#64748b"
+}
+
 func main() {
 	godotenv.Load()
+	initDB("data/agent.db")
 
-	// Initialize database (read-only for this app)
-	if err := db.InitDB(); err != nil {
-		log.Fatalf("Failed to initialize database: %v", err)
+	funcs := template.FuncMap{
+		"statusLabel": statusLabel,
+		"statusColor": statusColor,
+		"statusHex":   statusHex,
 	}
-	defer db.Close()
 
-	// Setup Gin
 	r := gin.Default()
-	r.LoadHTMLGlob("templates/**/*.html")
-
-	// Middleware
-	r.Use(corsMiddleware())
+	r.SetFuncMap(funcs)
+	r.LoadHTMLGlob("templates/*.html")
+	r.Use(cors())
 
 	// Pages
-	r.GET("/", homeHandler)
-	r.GET("/employees", employeesListHandler)
-	r.GET("/employees/:id", employeeDetailHandler)
+	r.GET("/", homePage)
+	r.GET("/policies", policiesPage)
+	r.GET("/employees", employeesPage)
+	r.GET("/employers", employersPage)
 
-	// Start server
+	// JSON API
+	r.GET("/api/v1/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "healthy", "service": "agent-web"}) })
+	r.GET("/api/v1/stats", func(c *gin.Context) { c.JSON(200, buildStats()) })
+	r.GET("/api/v1/policies", func(c *gin.Context) { c.JSON(200, gin.H{"policies": dbPolicies(c.Query("status"), c.Query("q"))}) })
+	r.GET("/api/v1/employees", func(c *gin.Context) { c.JSON(200, gin.H{"employees": dbEmployees(c.Query("q"))}) })
+	r.GET("/api/v1/employers", func(c *gin.Context) { c.JSON(200, gin.H{"employers": dbEmployers(c.Query("q"))}) })
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "3002"
 	}
-
-	log.Printf("🚀 Agent Web App starting on :%s", port)
-	if err := r.Run(fmt.Sprintf(":%s", port)); err != nil {
-		log.Fatalf("Failed to start server: %v", err)
+	log.Printf("🚀 Agent Web (Perla) on :%s  — %d employers, %d employees, %d policies",
+		port, dbCount("employers"), dbCount("employees"), dbCount("policies"))
+	if err := r.Run(":" + port); err != nil {
+		log.Fatal(err)
 	}
 }
 
-// Handlers
-func homeHandler(c *gin.Context) {
-	c.HTML(http.StatusOK, "home.html", gin.H{
-		"title": "דשבורד סוכן",
+// ---------- Derived data (DB-backed) ----------
+
+func buildStats() gin.H {
+	counts := dbStatusCounts()
+	type sc struct {
+		Key, Label, Color, Hex string
+		Count                  int
+	}
+	cards := []sc{}
+	for _, s := range policyStatuses {
+		cards = append(cards, sc{s.Key, s.Label, s.Color, s.Hex, counts[s.Key]})
+	}
+	return gin.H{
+		"employers":   dbCount("employers"),
+		"employees":   dbCount("employees"),
+		"policies":    dbCount("policies"),
+		"active":      counts["active"],
+		"open":        counts["open"],
+		"statusCards": cards,
+	}
+}
+
+// policy count per status for the tab bar
+func statusTabs() []gin.H {
+	counts := dbStatusCounts()
+	tabs := []gin.H{{"key": "all", "label": "הכל", "color": "secondary", "hex": "#334155", "count": dbCount("policies")}}
+	for _, s := range policyStatuses {
+		tabs = append(tabs, gin.H{"key": s.Key, "label": s.Label, "color": s.Color, "hex": s.Hex, "count": counts[s.Key]})
+	}
+	return tabs
+}
+
+// ---------- Page handlers ----------
+
+func homePage(c *gin.Context) {
+	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"title": "דשבורד", "page": "home",
+		"stats": buildStats(), "recent": dbRecentPolicies(8),
 	})
 }
 
-func employeesListHandler(c *gin.Context) {
-	page := c.DefaultQuery("page", "1")
-	c.HTML(http.StatusOK, "employees_list.html", gin.H{
-		"title": "עובדים",
-		"page":  page,
+func policiesPage(c *gin.Context) {
+	status := c.DefaultQuery("status", "all")
+	q := c.Query("q")
+	list := dbPolicies(status, q)
+	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"title": "פוליסות", "page": "policies",
+		"policies": list, "tabs": statusTabs(),
+		"activeStatus": status, "query": q, "count": len(list),
 	})
 }
 
-func employeeDetailHandler(c *gin.Context) {
-	id := c.Param("id")
-	c.HTML(http.StatusOK, "employee_detail.html", gin.H{
-		"title":      "פרטי עובד",
-		"employeeID": id,
+func employeesPage(c *gin.Context) {
+	list := dbEmployees(c.Query("q"))
+	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"title": "עובדים", "page": "employees",
+		"employees": list, "query": c.Query("q"), "count": len(list),
 	})
 }
 
-func corsMiddleware() gin.HandlerFunc {
+func employersPage(c *gin.Context) {
+	list := dbEmployers(c.Query("q"))
+	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"title": "מעסיקים", "page": "employers",
+		"employers": list, "query": c.Query("q"), "count": len(list),
+	})
+}
+
+func cors() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-		c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-
+		c.Header("Access-Control-Allow-Origin", "*")
+		c.Header("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		if c.Request.Method == "OPTIONS" {
 			c.AbortWithStatus(204)
 			return
 		}
-
 		c.Next()
 	}
 }

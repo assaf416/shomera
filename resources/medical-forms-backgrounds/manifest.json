@@ -1,0 +1,72 @@
+{
+  "medical_form_ayalon_2025_english": [
+    "ayalon-2025/english.jpg"
+  ],
+  "medical_form_ayalon_2025_romainian": [
+    "ayalon-2025/romanian.jpg"
+  ],
+  "medical_form_ayalon_2025_russian": [
+    "ayalon-2025/russian.jpg"
+  ],
+  "medical_form_ayalon_2025_thai": [
+    "ayalon-2025/thai.jpg"
+  ],
+  "medical_form_ayalon_2025_tigrit": [
+    "ayalon-2025/tigrit.jpg"
+  ],
+  "medical_form_ayalon_chinese": [
+    "ayalon-chiniese.png"
+  ],
+  "medical_form_ayalon_current": [
+    "ayalon-long-english.png"
+  ],
+  "medical_form_ayalon_img": [
+    "ayalon_1.png",
+    "ayalon_2.png"
+  ],
+  "medical_form_ayalon_new_img": [
+    "ayalon-new-p1.png",
+    "ayalon-new-p2.png",
+    "ayalon-new-p3.png"
+  ],
+  "medical_form_ayalon_ru": [
+    "ayalon-ru.png"
+  ],
+  "medical_form_hachshara_chinese": [
+    "hachshara/chinese.jpg"
+  ],
+  "medical_form_hachshara_hindu": [
+    "hachshara/hindu.jpg"
+  ],
+  "medical_form_hachshara_ru": [
+    "hachshara/russian.jpg"
+  ],
+  "medical_form_hachshara_thai": [
+    "hachshara/thai.jpg"
+  ],
+  "medical_form_hachshara_uzbek": [
+    "hachshara/unzbek.jpg"
+  ],
+  "medical_form_harel_hindu": [
+    "HAREL-HIDNU.png"
+  ],
+  "medical_form_harel_ru": [
+    "harel-ru.png"
+  ],
+  "medical_form_menora_chinese": [
+    "c1.png",
+    "c2.png",
+    "c3.png",
+    "c4.png",
+    "c5.png"
+  ],
+  "medical_form_menora_hindu": [
+    "menora-hindu.png"
+  ],
+  "medical_form_menora_img": [
+    "menora-3-4.jpg"
+  ],
+  "medical_form_menora_thai": [
+    "menora-thai.png"
+  ]
+}

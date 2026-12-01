@@ -1,0 +1,144 @@
+{{ define "medical-desktop" }}
+<div class="row g-4">
+    <!-- Request a new form -->
+    <div class="col-lg-4">
+        <div class="pcard">
+            <div class="pcard-head"><h2>בקשת שאלון חדש</h2></div>
+            <div class="pcard-body">
+                <div class="mb-2"><label class="form-label small fw-semibold">טופס</label>
+                    <select id="r_template" class="form-select form-select-sm">
+                        <option value="menora-img">מנורה (עברית)</option>
+                        <option value="ayalon-2025-en">איילון — English</option>
+                        <option value="ayalon-2025-ro">איילון — Română</option>
+                        <option value="ayalon-2025-ru">איילון — Русский</option>
+                        <option value="ayalon-2025-th">איילון — ไทย</option>
+                        <option value="ayalon-2025-ti">איילון — ትግርኛ</option>
+                        <option value="hachshara-ru">הכשרה — Русский</option>
+                        <option value="hachshara-zh">הכשרה — 中文</option>
+                        <option value="hachshara-hi">הכשרה — हिन्दी</option>
+                        <option value="hachshara-th">הכשרה — ไทย</option>
+                        <option value="hachshara-uz">הכשרה — Oʻzbek</option>
+                        <option value="harel-ru">הראל — Русский</option>
+                        <option value="harel-hi">הראל — हिन्दी</option>
+                    </select>
+                </div>
+                <div class="mb-2"><label class="form-label small fw-semibold">שם העובד</label><input id="r_name" class="form-control form-control-sm" placeholder="שם מלא"></div>
+                <div class="mb-2"><label class="form-label small fw-semibold">דרכון</label><input id="r_passport" class="form-control form-control-sm"></div>
+                <div class="mb-2"><label class="form-label small fw-semibold">טלפון (SMS)</label><input id="r_phone" class="form-control form-control-sm" placeholder="972501234567"></div>
+                <div class="mb-2"><label class="form-label small fw-semibold">אימייל</label><input id="r_email" class="form-control form-control-sm"></div>
+                <div class="mb-2"><label class="form-label small fw-semibold">שפה</label>
+                    <select id="r_lang" class="form-select form-select-sm"><option value="he">עברית</option><option value="en">English</option></select>
+                </div>
+                <button id="r_send" class="btn text-white w-100 mt-2" style="background:#16a34a;"><i class="bi bi-send"></i> צור ושלח קישור</button>
+                <div id="r_result" class="mt-3 small" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forms list -->
+    <div class="col-lg-8">
+        <div class="pcard">
+            <div class="pcard-head"><h2>שאלונים ({{ len .forms }})</h2></div>
+            <div class="pcard-body p-0">
+                <div style="overflow-x:auto;">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th class="ps-4">עובד</th><th>דרכון</th><th>שפה</th><th>סטטוס</th><th>נוצר</th><th class="text-start pe-4">פעולות</th></tr>
+                    </thead>
+                    <tbody>
+                        {{ $base := .base }}
+                        {{ range .forms }}
+                        <tr>
+                            <td class="ps-4" style="font-weight:600;">{{ if .EmployeeName }}{{ .EmployeeName }}{{ else }}—{{ end }}</td>
+                            <td>{{ .Passport }}</td>
+                            <td>{{ .Language }}</td>
+                            <td>
+                                {{ if eq .Status "signed" }}<span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-check-circle"></i> חתום</span>
+                                {{ else }}<span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i> ממתין</span>{{ end }}
+                            </td>
+                            <td class="small text-muted">{{ .CreatedAt }}</td>
+                            <td class="text-start pe-4">
+                                {{ if eq .Status "signed" }}
+                                    <a href="/m/{{ .Token }}/signed" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-check"></i> צפייה</a>
+                                {{ else }}
+                                    <a href="/m/{{ .Token }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil-square"></i> מילוי</a>
+                                    <button class="btn btn-sm btn-outline-info" onclick="navigator.clipboard.writeText('{{ $base }}/m/{{ .Token }}')"><i class="bi bi-link-45deg"></i></button>
+                                {{ end }}
+                            </td>
+                        </tr>
+                        {{ else }}
+                        <tr><td colspan="6" class="text-center text-muted py-4">אין שאלונים עדיין — צור בקשה חדשה</td></tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('r_send').addEventListener('click', function(){
+    var btn=this; btn.disabled=true;
+    fetch('/api/v1/medical-forms/request',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+            template:document.getElementById('r_template').value,
+            employee_name:document.getElementById('r_name').value,
+            passport:document.getElementById('r_passport').value,
+            phone_no:document.getElementById('r_phone').value,
+            email:document.getElementById('r_email').value,
+            language:document.getElementById('r_lang').value
+        })})
+    .then(function(r){return r.json();})
+    .then(function(d){
+        btn.disabled=false;
+        var el=document.getElementById('r_result'); el.style.display='block';
+        if(d.error){ el.innerHTML='<div class="alert alert-danger py-2">'+d.error+'</div>'; return; }
+        el.innerHTML='<div class="alert alert-success py-2">נוצר! קישור למילוי:<br><a href="'+d.fill_url+'">'+d.fill_url+'</a>'+
+            '<div class="text-muted mt-1">שליחה: '+JSON.stringify(d.delivery)+'</div></div>';
+        setTimeout(function(){location.reload();},1500);
+    })
+    .catch(function(){btn.disabled=false;alert('שגיאת רשת');});
+});
+</script>
+{{ end }}
+
+
+{{ define "medical-mobile" }}
+<div class="box" style="border-radius:14px;">
+    <p class="has-text-weight-bold mb-2">בקשת שאלון חדש</p>
+    <input id="m_name" class="input is-small mb-2" placeholder="שם העובד">
+    <input id="m_passport" class="input is-small mb-2" placeholder="דרכון">
+    <input id="m_phone" class="input is-small mb-2" placeholder="טלפון 972501234567">
+    <input id="m_email" class="input is-small mb-2" placeholder="אימייל">
+    <div class="select is-small is-fullwidth mb-2"><select id="m_lang"><option value="he">עברית</option><option value="en">English</option></select></div>
+    <button id="m_send" class="button is-fullwidth" style="background:#16a34a;color:#fff;"><i class="bi bi-send ms-1"></i> צור ושלח קישור</button>
+    <div id="m_result" class="mt-2 is-size-7"></div>
+</div>
+
+<p class="has-text-weight-bold mb-2">שאלונים ({{ len .forms }})</p>
+{{ range .forms }}
+<div class="box" style="border-radius:14px;">
+    <div class="is-flex is-justify-content-space-between is-align-items-center">
+        <div><b>{{ if .EmployeeName }}{{ .EmployeeName }}{{ else }}—{{ end }}</b><br><small class="has-text-grey">{{ .Passport }} · {{ .CreatedAt }}</small></div>
+        {{ if eq .Status "signed" }}<a class="tag is-success is-light" href="/m/{{ .Token }}/signed">חתום</a>
+        {{ else }}<a class="tag is-warning is-light" href="/m/{{ .Token }}">מילוי</a>{{ end }}
+    </div>
+</div>
+{{ else }}
+<div class="notification is-light has-text-centered">אין שאלונים עדיין</div>
+{{ end }}
+
+<script>
+document.getElementById('m_send').addEventListener('click', function(){
+    var btn=this; btn.disabled=true;
+    fetch('/api/v1/medical-forms/request',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({template:document.getElementById('r_template').value,employee_name:m_name.value,passport:m_passport.value,phone_no:m_phone.value,email:m_email.value,language:m_lang.value})})
+    .then(function(r){return r.json();}).then(function(d){
+        btn.disabled=false; var el=document.getElementById('m_result');
+        if(d.error){el.innerHTML='<span class="has-text-danger">'+d.error+'</span>';return;}
+        el.innerHTML='<a href="'+d.fill_url+'">'+d.fill_url+'</a>'; setTimeout(function(){location.reload();},1500);
+    }).catch(function(){btn.disabled=false;});
+});
+</script>
+{{ end }}

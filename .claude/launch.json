@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "agent-web",    "runtimeExecutable": "go", "runtimeArgs": ["run","."], "port": 3002, "cwd": "agent-web" },
+    { "name": "employer-web", "runtimeExecutable": "go", "runtimeArgs": ["run","main.go"], "port": 3003, "cwd": "employer-web" },
+    { "name": "platform-core","runtimeExecutable": "go", "runtimeArgs": ["run","."], "port": 3004, "cwd": "platform-core" }
+  ]
+}

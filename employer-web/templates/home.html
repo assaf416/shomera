@@ -1,166 +1,109 @@
-{{ define "content" }}
-<div x-data="dashboard()">
-    <!-- Desktop View -->
-    <div class="desktop-only">
-        <div class="row mb-4">
-            <div class="col-12">
-                <h1 class="display-6 mb-2">דשבורד מעסיק</h1>
-                <p class="text-muted">ברוכים הבאים לאפליקציית ניהול פרלה</p>
-            </div>
-        </div>
-
-        <!-- Statistics Cards -->
-        <div class="row mb-4">
-            <div class="col-md-3 mb-3">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <p class="text-muted mb-1">עובדים</p>
-                                <h2 x-text="stats.employees" class="mb-0">0</h2>
-                            </div>
-                            <i class="bi bi-people text-primary" style="font-size: 2rem;"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <p class="text-muted mb-1">מעסיקויות</p>
-                                <h2 x-text="stats.employments" class="mb-0">0</h2>
-                            </div>
-                            <i class="bi bi-briefcase text-warning" style="font-size: 2rem;"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <p class="text-muted mb-1">ביטוחים</p>
-                                <h2 x-text="stats.insurances" class="mb-0">0</h2>
-                            </div>
-                            <i class="bi bi-shield-check text-danger" style="font-size: 2rem;"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <p class="text-muted mb-1">סכומי ביטוח</p>
-                                <h2 x-text="stats.totalInsured" class="mb-0">0</h2>
-                            </div>
-                            <i class="bi bi-cash-coin text-success" style="font-size: 2rem;"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Links -->
-        <div class="row">
-            <div class="col-12">
-                <h3 class="mb-3">פעולות מהירות</h3>
-                <a href="/employees" class="btn btn-primary btn-lg me-2 mb-2">
-                    <i class="bi bi-people-fill"></i> ניהול עובדים
-                </a>
-                <a href="#" class="btn btn-success btn-lg me-2 mb-2">
-                    <i class="bi bi-plus-circle"></i> עובד חדש
-                </a>
-                <a href="#" class="btn btn-info btn-lg me-2 mb-2">
-                    <i class="bi bi-file-earmark-text"></i> דוחות
-                </a>
-                <a href="#" class="btn btn-warning btn-lg mb-2">
-                    <i class="bi bi-gear"></i> הגדרות</a>
-            </div>
+{{ define "home-d" }}
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat" style="--ac:#018ccf;--acs:#e6f4fb;">
+            <div><div class="lbl">{{ .T.totalPolicies }}</div><div class="val">{{ .stats.policies }}</div></div>
+            <div class="ico"><i class="bi bi-file-earmark-medical"></i></div>
         </div>
     </div>
-
-    <!-- Mobile View -->
-    <div class="mobile-only">
-        <div class="box">
-            <div style="text-align: center;">
-                <h1 style="font-size: 1.75rem; margin-bottom: 0.5rem;">דשבורד מעסיק</h1>
-                <p style="color: #999;">ברוכים הבאים לאפליקציית ניהול פרלה</p>
-            </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat" style="--ac:#16a34a;--acs:#e7f7ed;">
+            <div><div class="lbl">{{ .T.activePolicies }}</div><div class="val">{{ .stats.active }}</div></div>
+            <div class="ico"><i class="bi bi-shield-check"></i></div>
         </div>
-
-        <!-- Mobile Stats -->
-        <div class="box" style="text-align: center; padding: 1.5rem;">
-            <div style="display: flex; justify-content: space-around; margin-bottom: 1rem;">
-                <div>
-                    <div style="font-size: 2rem; color: #0d6efd;">
-                        <i class="bi bi-people-fill"></i>
-                    </div>
-                    <div x-text="stats.employees" style="font-size: 1.5rem; font-weight: bold;">0</div>
-                    <small>עובדים</small>
-                </div>
-                <div>
-                    <div style="font-size: 2rem; color: #198754;">
-                        <i class="bi bi-briefcase"></i>
-                    </div>
-                    <div x-text="stats.employments" style="font-size: 1.5rem; font-weight: bold;">0</div>
-                    <small>מעסיקויות</small>
-                </div>
-            </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat" style="--ac:#2563eb;--acs:#e7effd;">
+            <div><div class="lbl">{{ .T.employeesCount }}</div><div class="val">{{ .stats.employees }}</div></div>
+            <div class="ico"><i class="bi bi-people"></i></div>
         </div>
-
-        <!-- Mobile Links -->
-        <div class="box">
-            <a href="/employees" class="button is-primary is-fullwidth" style="margin-bottom: 0.75rem;">
-                <i class="bi bi-people-fill"></i> ניהול עובדים
-            </a>
-            <a href="#" class="button is-success is-fullwidth" style="margin-bottom: 0.75rem;">
-                <i class="bi bi-plus-circle"></i> עובד חדש
-            </a>
-            <a href="#" class="button is-info is-fullwidth" style="margin-bottom: 0.75rem;">
-                <i class="bi bi-file-earmark-text"></i> דוחות
-            </a>
-            <a href="#" class="button is-warning is-fullwidth">
-                <i class="bi bi-gear"></i> הגדרות
-            </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat" style="--ac:#d97706;--acs:#fdf1e3;">
+            <div><div class="lbl">{{ .T.expiring }}</div><div class="val">{{ .stats.expiring }}</div></div>
+            <div class="ico"><i class="bi bi-hourglass-split"></i></div>
         </div>
     </div>
 </div>
 
-<script>
-function dashboard() {
-    return {
-        stats: {
-            employees: 0,
-            employments: 0,
-            insurances: 0,
-            totalInsured: 0
-        },
-        init() {
-            this.loadStats();
-        },
-        async loadStats() {
-            try {
-                const response = await fetch('http://localhost:3001/api/v1/admin/stats');
-                const data = await response.json();
-                this.stats = {
-                    employees: data.employees || 0,
-                    employments: data.employments || 0,
-                    insurances: 0,
-                    totalInsured: 0
-                };
-            } catch (error) {
-                console.error('Failed to load statistics:', error);
-            }
-        }
-    };
-}
-</script>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="pcard h-100">
+            <div class="pcard-head"><h2>{{ .T.byStatus }}</h2><a href="/policies" class="ptab">{{ .T.showAll }} <i class="bi bi-arrow-left"></i></a></div>
+            <div class="pcard-body">
+                {{ $lang := .lang }}
+                {{ range .stats.statusCards }}
+                <a href="/policies?status={{ .key }}" class="d-flex align-items-center justify-content-between py-2" style="border-bottom:1px solid var(--line);">
+                    <span class="d-flex align-items-center gap-2">
+                        <span style="width:10px;height:10px;border-radius:50%;background:{{ .hex }};display:inline-block;"></span>
+                        <span style="font-weight:600;color:var(--ink);">{{ statusLabel .key $lang }}</span>
+                    </span>
+                    <span style="font-weight:800;color:{{ .hex }};">{{ .count }}</span>
+                </a>
+                {{ end }}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="pcard h-100">
+            <div class="pcard-head"><h2>{{ .T.recent }}</h2></div>
+            <div class="pcard-body p-0">
+                <table class="ptable">
+                    <thead><tr><th>{{ .T.date }}</th><th>{{ .T.employee }}</th><th>{{ .T.company }}</th><th>{{ .T.status }}</th></tr></thead>
+                    <tbody>
+                        {{ $lang := .lang }}
+                        {{ range .recent }}
+                        <tr>
+                            <td>{{ .RequestDate }}</td>
+                            <td style="font-weight:600;">{{ .EmployeeName }}</td>
+                            <td>{{ .InsuranceCompanyName }}</td>
+                            <td><span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status $lang }}</span></td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+
+{{ define "home-m" }}
+<div class="box" style="border-radius:14px;text-align:center;">
+    <p class="title is-6 mb-1">{{ .company }}</p>
+    <p class="has-text-grey is-size-7">{{ .T.welcome }}</p>
+</div>
+<div class="columns is-mobile is-multiline">
+    <div class="column is-half">
+        <div class="box" style="border-radius:14px;border-inline-start:4px solid #018ccf;">
+            <p class="has-text-grey is-size-7">{{ .T.totalPolicies }}</p><p class="title is-3 mb-0">{{ .stats.policies }}</p>
+        </div>
+    </div>
+    <div class="column is-half">
+        <div class="box" style="border-radius:14px;border-inline-start:4px solid #16a34a;">
+            <p class="has-text-grey is-size-7">{{ .T.activePolicies }}</p><p class="title is-3 mb-0" style="color:#16a34a;">{{ .stats.active }}</p>
+        </div>
+    </div>
+    <div class="column is-half">
+        <div class="box" style="border-radius:14px;border-inline-start:4px solid #2563eb;">
+            <p class="has-text-grey is-size-7">{{ .T.employeesCount }}</p><p class="title is-3 mb-0">{{ .stats.employees }}</p>
+        </div>
+    </div>
+    <div class="column is-half">
+        <div class="box" style="border-radius:14px;border-inline-start:4px solid #d97706;">
+            <p class="has-text-grey is-size-7">{{ .T.expiring }}</p><p class="title is-3 mb-0" style="color:#d97706;">{{ .stats.expiring }}</p>
+        </div>
+    </div>
+</div>
+<p class="has-text-weight-bold mt-3 mb-2">{{ .T.byStatus }}</p>
+<div class="box" style="border-radius:14px;">
+    {{ $lang := .lang }}
+    {{ range .stats.statusCards }}
+    <a href="/policies?status={{ .key }}" class="is-flex is-justify-content-space-between is-align-items-center py-2" style="border-bottom:1px solid #eee;">
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:{{ .hex }};margin-inline-end:8px;"></span>{{ statusLabel .key $lang }}</span>
+        <span class="has-text-weight-bold" style="color:{{ .hex }};">{{ .count }}</span>
+    </a>
+    {{ end }}
+</div>
 {{ end }}

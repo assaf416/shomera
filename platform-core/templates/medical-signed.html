@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }} · פרלה</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--navy:#0e2a63;--blue:#018ccf;}
+        *{box-sizing:border-box;}
+        body{font-family:'Assistant',sans-serif;background:#eef1f7;margin:0;color:#1e293b;}
+        .bar{background:#fff;border-bottom:1px solid #e6e9f0;padding:.8rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+        .bar .t{font-weight:800;}
+        .bar a,.bar button{font-family:inherit;}
+        .btn{border:none;border-radius:8px;padding:.5rem 1rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;}
+        .btn-p{background:var(--blue);color:#fff;} .btn-g{background:#eef2f7;color:#334155;}
+        .stage{padding:1.5rem;}
+        #doc{max-width:794px;margin:0 auto;}
+        .meta{max-width:794px;margin:0 auto .8rem;color:#64748b;font-size:.85rem;}
+        @media print{
+            .bar,.meta{display:none !important;}
+            body{background:#fff;}
+            .stage{padding:0;}
+            #doc{box-shadow:none !important;}
+        }
+    </style>
+</head>
+<body>
+    <div class="bar">
+        <span class="t"><i class="bi bi-file-earmark-check"></i> {{ .title }}</span>
+        <span style="display:flex;gap:.5rem;">
+            <a href="/medical-forms" class="btn btn-g"><i class="bi bi-arrow-right"></i> לרשימה</a>
+            <button class="btn btn-p" onclick="window.print()"><i class="bi bi-printer"></i> הדפסה / PDF</button>
+        </span>
+    </div>
+
+    <div class="stage">
+        <div class="meta" id="meta"></div>
+        <div id="doc"></div>
+    </div>
+
+    <script src="/static/overlay.js"></script>
+    <script>
+        var TEMPLATE = {{ js .tmplJSON }};
+        var SUB = {{ js .subJSON }};
+        document.getElementById('meta').textContent =
+            'טופס ' + SUB.token.slice(0,8) + ' · ' + TEMPLATE.insurer + ' · נחתם: ' + (SUB.filled_at || SUB.created_at);
+        renderOverlay(document.getElementById('doc'), TEMPLATE, SUB.answers, SUB.signature);
+    </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+{{ define "home-desktop" }}
+<!-- Stat cards -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card" style="--accent:#018ccf;--accent-soft:#e6f4fb;">
+            <div><div class="label">מסמכים</div><div class="value">1,284</div></div>
+            <div class="ico"><i class="bi bi-folder2-open"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card" style="--accent:#16a34a;--accent-soft:#e7f7ed;">
+            <div><div class="label">שאלונים רפואיים</div><div class="value">342</div></div>
+            <div class="ico"><i class="bi bi-clipboard2-pulse"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card" style="--accent:#9333ea;--accent-soft:#f3e9fc;">
+            <div><div class="label">חוזים פעילים</div><div class="value">196</div></div>
+            <div class="ico"><i class="bi bi-file-earmark-text"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card" style="--accent:#ea580c;--accent-soft:#fdeee3;">
+            <div><div class="label">ממתינים לחתימה</div><div class="value">27</div></div>
+            <div class="ico"><i class="bi bi-pen"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Quick access -->
+    <div class="col-lg-8">
+        <div class="pcard">
+            <div class="pcard-head"><h2>גישה מהירה</h2></div>
+            <div class="pcard-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="/documents" class="text-decoration-none">
+                            <div class="p-4 rounded-3 h-100 text-center" style="background:#f4f6fb;border:1px solid var(--line);">
+                                <div class="mb-2" style="font-size:2rem;color:#018ccf;"><i class="bi bi-folder2-open"></i></div>
+                                <div class="fw-bold text-dark">מסמכים וקבצים</div>
+                                <div class="small text-muted">העלאה ואחסון ב-S3</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/medical-forms" class="text-decoration-none">
+                            <div class="p-4 rounded-3 h-100 text-center" style="background:#f4f6fb;border:1px solid var(--line);">
+                                <div class="mb-2" style="font-size:2rem;color:#16a34a;"><i class="bi bi-clipboard2-pulse"></i></div>
+                                <div class="fw-bold text-dark">שאלונים רפואיים</div>
+                                <div class="small text-muted">מילוי, חתימה והפקת PDF</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/contracts" class="text-decoration-none">
+                            <div class="p-4 rounded-3 h-100 text-center" style="background:#f4f6fb;border:1px solid var(--line);">
+                                <div class="mb-2" style="font-size:2rem;color:#9333ea;"><i class="bi bi-file-earmark-text"></i></div>
+                                <div class="fw-bold text-dark">חוזים ותבניות</div>
+                                <div class="small text-muted">יצירת חוזים מתבניות</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent activity -->
+    <div class="col-lg-4">
+        <div class="pcard h-100">
+            <div class="pcard-head"><h2>פעילות אחרונה</h2></div>
+            <div class="pcard-body">
+                <div class="d-flex gap-3 mb-3">
+                    <span class="rounded-circle d-grid flex-shrink-0" style="width:38px;height:38px;place-items:center;background:#e6f4fb;color:#018ccf;"><i class="bi bi-upload"></i></span>
+                    <div><div class="fw-semibold">טופס ביטוח הועלה</div><div class="small text-muted">לפני 12 דקות</div></div>
+                </div>
+                <div class="d-flex gap-3 mb-3">
+                    <span class="rounded-circle d-grid flex-shrink-0" style="width:38px;height:38px;place-items:center;background:#e7f7ed;color:#16a34a;"><i class="bi bi-check2"></i></span>
+                    <div><div class="fw-semibold">שאלון רפואי נחתם</div><div class="small text-muted">לפני שעה</div></div>
+                </div>
+                <div class="d-flex gap-3">
+                    <span class="rounded-circle d-grid flex-shrink-0" style="width:38px;height:38px;place-items:center;background:#f3e9fc;color:#9333ea;"><i class="bi bi-file-earmark-plus"></i></span>
+                    <div><div class="fw-semibold">חוזה חדש נוצר</div><div class="small text-muted">אתמול, 14:30</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+
+{{ define "home-mobile" }}
+<div class="box" style="border-radius:14px;text-align:center;">
+    <h1 class="title is-5 mb-1">שלום 👋</h1>
+    <p class="has-text-grey">פלטפורמת ניהול מסמכים, שאלונים וחוזים</p>
+</div>
+
+<div class="columns is-mobile is-multiline mt-2">
+    <div class="column is-half">
+        <a href="/documents" class="m-tile" style="--accent:#018ccf;--accent-soft:#e6f4fb;">
+            <span class="ico"><i class="bi bi-folder2-open"></i></span>
+            <span class="t">מסמכים</span><span class="s">1,284 קבצים</span>
+        </a>
+    </div>
+    <div class="column is-half">
+        <a href="/medical-forms" class="m-tile" style="--accent:#16a34a;--accent-soft:#e7f7ed;">
+            <span class="ico"><i class="bi bi-clipboard2-pulse"></i></span>
+            <span class="t">שאלונים</span><span class="s">342 טפסים</span>
+        </a>
+    </div>
+    <div class="column is-half">
+        <a href="/contracts" class="m-tile" style="--accent:#9333ea;--accent-soft:#f3e9fc;">
+            <span class="ico"><i class="bi bi-file-earmark-text"></i></span>
+            <span class="t">חוזים</span><span class="s">196 פעילים</span>
+        </a>
+    </div>
+    <div class="column is-half">
+        <div class="m-tile" style="--accent:#ea580c;--accent-soft:#fdeee3;opacity:.6;">
+            <span class="ico"><i class="bi bi-chat-dots"></i></span>
+            <span class="t">הודעות</span><span class="s">בקרוב</span>
+        </div>
+    </div>
+</div>
+{{ end }}
