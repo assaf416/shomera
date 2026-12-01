@@ -16,8 +16,7 @@ NC='\033[0m' # No Color
 CORE_PORT=3001
 AGENT_PORT=3002
 EMPLOYER_PORT=3003
-MEDICAL_PORT=3004
-DOCS_PORT=3005
+PLATFORM_CORE_PORT=3004
 
 run_tmux() {
     # Create a new tmux session
@@ -57,24 +56,14 @@ run_tmux() {
         echo -e "${YELLOW}⊘ Employer Web App not yet implemented${NC}"
     fi
 
-    # Medical Forms Service
-    if [ -f "medical-forms/main.go" ]; then
-        echo -e "${GREEN}✓ Starting Medical Forms Service on port ${MEDICAL_PORT}...${NC}"
-        tmux new-window -t $SESSION_NAME -n "medical" -c "$(pwd)/medical-forms"
-        tmux send-keys -t $SESSION_NAME:medical "PORT=$MEDICAL_PORT go run main.go" Enter
+    # Platform Core (Documents, Medical Forms, Contracts)
+    if [ -f "platform-core/main.go" ]; then
+        echo -e "${GREEN}✓ Starting Platform Core on port ${PLATFORM_CORE_PORT}...${NC}"
+        tmux new-window -t $SESSION_NAME -n "platform" -c "$(pwd)/platform-core"
+        tmux send-keys -t $SESSION_NAME:platform "go run main.go" Enter
         sleep 1
     else
-        echo -e "${YELLOW}⊘ Medical Forms Service not yet implemented${NC}"
-    fi
-
-    # Documents Service
-    if [ -f "documents/main.go" ]; then
-        echo -e "${GREEN}✓ Starting Documents Service on port ${DOCS_PORT}...${NC}"
-        tmux new-window -t $SESSION_NAME -n "docs" -c "$(pwd)/documents"
-        tmux send-keys -t $SESSION_NAME:docs "PORT=$DOCS_PORT go run main.go" Enter
-        sleep 1
-    else
-        echo -e "${YELLOW}⊘ Documents Service not yet implemented${NC}"
+        echo -e "${YELLOW}⊘ Platform Core not yet implemented${NC}"
     fi
 
     echo ""
@@ -129,28 +118,16 @@ run_background() {
         echo -e "${YELLOW}⊘ Employer Web App not yet implemented${NC}"
     fi
 
-    # Medical Forms Service
-    if [ -f "medical-forms/main.go" ]; then
-        echo -e "${GREEN}✓ Starting Medical Forms Service on port ${MEDICAL_PORT}...${NC}"
-        cd "$ROOT_DIR/medical-forms" && PORT=$MEDICAL_PORT go run main.go > "$ROOT_DIR/logs/medical.log" 2>&1 &
-        MEDICAL_PID=$!
-        echo $MEDICAL_PID > "$ROOT_DIR/logs/medical.pid"
+    # Platform Core (Documents, Medical Forms, Contracts)
+    if [ -f "platform-core/main.go" ]; then
+        echo -e "${GREEN}✓ Starting Platform Core on port ${PLATFORM_CORE_PORT}...${NC}"
+        cd "$ROOT_DIR/platform-core" && go run main.go > "$ROOT_DIR/logs/platform.log" 2>&1 &
+        PLATFORM_PID=$!
+        echo $PLATFORM_PID > "$ROOT_DIR/logs/platform.pid"
         cd "$ROOT_DIR"
         sleep 1
     else
-        echo -e "${YELLOW}⊘ Medical Forms Service not yet implemented${NC}"
-    fi
-
-    # Documents Service
-    if [ -f "documents/main.go" ]; then
-        echo -e "${GREEN}✓ Starting Documents Service on port ${DOCS_PORT}...${NC}"
-        cd "$ROOT_DIR/documents" && PORT=$DOCS_PORT go run main.go > "$ROOT_DIR/logs/docs.log" 2>&1 &
-        DOCS_PID=$!
-        echo $DOCS_PID > "$ROOT_DIR/logs/docs.pid"
-        cd "$ROOT_DIR"
-        sleep 1
-    else
-        echo -e "${YELLOW}⊘ Documents Service not yet implemented${NC}"
+        echo -e "${YELLOW}⊘ Platform Core not yet implemented${NC}"
     fi
 }
 
@@ -172,8 +149,7 @@ run_parallel() {
     [ -f "core/main.go" ] && services+=("core:$CORE_PORT")
     [ -f "agent-web/main.go" ] && services+=("agent-web:$AGENT_PORT")
     [ -f "employer-web/main.go" ] && services+=("employer-web:$EMPLOYER_PORT")
-    [ -f "medical-forms/main.go" ] && services+=("medical-forms:$MEDICAL_PORT")
-    [ -f "documents/main.go" ] && services+=("documents:$DOCS_PORT")
+    [ -f "platform-core/main.go" ] && services+=("platform-core:$PLATFORM_CORE_PORT")
 
     # Run all services in parallel
     for service_port in "${services[@]}"; do
@@ -211,15 +187,12 @@ print_summary() {
         echo ""
     fi
 
-    if [ -f "medical-forms/main.go" ]; then
-        echo -e "${GREEN}✅ Medical Forms Service${NC}"
-        echo "   URL: http://localhost:$MEDICAL_PORT"
-        echo ""
-    fi
-
-    if [ -f "documents/main.go" ]; then
-        echo -e "${GREEN}✅ Documents Service${NC}"
-        echo "   URL: http://localhost:$DOCS_PORT"
+    if [ -f "platform-core/main.go" ]; then
+        echo -e "${GREEN}✅ Platform Core${NC}"
+        echo "   URL: http://localhost:$PLATFORM_CORE_PORT"
+        echo "   Docs: http://localhost:$PLATFORM_CORE_PORT/documents"
+        echo "   Forms: http://localhost:$PLATFORM_CORE_PORT/medical-forms"
+        echo "   Contracts: http://localhost:$PLATFORM_CORE_PORT/contracts"
         echo ""
     fi
 

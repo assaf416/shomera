@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" font-family="Assistant, Arial, sans-serif">
+<rect x="0" y="0" width="794" height="1123" fill="#ffffff"/>
+<rect x="18" y="18" width="758" height="1087" fill="none" stroke="#1e3a5f" stroke-width="2"/>
+<rect x="18" y="18" width="758" height="52" fill="#0e2a63"/>
+<rect x="30" y="28" width="90" height="32" rx="5" fill="#018ccf"/>
+<text x="75" y="50" fill="#fff" font-size="17" font-weight="700" text-anchor="middle">מנורה</text>
+<text x="754" y="50" fill="#fff" font-size="22" font-weight="800" text-anchor="end">הצהרת בריאות למבוטח</text>
+<text x="754" y="92" font-size="12" fill="#444" text-anchor="end">מספר פוליסה:</text>
+<line x1="584" y1="98" x2="746" y2="98" stroke="#9fb0c3" stroke-width="1"/>
+<text x="430" y="92" font-size="12" fill="#444" text-anchor="end">תאריך:</text>
+<line x1="280" y1="98" x2="422" y2="98" stroke="#9fb0c3" stroke-width="1"/>
+<text x="754" y="140" font-size="12" fill="#444" text-anchor="end">שם העובד:</text>
+<line x1="564" y1="146" x2="746" y2="146" stroke="#9fb0c3" stroke-width="1"/>
+<text x="430" y="140" font-size="12" fill="#444" text-anchor="end">דרכון:</text>
+<line x1="280" y1="146" x2="422" y2="146" stroke="#9fb0c3" stroke-width="1"/>
+<text x="754" y="185" font-size="12" fill="#444" text-anchor="end">מעסיק:</text>
+<line x1="564" y1="191" x2="746" y2="191" stroke="#9fb0c3" stroke-width="1"/>
+<text x="430" y="185" font-size="12" fill="#444" text-anchor="end">חברת ביטוח:</text>
+<line x1="280" y1="191" x2="422" y2="191" stroke="#9fb0c3" stroke-width="1"/>
+<text x="754" y="246" font-size="13" fill="#0e2a63" font-weight="700" text-anchor="end">מדדים גופניים:</text>
+<rect x="95" y="232" width="110" height="34" rx="4" fill="#f4f6fb" stroke="#9fb0c3"/>
+<text x="150" y="228" font-size="11" fill="#555" text-anchor="middle">גובה (ס&quot;מ)</text>
+<rect x="305" y="232" width="110" height="34" rx="4" fill="#f4f6fb" stroke="#9fb0c3"/>
+<text x="360" y="228" font-size="11" fill="#555" text-anchor="middle">משקל (ק&quot;ג)</text>
+<line x1="30" y1="300" x2="764" y2="300" stroke="#0e2a63" stroke-width="1.5"/>
+<text x="760" y="294" font-size="13" fill="#0e2a63" font-weight="700" text-anchor="end">שאלות בריאות</text>
+<text x="157.5" y="294" font-size="12" fill="#0e2a63" font-weight="700" text-anchor="middle">כן</text>
+<text x="77.5" y="294" font-size="12" fill="#0e2a63" font-weight="700" text-anchor="middle">לא</text>
+<rect x="30" y="320" width="734" height="46" fill="#f7f9fc"/>
+<text x="760" y="340" font-size="12.5" fill="#222" text-anchor="end">שינוי במשקל מעל 5 ק&quot;ג ב-12 החודשים האחרונים</text>
+<rect x="150" y="326" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="326" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<text x="760" y="386" font-size="12.5" fill="#222" text-anchor="end">עישון (בהווה או בעבר)</text>
+<rect x="150" y="372" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="372" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="30" y="412" width="734" height="46" fill="#f7f9fc"/>
+<text x="760" y="432" font-size="12.5" fill="#222" text-anchor="end">צריכת אלכוהול מעל כוס אחת ביום</text>
+<rect x="150" y="418" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="418" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<text x="760" y="478" font-size="12.5" fill="#222" text-anchor="end">שימוש בסמים (בהווה או בעבר)</text>
+<rect x="150" y="464" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="464" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="30" y="504" width="734" height="46" fill="#f7f9fc"/>
+<text x="760" y="524" font-size="12.5" fill="#222" text-anchor="end">אשפוז ב-10 השנים האחרונות</text>
+<rect x="150" y="510" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="510" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<text x="760" y="570" font-size="12.5" fill="#222" text-anchor="end">נטילת תרופות קבועה בשל מחלה כרונית</text>
+<rect x="150" y="556" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="556" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="30" y="596" width="734" height="46" fill="#f7f9fc"/>
+<text x="760" y="616" font-size="12.5" fill="#222" text-anchor="end">מחלות לב וכלי דם / יתר לחץ דם</text>
+<rect x="150" y="602" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="602" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<text x="760" y="662" font-size="12.5" fill="#222" text-anchor="end">דרכי נשימה: אסטמה, ברונכיטיס, שחפת</text>
+<rect x="150" y="648" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="648" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="30" y="688" width="734" height="46" fill="#f7f9fc"/>
+<text x="760" y="708" font-size="12.5" fill="#222" text-anchor="end">סוכרת / הפרעות אנדוקריניות ומטבוליות</text>
+<rect x="150" y="694" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="694" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<text x="760" y="754" font-size="12.5" fill="#222" text-anchor="end">כליות ודרכי השתן</text>
+<rect x="150" y="740" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="740" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="30" y="780" width="734" height="46" fill="#f7f9fc"/>
+<text x="760" y="800" font-size="12.5" fill="#222" text-anchor="end">מחלות ממאירות / גידולים</text>
+<rect x="150" y="786" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="786" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<text x="760" y="846" font-size="12.5" fill="#222" text-anchor="end">מערכת העצבים והמוח</text>
+<rect x="150" y="832" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<rect x="70" y="832" width="15" height="15" rx="2" fill="#fff" stroke="#6b7a8d"/>
+<text x="760" y="905" font-size="13" fill="#0e2a63" font-weight="700" text-anchor="end">ממצאים חיוביים / פירוט</text>
+<rect x="60" y="915" width="700" height="70" rx="4" fill="#fff" stroke="#9fb0c3"/>
+<rect x="60" y="1000" width="240" height="78" rx="6" fill="#fcfdff" stroke="#9fb0c3" stroke-dasharray="4 3"/>
+<text x="180" y="1092" font-size="12" fill="#555" text-anchor="middle">חתימת העובד</text>
+<text x="734" y="1046" font-size="12" fill="#444" text-anchor="end">תאריך:</text>
+<line x1="584" y1="1052" x2="726" y2="1052" stroke="#9fb0c3" stroke-width="1"/>
+</svg>

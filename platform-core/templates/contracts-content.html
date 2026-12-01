@@ -1,0 +1,94 @@
+{{ define "contracts-desktop" }}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="pcard">
+            <div class="pcard-head"><h2>יצירת חוזה מתבנית</h2></div>
+            <div class="pcard-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">תבנית</label>
+                    <select class="form-select">
+                        <option>חוזה עבודה סטנדרטי</option>
+                        <option>הסכם קבלן</option>
+                        <option>נספח שכר</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">שם העובד</label>
+                    <input type="text" class="form-control" placeholder="שם מלא">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">מעסיק</label>
+                    <input type="text" class="form-control" placeholder="שם המעביד">
+                </div>
+                <button class="btn text-white w-100" style="background:#9333ea;"><i class="bi bi-file-earmark-plus me-1"></i> צור חוזה</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="pcard">
+            <div class="pcard-head"><h2>חוזים פעילים</h2></div>
+            <div class="pcard-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th class="ps-4">חוזה</th><th>עובד</th><th>תאריך</th><th>סטטוס</th><th class="text-start pe-4"></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="ps-4">חוזה עבודה סטנדרטי</td><td>יוסי כהן</td><td>01/01/2026</td>
+                            <td><span class="badge bg-success-subtle text-success-emphasis">חתום</span></td>
+                            <td class="text-start pe-4"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4">הסכם קבלן</td><td>מרים לוי</td><td>15/03/2026</td>
+                            <td><span class="badge bg-warning-subtle text-warning-emphasis">ממתין לחתימה</span></td>
+                            <td class="text-start pe-4"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></button></td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4">חוזה עבודה סטנדרטי</td><td>דוד מזרחי</td><td>20/06/2026</td>
+                            <td><span class="badge bg-success-subtle text-success-emphasis">חתום</span></td>
+                            <td class="text-start pe-4"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="pcard mt-4">
+            <div class="pcard-head"><h2>תבניות זמינות</h2></div>
+            <div class="pcard-body">
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-light text-dark border p-2"><i class="bi bi-file-text me-1"></i>חוזה עבודה סטנדרטי</span>
+                    <span class="badge bg-light text-dark border p-2"><i class="bi bi-file-text me-1"></i>הסכם קבלן</span>
+                    <span class="badge bg-light text-dark border p-2"><i class="bi bi-file-text me-1"></i>נספח שכר</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+
+{{ define "contracts-mobile" }}
+<a class="button is-fullwidth mb-4" style="background:#9333ea;color:#fff;"><i class="bi bi-file-earmark-plus ms-2"></i> חוזה חדש מתבנית</a>
+
+<p class="has-text-grey-dark has-text-weight-bold mb-2">חוזים פעילים</p>
+<div class="box" style="border-radius:14px;">
+    <div class="is-flex is-justify-content-space-between is-align-items-center">
+        <div><strong>יוסי כהן</strong><br><small class="has-text-grey">חוזה עבודה · 01/01/2026</small></div>
+        <span class="tag is-success is-light">חתום</span>
+    </div>
+</div>
+<div class="box" style="border-radius:14px;">
+    <div class="is-flex is-justify-content-space-between is-align-items-center">
+        <div><strong>מרים לוי</strong><br><small class="has-text-grey">הסכם קבלן · 15/03/2026</small></div>
+        <span class="tag is-warning is-light">ממתין</span>
+    </div>
+</div>
+<div class="box" style="border-radius:14px;">
+    <div class="is-flex is-justify-content-space-between is-align-items-center">
+        <div><strong>דוד מזרחי</strong><br><small class="has-text-grey">חוזה עבודה · 20/06/2026</small></div>
+        <span class="tag is-success is-light">חתום</span>
+    </div>
+</div>
+{{ end }}

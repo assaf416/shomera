@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תכנית ארכיטקטורה - פרלה V2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: white;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #0d47a1;
+            border-bottom: 3px solid #0d47a1;
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            color: #1565c0;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #1565c0;
+            padding-left: 1rem;
+        }
+
+        h3 {
+            color: #0d47a1;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .option.recommended {
+            border-color: #198754;
+            background: #f0f9f6;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .pros, .cons {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 4px;
+        }
+
+        .pros {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+        }
+
+        .cons {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+
+        .pros h4, .cons h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .pros ul, .cons ul {
+            margin-right: 1.5rem;
+        }
+
+        .pros li, .cons li {
+            margin: 0.25rem 0;
+        }
+
+        .diagram {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: right;
+            border: 1px solid #dee2e6;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #0d47a1;
+        }
+
+        .recommendation {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .recommendation h3 {
+            color: #1976d2;
+            margin-top: 0;
+        }
+
+        code {
+            background: #f5f5f5;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .service-box {
+            background: white;
+            border: 2px solid #0d47a1;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 0.5rem;
+            display: inline-block;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .footer {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏗️ תכנית ארכיטקטורה - פרלה V2</h1>
+        <p style="color: #666; font-size: 1.1rem; margin-bottom: 2rem;">
+            תיעוד של שתי אפשרויות ארכיטקטורה עבור המערכת החדשה עם המלצות וניתוח השלכות
+        </p>
+
+        <!-- אפשרות 1 -->
+        <div class="option">
+            <span class="badge badge-info">אפשרות 1</span>
+            <h2>Separated Applications (מערכת מחולקת)</h2>
+
+            <p><strong>תיאור:</strong> שתי אפליקציות נפרדות (סוכן ומעסיק) שמדברות עם REST API מרכזי</p>
+
+            <div class="diagram">
+┌─────────────────────────────────────────────────────────────┐
+│                   עלויות וואנדור (S3, Chat)                 │
+└────┬────────────────────────────────────┬───────────────────┘
+     │                                    │
+     ▼                                    ▼
+┌──────────────────┐          ┌──────────────────┐
+│  Agent Web       │          │ Employer Web     │
+│  (port 3002)     │          │ (port 3003)      │
+└────────┬─────────┘          └────────┬─────────┘
+         │                             │
+         └────────────────┬────────────┘
+                          ▼
+                 ┌──────────────────┐
+                 │  Core API        │
+                 │  (port 3001)     │
+                 │  - Auth          │
+                 │  - Users         │
+                 └────────┬─────────┘
+                          │
+         ┌────────────────┼────────────────┐
+         ▼                ▼                ▼
+    ┌────────┐      ┌──────────┐    ┌──────────┐
+    │Documents│      │Medical   │    │Contracts │
+    │Service  │      │Forms Svc │    │Service   │
+    │(3004)   │      │(3005)    │    │(3006)    │
+    └────────┘      └──────────┘    └──────────┘
+         │                ▼                │
+         └────────────────┴────────────────┘
+                          ▼
+                   ┌────────────────┐
+                   │  PostgreSQL    │
+                   │  (Shared DB)   │
+                   └────────────────┘
+            </div>
+
+            <div class="pros">
+                <h4>✅ יתרונות:</h4>
+                <ul>
+                    <li>הפרדה ברורה של concerns - כל אפליקציה עם ממשק משלה</li>
+                    <li>קל לעדכן אפליקציה אחת ללא השפעה על השנייה</li>
+                    <li>UX שמותאם לכל תפקיד (סוכן vs מעסיק)</li>
+                    <li>Microservices - כל שירות עצמאי וקל לבדוגות</li>
+                    <li>סקלציה עצמאית - אם סוכנים תופסים יותר עומס, יש דרך קלה לסקל רק אותם</li>
+                    <li>ייצור היה מיצטיין עם ארכיטקטורה כזו</li>
+                </ul>
+            </div>
+
+            <div class="cons">
+                <h4>❌ חסרונות:</h4>
+                <ul>
+                    <li>חייב להרים 6 שרתים מקומיים לדיבאג</li>
+                    <li>סינכרון נתונים בין השרתים - סיבוכיות רבה</li>
+                    <li>integration testing זה חלק ניכר מהבדיקות</li>
+                    <li>deploy מורכב יותר - צריך לעדכן הרבה מקומות</li>
+                    <li>חלוקת לוגיקה עסקית בין שרתים שונים</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- אפשרות 2 -->
+        <div class="option recommended">
+            <span class="badge badge-success">אפשרות 2 (מומלץ)</span>
+            <h2>Resident Database (מערכת מאוחדת)</h2>
+
+            <p><strong>תיאור:</strong> אפליקציה אחת עבור סוכנים ומעסיקים, עם tenant isolation בdb</p>
+
+            <div class="diagram">
+┌─────────────────────────────────────────────────────────────┐
+│                   עלויות וואנדור (S3, Chat)                 │
+└────┬────────────────────────────────────┬───────────────────┘
+     │                                    │
+     ▼                                    ▼
+     ┌────────────────────────────────────┐
+     │      Unified Web App               │
+     │  (סוכנים ומעסיקים באפליקציה אחת)   │
+     │      (port 3002)                   │
+     └────────────────┬───────────────────┘
+                      │
+         ┌────────────┼────────────────┐
+         ▼            ▼                ▼
+    ┌────────┐  ┌──────────┐    ┌──────────┐
+    │Documents│  │Medical   │    │Contracts │
+    │Service  │  │Forms Svc │    │Service   │
+    │(3004)   │  │(3005)    │    │(3006)    │
+    └────────┘  └──────────┘    └──────────┘
+         │            │                │
+         └────────────┴────────────────┘
+                      ▼
+              ┌────────────────┐
+              │  PostgreSQL    │
+              │  (Multi-Tenant)│
+              │  - employer_id │
+              │  - user_role   │
+              └────────────────┘
+            </div>
+
+            <div class="pros">
+                <h4>✅ יתרונות:</h4>
+                <ul>
+                    <li>הרמת רק 4 שרתים לדיבאג (כל היתר עצמאי)</li>
+                    <li>לוגיקה עסקית מרוכזת - קל יותר לנהל</li>
+                    <li>רצף משתמש טבעי - מעברים ללא להפעיל שירות אחר</li>
+                    <li>integration testing פשוט יותר</li>
+                    <li>deploy פשוט - צריך לעדכן רק אפליקציה אחת</li>
+                    <li>קל להעתיק מהמערכת הישנה (עדיין Rails אחד לכולם)</li>
+                    <li>ניהול תיקיות ודוקומנטים מקומי וקל</li>
+                </ul>
+            </div>
+
+            <div class="cons">
+                <h4>❌ חסרונות:</h4>
+                <ul>
+                    <li>צריך להיות cares של tenant isolation - bugs יכולים לחשוף נתונים</li>
+                    <li>לא יכול לסקל סוכנים ומעסיקים בנפרד</li>
+                    <li>לא רחוק מארכיטקטורה monolith רגילה</li>
+                    <li>harder להחליף UX עבור תפקיד מסוים מבלי להשפיע על השני</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- המלצה -->
+        <div class="recommendation">
+            <h3>🎯 המלצה: Hybrid Approach</h3>
+            <p>
+                <strong>לפיתוח ודיבאג:</strong> תשתמש ב-Option 2 (Resident Database) עם אפליקציה אחת.
+                זה יהיה הרבה יותר מהיר לעבודה ודיבאג, ותוכל להוריד ולהרים בקלות.
+            </p>
+            <p style="margin-top: 1rem;">
+                <strong>לייצור:</strong> תוכל לשמור את ה-Option 1 (Separated Applications) על ידי הפרדת הקוד בanother branches.
+                המיקרו-סרוויסים (Documents, Medical Forms, Contracts) יישארו עצמאיים בשני המקרים.
+            </p>
+            <p style="margin-top: 1rem;">
+                <strong>Implementation Path:</strong>
+            </p>
+            <ol style="margin-right: 2rem; margin-top: 1rem;">
+                <li>תחילה: אפליקציה מאוחדת with multi-tenant support</li>
+                <li>המיקרו-סרוויסים כבר עצמאיים ודברים דרך APIs</li>
+                <li>בעתיד: אם צריך scaling, אפשר לפצל Agent & Employer apps (מה שכבר יכול להיות)</li>
+            </ol>
+        </div>
+
+        <!-- Microservices -->
+        <h2>🔧 ארכיטקטורת המיקרו-סרוויסים</h2>
+
+        <h3>1. Documents Service (port 3004)</h3>
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+            <p><strong>אחריות:</strong></p>
+            <ul style="margin-right: 1.5rem;">
+                <li>ניהול קבצים (PDF, PNG, DOC)</li>
+                <li>Integration with S3</li>
+                <li>סינכרון עם השמור הישן (REST API calls)</li>
+                <li>REST endpoints לעלויה ודאונלוד</li>
+            </ul>
+            <p style="margin-top: 1rem;"><strong>Endpoints:</strong></p>
+            <code style="display: block; padding: 1rem; background: white; margin-top: 0.5rem;">
+GET /api/v1/documents<br>
+POST /api/v1/documents<br>
+GET /api/v1/documents/{id}<br>
+DELETE /api/v1/documents/{id}<br>
+            </code>
+        </div>
+
+        <h3>2. Medical Forms Service (port 3005)</h3>
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+            <p><strong>אחריות:</strong></p>
+            <ul style="margin-right: 1.5rem;">
+                <li>ניהול שאלונים רפואיים per insurance company</li>
+                <li>Language-specific assets (en, he)</li>
+                <li>Form filling & signature capture</li>
+                <li>PDF generation & download</li>
+                <li>Multi-step workflows</li>
+            </ul>
+            <p style="margin-top: 1rem;"><strong>Endpoints:</strong></p>
+            <code style="display: block; padding: 1rem; background: white; margin-top: 0.5rem;">
+GET /api/v1/medical-forms<br>
+GET /api/v1/medical-forms/{insuranceId}<br>
+POST /api/v1/medical-forms/{id}/submit<br>
+GET /api/v1/medical-forms/{id}/pdf<br>
+            </code>
+        </div>
+
+        <h3>3. Contracts Service (port 3006)</h3>
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+            <p><strong>אחריות:</strong></p>
+            <ul style="margin-right: 1.5rem;">
+                <li>Template management</li>
+                <li>Contract generation from templates</li>
+                <li>Contract versioning</li>
+                <li>REST API calls to old system (read & write)</li>
+                <li>PDF generation with signature fields</li>
+            </ul>
+            <p style="margin-top: 1rem;"><strong>Endpoints:</strong></p>
+            <code style="display: block; padding: 1rem; background: white; margin-top: 0.5rem;">
+GET /api/v1/contracts<br>
+GET /api/v1/contracts/{id}<br>
+POST /api/v1/contracts (generate from template)<br>
+PUT /api/v1/contracts/{id}<br>
+            </code>
+        </div>
+
+        <!-- DB Schema -->
+        <h2>📊 Database Schema - Multi-Tenant</h2>
+
+        <p>כל טבלה צריך להיות:</p>
+        <code style="display: block; padding: 1rem; background: #f5f5f5; border-radius: 4px; margin: 1rem 0;">
+-- Company/Employer isolation<br>
+ALTER TABLE users ADD COLUMN employer_id INT;<br>
+ALTER TABLE documents ADD COLUMN employer_id INT;<br>
+ALTER TABLE medical_forms ADD COLUMN employer_id INT;<br>
+ALTER TABLE contracts ADD COLUMN employer_id INT;<br>
+<br>
+-- Role-based access<br>
+ALTER TABLE users ADD COLUMN role ENUM('agent', 'employer', 'admin');<br>
+        </code>
+
+        <!-- Development Setup -->
+        <h2>🚀 Development Setup</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>Port</th>
+                    <th>Tech Stack</th>
+                    <th>תיאור</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Main Web App</td>
+                    <td>3002</td>
+                    <td>Go + CoreUI</td>
+                    <td>סוכנים + מעסיקים (agg app)</td>
+                </tr>
+                <tr>
+                    <td>Core API</td>
+                    <td>3001</td>
+                    <td>Go + GORM</td>
+                    <td>Auth + User Management</td>
+                </tr>
+                <tr>
+                    <td>Documents Service</td>
+                    <td>3004</td>
+                    <td>Go + S3</td>
+                    <td>File Management</td>
+                </tr>
+                <tr>
+                    <td>Medical Forms</td>
+                    <td>3005</td>
+                    <td>Go + PDF</td>
+                    <td>Form Management</td>
+                </tr>
+                <tr>
+                    <td>Contracts</td>
+                    <td>3006</td>
+                    <td>Go + PDF</td>
+                    <td>Template & Generation</td>
+                </tr>
+                <tr>
+                    <td>Chat Server</td>
+                    <td>3007</td>
+                    <td>External (Firebase/Stream)</td>
+                    <td>Real-time Messaging</td>
+                </tr>
+                <tr>
+                    <td>PostgreSQL</td>
+                    <td>5432</td>
+                    <td>DB</td>
+                    <td>Persistent Storage</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Next Steps -->
+        <h2>📋 שלבי הביצוע</h2>
+
+        <h3>Phase 1: Setup (Week 1)</h3>
+        <ol style="margin-right: 2rem;">
+            <li>Create <code>platform-core</code> project structure</li>
+            <li>Setup CoreUI UI framework in Hebrew</li>
+            <li>Implement multi-tenant database schema</li>
+            <li>Setup authentication (temporary: no password)</li>
+        </ol>
+
+        <h3>Phase 2: Microservices (Weeks 2-3)</h3>
+        <ol style="margin-right: 2rem;">
+            <li>Build Documents Service with S3 integration</li>
+            <li>Build Medical Forms Service with PDF generation</li>
+            <li>Build Contracts Service with template engine</li>
+        </ol>
+
+        <h3>Phase 3: Integration (Week 4)</h3>
+        <ol style="margin-right: 2rem;">
+            <li>Integrate services with main app</li>
+            <li>Test multi-tenant isolation</li>
+            <li>Performance tuning</li>
+        </ol>
+
+        <div class="footer">
+            <p>תיעוד זה יש לעדכן כל פעם שיש שינוי בארכיטקטורה</p>
+            <p>עדכון אחרון: דצמבר 2026</p>
+        </div>
+    </div>
+</body>
+</html>

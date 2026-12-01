@@ -1,0 +1,23 @@
+{
+  "_note": "Messaging credentials for all Perla services. DO NOT commit. Copied from legacy Perla.",
+  "smtp": {
+    "host": "smtp.sendgrid.net",
+    "port": 2525,
+    "domain": "gabay-ins.co.il",
+    "username": "CHANGE_ME",
+    "password": "CHANGE_ME",
+    "authentication": "plain",
+    "starttls": true,
+    "from_email": "noreply@tako-ins.co.il",
+    "from_name": "TAKO Insurance Agency"
+  },
+  "sms": {
+    "provider": "upsend",
+    "endpoint": "https://api.upsend.co.il/inforufrontend/WebInterface/SendMessageByNumber.aspx",
+    "username": "CHANGE_ME",
+    "token": "CHANGE_ME",
+    "sender": "TAKO",
+    "signature": "\n\nTAKO INSURANCE AGENCY",
+    "message_param": "MessageString"
+  }
+}
