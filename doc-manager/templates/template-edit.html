@@ -1,0 +1,33 @@
+{{ define "template-edit" }}
+<div class="pcard">
+    <div class="pcard-head">
+        <h2>עריכת תבנית: {{ .tmpl.name }}</h2>
+        <a href="/agreement-templates" class="badge-st" style="background:#f1f5f9;color:#475569;"><i class="bi bi-arrow-right"></i> חזרה</a>
+    </div>
+    <div class="pcard-body">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:.6rem;margin-bottom:.8rem;">
+            <input id="t_name" value="{{ .tmpl.name }}" placeholder="שם" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+            <input id="t_code" value="{{ .tmpl.code }}" placeholder="קוד" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+            <input id="t_lang" value="{{ .tmpl.language }}" placeholder="שפה" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+            <input id="t_year" value="{{ .tmpl.year }}" placeholder="שנה" type="number" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        </div>
+        <label style="font-weight:700;font-size:.85rem;">גוף התבנית (HTML עם שדות מיזוג כמו [EMPLOYEE-NAME])</label>
+        <textarea id="t_body" style="width:100%;height:360px;margin-top:.4rem;padding:.6rem;border:1px solid #cbd5e1;border-radius:8px;font-family:monospace;font-size:.82rem;" dir="ltr">{{ .tmpl.body }}</textarea>
+        <div style="margin-top:.8rem;display:flex;gap:.5rem;align-items:center;">
+            <button id="t_save" style="background:#e8731c;color:#fff;border:none;border-radius:8px;padding:.5rem 1.2rem;font-weight:700;cursor:pointer;">שמירה</button>
+            <span id="t_res" style="font-size:.9rem;"></span>
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById('t_save').addEventListener('click',function(){
+    var b=this;b.disabled=true;
+    fetch('/api/v1/agreement-templates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        id:{{ .tmpl.id }}, name:t_name.value, code:t_code.value, language:t_lang.value,
+        year:parseInt(t_year.value||'0'), body:t_body.value })})
+    .then(r=>r.json()).then(d=>{b.disabled=false;
+        document.getElementById('t_res').innerHTML = d.saved?'<span style="color:#16a34a;">נשמר ✓</span>':'<span style="color:#dc2626;">שגיאה</span>';})
+    .catch(()=>{b.disabled=false;});
+});
+</script>
+{{ end }}

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }} · פרלה</title>
+    <link href="https://cdn.jsdelivr.net/npm/@coreui/coreui@4.2.0/dist/css/coreui.rtl.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--navy:#0e2a63;--blue:#018ccf;--line:#e6e9f0;--bg:#f4f6fb;}
+        *{box-sizing:border-box;}
+        body{font-family:'Assistant',sans-serif;background:var(--bg);margin:0;color:#1e293b;}
+        .top{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;}
+        .top a{color:#fff;text-decoration:none;font-weight:600;}
+        .wrap{max-width:1280px;margin:1.5rem auto;padding:0 1rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+        @media(max-width:900px){.wrap{grid-template-columns:1fr;}}
+        .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1.25rem;}
+        .card h2{font-size:1.05rem;font-weight:800;margin:.2rem 0 1rem;}
+        .fld{margin-bottom:.9rem;}
+        .fld label{display:block;font-weight:600;font-size:.9rem;margin-bottom:.3rem;}
+        .fld input[type=text],.fld textarea{width:100%;padding:.5rem .7rem;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:.95rem;}
+        .q{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid #f1f4f9;}
+        .q .lbl{font-size:.9rem;}
+        .q .opts{display:flex;gap:.4rem;flex-shrink:0;}
+        .q .opts label{display:inline-flex;align-items:center;gap:.25rem;border:1px solid #cbd5e1;border-radius:999px;padding:.2rem .7rem;font-size:.82rem;font-weight:600;cursor:pointer;}
+        .q .opts input{margin:0;}
+        .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+        #pad{width:100%;height:150px;border:1px dashed #94a3b8;border-radius:8px;background:#fcfdff;touch-action:none;display:block;}
+        .btn{border:none;border-radius:8px;padding:.55rem 1.1rem;font-weight:700;cursor:pointer;font-family:inherit;}
+        .btn-p{background:var(--blue);color:#fff;} .btn-g{background:#eef2f7;color:#334155;}
+        .preview-wrap{position:sticky;top:1rem;}
+        .muted{color:#64748b;font-size:.82rem;}
+    </style>
+</head>
+<body>
+    <div class="top">
+        <div style="font-weight:800;font-size:1.1rem;"><i class="bi bi-clipboard2-pulse"></i> {{ .title }}</div>
+        <a href="/medical-forms"><i class="bi bi-arrow-right"></i> חזרה לרשימה</a>
+    </div>
+
+    <div class="wrap">
+        <!-- Form -->
+        <div>
+            <div class="card">
+                <h2>פרטי כותרת</h2>
+                <div id="headerFields"></div>
+            </div>
+            <div class="card" style="margin-top:1.25rem;">
+                <h2>מדדים גופניים</h2>
+                <div class="grid2" id="metricFields"></div>
+            </div>
+            <div class="card" style="margin-top:1.25rem;">
+                <h2>שאלות בריאות</h2>
+                <div id="questionFields"></div>
+            </div>
+            <div class="card" style="margin-top:1.25rem;">
+                <h2>ממצאים חיוביים / פירוט</h2>
+                <div id="findingFields"></div>
+            </div>
+            <div class="card" style="margin-top:1.25rem;">
+                <h2>חתימת העובד</h2>
+                <canvas id="pad"></canvas>
+                <div style="margin-top:.6rem;display:flex;gap:.5rem;">
+                    <button type="button" class="btn btn-g" id="clearSig"><i class="bi bi-eraser"></i> נקה חתימה</button>
+                    <span class="muted" style="align-self:center;">חתום באצבע או בעכבר</span>
+                </div>
+            </div>
+            <div style="margin:1.25rem 0;display:flex;gap:.6rem;">
+                <button type="button" class="btn btn-p" id="submitBtn" style="font-size:1rem;padding:.7rem 1.5rem;">
+                    <i class="bi bi-check2-circle"></i> שמור והפק טופס חתום
+                </button>
+            </div>
+        </div>
+
+        <!-- Live preview -->
+        <div class="preview-wrap">
+            <div class="muted" style="margin-bottom:.4rem;"><i class="bi bi-eye"></i> תצוגה מקדימה חיה — כך ייראה הטופס החתום</div>
+            <div id="preview"></div>
+        </div>
+    </div>
+
+    <script src="/static/overlay.js"></script>
+    <script>
+        var TEMPLATE = {{ js .tmplJSON }};
+        var PREFILL  = {{ js .prefill }};
+        var POST_URL = "{{ .postUrl }}";
+        var answers = {};
+        var signature = "";
+
+        // default dates = today
+        function today(){ var d=new Date(); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear(); }
+        answers.form_date = today(); answers.sign_date = today();
+        answers.insurer = TEMPLATE.insurer;
+        // merge server-provided prefill (employee name, passport, ...)
+        if (PREFILL) { Object.keys(PREFILL).forEach(function(k){ if(PREFILL[k]) answers[k]=PREFILL[k]; }); }
+
+        function textField(f){
+            var w=document.createElement('div'); w.className='fld';
+            w.innerHTML='<label>'+f.label+'</label>';
+            var i=document.createElement('input'); i.type='text'; i.value=answers[f.key]||'';
+            i.addEventListener('input',function(){answers[f.key]=i.value;draw();});
+            w.appendChild(i); return w;
+        }
+        function yesnoRow(f){
+            var w=document.createElement('div'); w.className='q';
+            var name='q_'+f.key;
+            w.innerHTML='<span class="lbl">'+f.label+'</span>'+
+              '<span class="opts">'+
+              '<label><input type="radio" name="'+name+'" value="yes"> כן</label>'+
+              '<label><input type="radio" name="'+name+'" value="no"> לא</label>'+
+              '</span>';
+            w.querySelectorAll('input').forEach(function(r){
+                r.addEventListener('change',function(){answers[f.key]=r.value;draw();});
+            });
+            return w;
+        }
+        function textarea(f){
+            var w=document.createElement('div'); w.className='fld';
+            var t=document.createElement('textarea'); t.rows=3; t.value=answers[f.key]||'';
+            t.addEventListener('input',function(){answers[f.key]=t.value;draw();});
+            w.appendChild(t); return w;
+        }
+
+        // Build the form from the field-map.
+        // A field key may appear multiple times (same value stamped at several
+        // positions on the real form) — render only ONE input per unique key.
+        var metricKeys={height:1,weight:1};
+        var seen={};
+        TEMPLATE.fields.forEach(function(f){
+            if(f.type==='signature') return;
+            if(seen[f.key]) return;
+            seen[f.key]=1;
+            if(f.type==='yesno'){ document.getElementById('questionFields').appendChild(yesnoRow(f)); return; }
+            if(f.type==='textarea'){ document.getElementById('findingFields').appendChild(textarea(f)); return; }
+            if(f.type==='text'){
+                if(metricKeys[f.key]) document.getElementById('metricFields').appendChild(textField(f));
+                else document.getElementById('headerFields').appendChild(textField(f));
+            }
+        });
+
+        // ---- signature pad ----
+        var pad=document.getElementById('pad'), ctx=pad.getContext('2d'), drawing=false, has=false;
+        function fit(){ var r=pad.getBoundingClientRect(); pad.width=r.width; pad.height=r.height; ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.strokeStyle='#12213b'; }
+        window.addEventListener('resize',function(){var d=pad.toDataURL();fit();var im=new Image();im.onload=function(){ctx.drawImage(im,0,0,pad.width,pad.height);};im.src=d;});
+        fit();
+        function pos(e){var r=pad.getBoundingClientRect();var p=e.touches?e.touches[0]:e;return{x:p.clientX-r.left,y:p.clientY-r.top};}
+        function start(e){drawing=true;var p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault();}
+        function move(e){if(!drawing)return;var p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();has=true;e.preventDefault();}
+        function end(){if(!drawing)return;drawing=false;if(has){signature=pad.toDataURL('image/png');answers.sign_date=answers.sign_date||today();draw();}}
+        pad.addEventListener('pointerdown',start); pad.addEventListener('pointermove',move);
+        window.addEventListener('pointerup',end);
+        document.getElementById('clearSig').addEventListener('click',function(){ctx.clearRect(0,0,pad.width,pad.height);has=false;signature="";draw();});
+
+        function draw(){ renderOverlay(document.getElementById('preview'), TEMPLATE, answers, signature); }
+        draw();
+
+        // ---- submit ----
+        document.getElementById('submitBtn').addEventListener('click',function(){
+            var btn=this; btn.disabled=true; btn.textContent='שומר...';
+            fetch(POST_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({answers:answers,signature:signature})})
+              .then(function(r){return r.json();})
+              .then(function(d){ if(d.url) location.href=d.url; else {alert('שגיאה');btn.disabled=false;} })
+              .catch(function(){alert('שגיאת רשת');btn.disabled=false;btn.textContent='שמור והפק טופס חתום';});
+        });
+    </script>
+</body>
+</html>

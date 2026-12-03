@@ -1,0 +1,25 @@
+# doc-manager configuration — template — copy to config.yml and fill in
+server:
+  port: 3005
+  public_base_url: http://localhost:3005
+database:
+  path: data/doc-manager.db
+smtp:
+  host: smtp.sendgrid.net
+  port: 2525
+  username: "CHANGE_ME"
+  password: "CHANGE_ME"
+  from_email: noreply@tako-ins.co.il
+  from_name: TAKO Insurance Agency
+  starttls: true
+sms:
+  provider: upsend
+  endpoint: https://api.upsend.co.il/inforufrontend/WebInterface/SendMessageByNumber.aspx
+  username: "CHANGE_ME"
+  token: "CHANGE_ME"
+  sender: TAKO
+  message_param: MessageString
+send_enabled: false   # set true to actually send SMS/email (else dry-run log)
+webhook:
+  url: http://localhost:3000/api/doc_manager/webhook   # Perla endpoint (empty = disabled)
+  secret: "perla-doc-manager-shared-secret"
