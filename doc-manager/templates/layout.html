@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-coreui-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }} · מנהל מסמכים</title>
+    <link href="https://cdn.jsdelivr.net/npm/@coreui/coreui@4.2.0/dist/css/coreui.rtl.min.css" rel="stylesheet" media="(min-width: 768px)">
+    <link href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.rtl.min.css" rel="stylesheet" media="(max-width: 767px)">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{--navy:#143a7b;--navy2:#0e2a5c;--accent:#e8731c;--ink:#1e293b;--muted:#64748b;--line:#e6e9f0;--bg:#f4f6fb;}
+        *{box-sizing:border-box;}
+        body{font-family:'Assistant',sans-serif;background:var(--bg);color:var(--ink);margin:0;}
+        a{text-decoration:none;}
+        .d-view{display:none;} .m-view{display:none;}
+        @media(min-width:768px){.d-view{display:block;}} @media(max-width:767px){.m-view{display:block;}}
+        .shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh;}
+        .side{background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;position:sticky;top:0;height:100vh;overflow-y:auto;}
+        .side-brand{display:flex;align-items:center;gap:.6rem;padding:1.3rem 1.4rem;font-weight:800;font-size:1.15rem;border-bottom:1px solid rgba(255,255,255,.08);}
+        .side-brand .lb{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;}
+        .side-nav{display:flex;flex-direction:column;padding:.6rem;gap:2px;}
+        .side-nav a{display:flex;align-items:center;gap:.8rem;padding:.65rem .85rem;color:rgba(255,255,255,.78);border-radius:9px;font-weight:600;font-size:.93rem;}
+        .side-nav a i{font-size:1.1rem;width:1.25rem;text-align:center;}
+        .side-nav a:hover{background:rgba(255,255,255,.08);color:#fff;}
+        .side-nav a.active{background:var(--accent);color:#fff;}
+        .main{display:flex;flex-direction:column;min-width:0;}
+        .topbar{background:#fff;border-bottom:1px solid var(--line);padding:0 1.5rem;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;}
+        .topbar h1{font-size:1.2rem;font-weight:800;margin:0;}
+        .content{padding:1.5rem;}
+        .pcard{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(16,42,99,.04);margin-bottom:1.25rem;}
+        .pcard-head{padding:.9rem 1.2rem;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+        .pcard-head h2{font-size:1rem;font-weight:800;margin:0;}
+        .pcard-body{padding:1.2rem;}
+        .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;position:relative;overflow:hidden;}
+        .stat::before{content:"";position:absolute;top:0;inset-inline-start:0;width:4px;height:100%;background:var(--accent);}
+        .stat .lbl{color:var(--muted);font-size:.82rem;font-weight:600;}
+        .stat .val{font-size:1.8rem;font-weight:800;}
+        table.t{width:100%;border-collapse:collapse;}
+        table.t th{background:#f8fafc;color:var(--muted);font-weight:700;font-size:.78rem;text-align:start;padding:.6rem .8rem;border-bottom:1px solid var(--line);white-space:nowrap;}
+        table.t td{padding:.6rem .8rem;border-bottom:1px solid var(--line);font-size:.88rem;}
+        .badge-st{padding:.15rem .55rem;border-radius:999px;font-size:.74rem;font-weight:700;}
+        .mtop{background:linear-gradient(135deg,var(--navy),var(--accent));color:#fff;padding:.9rem 1rem;font-weight:800;position:sticky;top:0;z-index:30;}
+        .mnav{display:flex;overflow-x:auto;gap:.4rem;padding:.6rem;background:#fff;border-bottom:1px solid var(--line);}
+        .mnav a{white-space:nowrap;padding:.35rem .7rem;border-radius:999px;font-size:.8rem;font-weight:700;color:var(--navy);border:1px solid var(--line);}
+        .mnav a.active{background:var(--accent);color:#fff;border-color:transparent;}
+    </style>
+</head>
+<body>
+    <!-- DESKTOP -->
+    <div class="d-view">
+        <div class="shell">
+            <aside class="side">
+                <div class="side-brand"><span class="lb"><i class="bi bi-folder2-open"></i></span><span>מנהל מסמכים</span></div>
+                <nav class="side-nav">
+                    <a href="/" class="{{if eq .page "home"}}active{{end}}"><i class="bi bi-grid-1x2"></i>דשבורד</a>
+                    <a href="/agreement-templates" class="{{if eq .page "templates"}}active{{end}}"><i class="bi bi-file-earmark-text"></i>תבניות חוזים</a>
+                    <a href="/medical-forms" class="{{if eq .page "medforms"}}active{{end}}"><i class="bi bi-clipboard2-pulse"></i>שאלונים רפואיים</a>
+                    <a href="/questions" class="{{if eq .page "questions"}}active{{end}}"><i class="bi bi-patch-question"></i>שאלות לפי מבטח</a>
+                    <a href="/employers" class="{{if eq .page "employers"}}active{{end}}"><i class="bi bi-building"></i>מעסיקים ומנהלים</a>
+                    <a href="/api-log" class="{{if eq .page "apilog"}}active{{end}}"><i class="bi bi-bug"></i>מעקב API</a>
+                </nav>
+            </aside>
+            <div class="main">
+                <header class="topbar"><h1>{{ .title }}</h1><span class="text-muted" style="font-size:.85rem;color:var(--muted);">doc-manager</span></header>
+                <div class="content">{{ template "content" . }}</div>
+            </div>
+        </div>
+    </div>
+    <!-- MOBILE -->
+    <div class="m-view">
+        <div class="mtop"><i class="bi bi-folder2-open"></i> {{ .title }}</div>
+        <div class="mnav">
+            <a href="/" class="{{if eq .page "home"}}active{{end}}">דשבורד</a>
+            <a href="/agreement-templates" class="{{if eq .page "templates"}}active{{end}}">חוזים</a>
+            <a href="/medical-forms" class="{{if eq .page "medforms"}}active{{end}}">שאלונים</a>
+            <a href="/questions" class="{{if eq .page "questions"}}active{{end}}">שאלות</a>
+            <a href="/employers" class="{{if eq .page "employers"}}active{{end}}">מעסיקים</a>
+            <a href="/api-log" class="{{if eq .page "apilog"}}active{{end}}">API</a>
+        </div>
+        <div style="padding:1rem;">{{ template "content" . }}</div>
+    </div>
+</body>
+</html>

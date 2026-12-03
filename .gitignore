@@ -67,3 +67,6 @@ old-perla-htmls/
 platform-core/platform-core
 agent-web/agent-web
 employer-web/employer-web
+doc-manager/config.yml
+doc-manager/data/seed-data.json
+doc-manager/doc-manager

@@ -1,0 +1,132 @@
+{{ define "content" }}
+{{ if eq .page "home" }}
+  <div class="row g-3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;">
+    <div class="stat"><div class="lbl">תבניות חוזים</div><div class="val">{{ .stats.templates }}</div></div>
+    <div class="stat"><div class="lbl">תבניות שאלון רפואי</div><div class="val">{{ .stats.medtemplates }}</div></div>
+    <div class="stat"><div class="lbl">שאלות (לפי מבטח)</div><div class="val">{{ .stats.questions }}</div></div>
+    <div class="stat"><div class="lbl">חברות ביטוח</div><div class="val">{{ .stats.companies }}</div></div>
+    <div class="stat"><div class="lbl">מעסיקים</div><div class="val">{{ .stats.employers }}</div></div>
+    <div class="stat"><div class="lbl">שאלונים שמולאו</div><div class="val">{{ .stats.medforms }}</div></div>
+    <div class="stat"><div class="lbl">חוזים</div><div class="val">{{ .stats.aggrements }}</div></div>
+    <div class="stat"><div class="lbl">קריאות API</div><div class="val">{{ .stats.api_calls }}</div></div>
+  </div>
+  <div class="pcard" style="margin-top:1.25rem;"><div class="pcard-head"><h2>מה האפליקציה מנהלת</h2></div>
+    <div class="pcard-body" style="color:var(--muted);line-height:1.8;">
+      מסמכים, חוזי העסקה ותבניות, שאלונים רפואיים (הצהרות בריאות), שאלות לפי חברת ביטוח, מעסיקים והמנהלים/חותמים שלהם,
+      והסכמי מעסיק מול כל מבטח — הכל ב-SQLite מקומי אחד. שליחת SMS/אימייל לעובדים למילוי וחתימה, ו-API לקריאה מפרלה.
+    </div>
+  </div>
+
+{{ else if eq .page "templates" }}
+  <div class="pcard"><div class="pcard-head"><h2>תבניות חוזים ({{ len .templates }})</h2></div>
+    <div class="pcard-body" style="padding:0;overflow-x:auto;">
+      <table class="t"><thead><tr><th style="padding-inline-start:1.2rem;">שם</th><th>קוד</th><th>שפה</th><th>שנה</th><th></th></tr></thead><tbody>
+        {{ range .templates }}
+        <tr><td style="padding-inline-start:1.2rem;font-weight:600;">{{ .name }}</td><td>{{ .code }}</td><td>{{ .language }}</td><td>{{ .year }}</td>
+          <td><a href="/agreement-templates/{{ .id }}/edit" class="badge-st" style="background:#eef2ff;color:#143a7b;"><i class="bi bi-pencil"></i> עריכה</a></td></tr>
+        {{ end }}
+      </tbody></table>
+    </div>
+  </div>
+
+{{ else if eq .page "template-edit" }}
+  {{ template "template-edit" . }}
+
+{{ else if eq .page "questions" }}
+  {{ range .companies }}
+  <div class="pcard"><div class="pcard-head"><h2>{{ .name }} — {{ len .questions }} שאלות</h2></div>
+    <div class="pcard-body" style="padding:0;overflow-x:auto;">
+      <table class="t"><thead><tr><th style="padding-inline-start:1.2rem;">מפתח</th><th>סוג</th><th>עברית</th><th>English</th><th>Русский</th></tr></thead><tbody>
+        {{ range .questions }}
+        <tr><td style="padding-inline-start:1.2rem;"><code>{{ .key }}</code></td>
+          <td><span class="badge-st" style="background:#f1f5f9;color:#475569;">{{ .qtype }}</span></td>
+          <td>{{ .hebrew }}</td><td style="color:var(--muted);">{{ .english }}</td><td style="color:var(--muted);">{{ .russian }}</td></tr>
+        {{ end }}
+      </tbody></table>
+    </div>
+  </div>
+  {{ end }}
+
+{{ else if eq .page "employers" }}
+  {{ range .employers }}
+  <div class="pcard"><div class="pcard-head">
+      <h2>{{ .name }} <span style="color:var(--muted);font-weight:600;font-size:.85rem;">ח.פ. {{ .uid }}{{ if .city }} · {{ .city }}{{ end }}</span></h2>
+    </div>
+    <div class="pcard-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div>
+          <div style="font-weight:700;margin-bottom:.4rem;"><i class="bi bi-people"></i> מנהלים / חותמים</div>
+          {{ range .managers }}
+            <div style="font-size:.86rem;padding:.25rem 0;border-bottom:1px solid #f1f4f9;">
+              {{ .name }} <span style="color:var(--muted);">· {{ .role }}{{ if .uid }} · {{ .uid }}{{ end }}</span>
+              {{ if .is_lawyer }}<span class="badge-st" style="background:#fef3c7;color:#92400e;">עו״ד {{ .lawyer_license }}</span>{{ end }}
+            </div>
+          {{ else }}<div style="color:var(--muted);font-size:.85rem;">אין מנהלים</div>{{ end }}
+        </div>
+        <div>
+          <div style="font-weight:700;margin-bottom:.4rem;"><i class="bi bi-file-earmark-check"></i> הסכמי מעסיק (לפי מבטח)</div>
+          {{ range .agreements }}
+            <div style="font-size:.86rem;padding:.25rem 0;border-bottom:1px solid #f1f4f9;display:flex;justify-content:space-between;">
+              <span>{{ .company }}{{ if .agreement_no }} · {{ .agreement_no }}{{ end }}</span>
+              <span>{{ if eq .status "signed" }}<span class="badge-st" style="background:#dcfce7;color:#166534;">חתום</span>{{ else }}<span class="badge-st" style="background:#fef9c3;color:#854d0e;">טיוטה</span>{{ end }}</span>
+            </div>
+          {{ else }}<div style="color:var(--muted);font-size:.85rem;">אין הסכמים</div>{{ end }}
+        </div>
+      </div>
+    </div>
+  </div>
+  {{ end }}
+
+{{ else if eq .page "medforms" }}
+  <div class="pcard"><div class="pcard-head"><h2>בקשת שאלון רפואי חדש</h2></div>
+    <div class="pcard-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem;">
+        <select id="f_tmpl" class="input" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+          {{ range .medtemplates }}<option value="{{ .key }}">{{ .title }}</option>{{ end }}
+        </select>
+        <input id="f_name" class="input" placeholder="שם העובד" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="f_pass" class="input" placeholder="דרכון" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="f_phone" class="input" placeholder="טלפון 97250..." style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <button id="f_send" style="background:#e8731c;color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;font-weight:700;cursor:pointer;">צור ושלח קישור</button>
+      </div>
+      <div id="f_res" style="margin-top:.8rem;font-size:.9rem;"></div>
+    </div>
+  </div>
+  <div class="pcard"><div class="pcard-head"><h2>שאלונים ({{ len .forms }})</h2></div>
+    <div class="pcard-body" style="padding:0;overflow-x:auto;">
+      <table class="t"><thead><tr><th style="padding-inline-start:1.2rem;">עובד</th><th>דרכון</th><th>שפה</th><th>סטטוס</th><th>נוצר</th><th></th></tr></thead><tbody>
+        {{ range .forms }}
+        <tr><td style="padding-inline-start:1.2rem;font-weight:600;">{{ .employee_name }}</td><td>{{ .passport }}</td><td>{{ .language }}</td>
+          <td>{{ if eq .status "signed" }}<span class="badge-st" style="background:#dcfce7;color:#166534;">חתום</span>{{ else }}<span class="badge-st" style="background:#fef9c3;color:#854d0e;">ממתין</span>{{ end }}</td>
+          <td style="color:var(--muted);">{{ .created_at }}</td>
+          <td>{{ if eq .status "signed" }}<a href="/m/{{ .token }}/signed" class="badge-st" style="background:#eef2ff;color:#143a7b;">צפייה</a>{{ else }}<a href="/m/{{ .token }}" class="badge-st" style="background:#f1f5f9;color:#475569;">מילוי</a>{{ end }}</td></tr>
+        {{ else }}<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.5rem;">אין שאלונים — צור בקשה חדשה</td></tr>{{ end }}
+      </tbody></table>
+    </div>
+  </div>
+  <script>
+  document.getElementById('f_send').addEventListener('click',function(){
+    var b=this;b.disabled=true;
+    fetch('/api/v1/medical-forms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      template:f_tmpl.value,employee_name:f_name.value,passport:f_pass.value,phone_no:f_phone.value,language:'he'})})
+    .then(r=>r.json()).then(d=>{b.disabled=false;var el=document.getElementById('f_res');
+      if(d.error){el.innerHTML='<span style="color:#dc2626;">'+d.error+'</span>';return;}
+      el.innerHTML='נוצר! <a href="'+d.fill_url+'">'+d.fill_url+'</a> — שליחה: '+JSON.stringify(d.delivery);
+      setTimeout(()=>location.reload(),1500);}).catch(()=>{b.disabled=false;});
+  });
+  </script>
+
+{{ else if eq .page "apilog" }}
+  <div class="pcard"><div class="pcard-head"><h2>מעקב קריאות API ({{ len .calls }})</h2></div>
+    <div class="pcard-body" style="padding:0;overflow-x:auto;">
+      <table class="t"><thead><tr><th style="padding-inline-start:1.2rem;">זמן</th><th>מתודה</th><th>נתיב</th><th>סטטוס</th><th>זמן(ms)</th><th>מקור</th><th>גוף בקשה</th></tr></thead><tbody>
+        {{ range .calls }}
+        <tr><td style="padding-inline-start:1.2rem;white-space:nowrap;">{{ .ts }}</td><td>{{ .method }}</td><td><code>{{ .path }}</code></td>
+          <td>{{ .status }}</td><td>{{ .duration_ms }}</td><td style="color:var(--muted);">{{ .caller }}</td>
+          <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.78rem;">{{ .request_body }}</td></tr>
+        {{ else }}<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem;">עדיין אין קריאות</td></tr>{{ end }}
+      </tbody></table>
+    </div>
+  </div>
+{{ end }}
+{{ end }}
