@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }} · פרלה</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;}
+        body{font-family:'Assistant',sans-serif;background:#eef1f7;margin:0;color:#1e293b;}
+        .bar{background:linear-gradient(135deg,#143a7b,#e8731c);color:#fff;padding:.8rem 1.2rem;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:.6rem;}
+        .bar a,.bar select{font-family:inherit;}
+        .wrap{display:grid;grid-template-columns:1fr 280px;gap:1rem;max-width:1100px;margin:1.2rem auto;padding:0 1rem;}
+        @media(max-width:800px){.wrap{grid-template-columns:1fr;}}
+        .stage{background:#fff;border:1px solid #e6e9f0;border-radius:10px;padding:1rem;}
+        #cardbox{position:relative;width:100%;margin:0 auto;user-select:none;}
+        #cardbox img{display:block;width:100%;height:auto;border-radius:6px;}
+        .fld{position:absolute;transform:translate(0,-50%);cursor:grab;background:rgba(232,115,28,.12);border:1px dashed #e8731c;border-radius:4px;padding:1px 4px;white-space:nowrap;color:#12213b;font-weight:700;}
+        .fld.drag{cursor:grabbing;background:rgba(232,115,28,.28);}
+        .panel{background:#fff;border:1px solid #e6e9f0;border-radius:10px;padding:1rem;}
+        .panel h3{margin:.2rem 0 .8rem;font-size:1rem;}
+        .row{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;font-size:.85rem;}
+        .row label{flex:1;font-weight:600;}
+        .row input{width:70px;padding:.3rem;border:1px solid #cbd5e1;border-radius:6px;}
+        .btn{border:none;border-radius:8px;padding:.55rem 1rem;font-weight:700;cursor:pointer;width:100%;}
+        .btn-p{background:#e8731c;color:#fff;} .muted{color:#64748b;font-size:.8rem;}
+    </style>
+</head>
+<body>
+    <div class="bar">
+        <span><i class="bi bi-pencil-square"></i> עורך מיקום טקסט על כרטיס</span>
+        <span style="display:flex;gap:.5rem;align-items:center;">
+            <select id="typeSel" onchange="location.href='/kp-cards/editor?template='+this.value">
+                {{ $cur := .tmplKey }}{{ range .types }}<option value="{{ .key }}" {{ if eq .key $cur }}selected{{ end }}>{{ .name }}</option>{{ end }}
+            </select>
+            <a href="/kp-cards" style="color:#fff;"><i class="bi bi-arrow-right"></i></a>
+        </span>
+    </div>
+    <div class="wrap">
+        <div class="stage"><div id="cardbox"></div><div class="muted" style="margin-top:.5rem;">גרור כל שדה למיקום הרצוי על הכרטיס</div></div>
+        <div class="panel">
+            <h3>שדות</h3>
+            <div id="fieldCtls"></div>
+            <button class="btn btn-p" id="save"><i class="bi bi-check2"></i> שמירת מיקומים</button>
+            <div id="res" class="muted" style="margin-top:.6rem;"></div>
+        </div>
+    </div>
+    <script>
+        var T = {{ js .tmplJSON }};
+        var KEY = {{ js .tmplKey }};
+        var SAMPLE = {name:"IVAN AFANASII", uid:"9731770632", passport:"AB1385251"};
+        var box = document.getElementById('cardbox');
+        var img = document.createElement('img'); img.src = T.bg; box.appendChild(img);
+
+        function render(){
+            box.querySelectorAll('.fld').forEach(e=>e.remove());
+            T.fields.forEach(function(f,i){
+                var d=document.createElement('div'); d.className='fld'; d.dataset.i=i;
+                d.style.left=f.x+'%'; d.style.top=f.y+'%';
+                d.style.fontSize=(f.fontPx*(box.clientWidth/T.coordW))+'px';
+                d.textContent=SAMPLE[f.key]||f.key;
+                box.appendChild(d); makeDrag(d,f);
+            });
+        }
+        function makeDrag(d,f){
+            d.addEventListener('pointerdown',function(e){
+                d.classList.add('drag'); d.setPointerCapture(e.pointerId);
+                function mv(ev){
+                    var r=box.getBoundingClientRect();
+                    f.x=Math.max(0,Math.min(100,Math.round((ev.clientX-r.left)/r.width*1000)/10));
+                    f.y=Math.max(0,Math.min(100,Math.round((ev.clientY-r.top)/r.height*1000)/10));
+                    d.style.left=f.x+'%'; d.style.top=f.y+'%'; syncCtls();
+                }
+                function up(){d.classList.remove('drag');d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up);}
+                d.addEventListener('pointermove',mv); d.addEventListener('pointerup',up);
+            });
+        }
+        function ctls(){
+            var h=document.getElementById('fieldCtls'); h.innerHTML='';
+            T.fields.forEach(function(f,i){
+                var row=document.createElement('div'); row.className='row';
+                row.innerHTML='<label>'+(f.label||f.key)+'</label>'+
+                  'x<input type="number" step="0.1" data-i="'+i+'" data-k="x" value="'+f.x+'">'+
+                  'y<input type="number" step="0.1" data-i="'+i+'" data-k="y" value="'+f.y+'">'+
+                  '<input type="number" data-i="'+i+'" data-k="fontPx" value="'+f.fontPx+'" style="width:52px;" title="גודל">';
+                h.appendChild(row);
+            });
+            h.querySelectorAll('input').forEach(function(inp){
+                inp.addEventListener('input',function(){T.fields[inp.dataset.i][inp.dataset.k]=parseFloat(inp.value)||0;render();});
+            });
+        }
+        function syncCtls(){document.querySelectorAll('#fieldCtls input').forEach(function(inp){inp.value=T.fields[inp.dataset.i][inp.dataset.k];});}
+        img.addEventListener('load',function(){render();ctls();});
+        if(img.complete){render();ctls();}
+        window.addEventListener('resize',render);
+
+        document.getElementById('save').addEventListener('click',function(){
+            var b=this;b.disabled=true;
+            fetch('/api/v1/kp-card-templates/'+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(T)})
+              .then(r=>r.json()).then(d=>{b.disabled=false;
+                document.getElementById('res').innerHTML=d.saved?'<span style="color:#16a34a;">נשמר ✓</span>':'<span style="color:#dc2626;">שגיאה</span>';})
+              .catch(()=>{b.disabled=false;});
+        });
+    </script>
+</body>
+</html>

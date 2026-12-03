@@ -19,9 +19,10 @@ import (
 )
 
 var (
-	cfg          *Config
+	cfg           *Config
 	formTemplates map[string]json.RawMessage
-	msg          *messaging.Config
+	kpTemplates   map[string]json.RawMessage
+	msg           *messaging.Config
 )
 
 func newToken() string { b := make([]byte, 16); rand.Read(b); return hex.EncodeToString(b) }
@@ -35,6 +36,7 @@ func main() {
 	}
 	initDB(cfg.Database.Path)
 	loadFormTemplates()
+	loadKpTemplates()
 
 	// messaging client built from config.yml (self-contained)
 	msg = &messaging.Config{}
@@ -58,6 +60,7 @@ func main() {
 	r.LoadHTMLGlob("templates/*.html")
 	r.Static("/static", "./static")
 	r.Static("/bg", "../resources/medical-forms-backgrounds")
+	r.Static("/kpbg", "../resources/kp-card-backgrounds")
 	r.Use(cors(), trackCalls())
 
 	// Pages
@@ -67,12 +70,18 @@ func main() {
 	r.GET("/questions", questionsPage)
 	r.GET("/employers", employersPage)
 	r.GET("/medical-forms", medicalFormsPage)
+	r.GET("/kp-cards", kpCardsPage)
+	r.GET("/kp-cards/editor", kpEditorPage)
+	r.GET("/kp/:token", kpViewPage)
 	r.GET("/api-log", apiLogPage)
 
 	// Token public flows
 	r.GET("/m/:token", medFillPage)
 	r.GET("/m/:token/signed", medSignedPage)
 	r.POST("/api/v1/m/:token", medSubmit)
+	r.GET("/a/:token", agrSignPage)
+	r.GET("/a/:token/signed", agrSignedPage)
+	r.POST("/api/v1/a/:token", agrSubmit)
 
 	// API (called from Perla)
 	r.GET("/api/v1/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "ok", "service": "doc-manager"}) })
@@ -81,6 +90,9 @@ func main() {
 	r.POST("/api/v1/aggrements", apiCreateAggrement)                      // create + invite
 	r.GET("/api/v1/aggrements/:token/pdf", apiAggrementPDF)               // download (HTML render)
 	r.POST("/api/v1/agreement-templates", apiSaveTemplate)                // editor save
+	r.POST("/api/v1/kp-cards", apiCreateKpCard)                           // generate a KP card
+	r.GET("/api/v1/kp-cards/:token", apiKpCardByToken)                    // fetch a KP card
+	r.POST("/api/v1/kp-card-templates/:key", apiSaveKpTemplate)           // editor: save coords
 
 	addr := ":" + cfg.Server.Port
 	log.Printf("🚀 doc-manager on %s  (send=%v) — %d templates, %d questions, %d employers",
@@ -97,6 +109,16 @@ func loadFormTemplates() {
 	}
 	if err := json.Unmarshal(b, &formTemplates); err != nil {
 		log.Fatalf("form-templates parse: %v", err)
+	}
+}
+
+func loadKpTemplates() {
+	b, err := os.ReadFile("data/kp-card-templates.json")
+	if err != nil {
+		log.Fatalf("kp-card-templates: %v", err)
+	}
+	if err := json.Unmarshal(b, &kpTemplates); err != nil {
+		log.Fatalf("kp-card-templates parse: %v", err)
 	}
 }
 

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }} · פרלה</title>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;}
+        body{font-family:'Assistant',sans-serif;background:#0e2a5c;margin:0;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;}
+        h1{font-size:1.1rem;font-weight:700;opacity:.9;margin:0 0 1rem;}
+        #card{width:100%;max-width:520px;}
+        .hint{margin-top:1rem;font-size:.82rem;opacity:.7;}
+    </style>
+</head>
+<body>
+    <h1><i class="bi bi-person-vcard"></i> כרטיס קופת חולים</h1>
+    <div id="card"></div>
+    <div class="hint">הצג מסך זה לנותן השירות</div>
+    <script src="/static/overlay.js"></script>
+    <script>
+        var TEMPLATE = {{ js .tmplJSON }};
+        var ANSWERS = {{ js .answers }};
+        renderOverlay(document.getElementById('card'), TEMPLATE, ANSWERS, "");
+    </script>
+</body>
+</html>

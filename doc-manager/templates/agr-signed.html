@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }} · פרלה</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;}
+        body{font-family:'Assistant',sans-serif;background:#eef1f7;margin:0;color:#1e293b;}
+        .bar{background:#fff;border-bottom:1px solid #e6e9f0;padding:.8rem 1.2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+        .bar .t{font-weight:800;}
+        .btn{border:none;border-radius:8px;padding:.5rem 1rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;}
+        .btn-p{background:#e8731c;color:#fff;} .btn-g{background:#eef2f7;color:#334155;}
+        .wrap{max-width:860px;margin:1.2rem auto;padding:0 1rem;}
+        .doc{background:#fff;border:1px solid #e6e9f0;border-radius:10px;padding:1.5rem;box-shadow:0 2px 14px rgba(16,42,99,.1);overflow-x:auto;}
+        @media print{.bar{display:none!important;}body{background:#fff;}.wrap{margin:0;padding:0;}.doc{box-shadow:none;border:none;border-radius:0;}}
+    </style>
+</head>
+<body>
+    <div class="bar">
+        <span class="t"><i class="bi bi-file-earmark-check"></i> {{ .title }}</span>
+        <button class="btn btn-p" onclick="window.print()"><i class="bi bi-printer"></i> הדפסה / PDF</button>
+    </div>
+    <div class="wrap"><div class="doc">{{ .docHTML }}</div></div>
+</body>
+</html>

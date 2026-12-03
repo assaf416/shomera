@@ -123,6 +123,13 @@ func migrate() {
 		created_at TEXT
 	);
 
+	-- KP (health-fund) cards: generated per employee, text over a card background
+	CREATE TABLE IF NOT EXISTS kp_cards (
+		id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE,
+		card_type TEXT, employee_id INTEGER, employer_id INTEGER,
+		name TEXT, uid TEXT, passport TEXT, created_at TEXT
+	);
+
 	-- call tracking for debugging every API hit
 	CREATE TABLE IF NOT EXISTS api_calls (
 		id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, method TEXT, path TEXT,

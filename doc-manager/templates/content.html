@@ -8,6 +8,7 @@
     <div class="stat"><div class="lbl">מעסיקים</div><div class="val">{{ .stats.employers }}</div></div>
     <div class="stat"><div class="lbl">שאלונים שמולאו</div><div class="val">{{ .stats.medforms }}</div></div>
     <div class="stat"><div class="lbl">חוזים</div><div class="val">{{ .stats.aggrements }}</div></div>
+    <div class="stat"><div class="lbl">כרטיסי קופ״ח</div><div class="val">{{ .stats.kpcards }}</div></div>
     <div class="stat"><div class="lbl">קריאות API</div><div class="val">{{ .stats.api_calls }}</div></div>
   </div>
   <div class="pcard" style="margin-top:1.25rem;"><div class="pcard-head"><h2>מה האפליקציה מנהלת</h2></div>
@@ -113,6 +114,45 @@
       if(d.error){el.innerHTML='<span style="color:#dc2626;">'+d.error+'</span>';return;}
       el.innerHTML='נוצר! <a href="'+d.fill_url+'">'+d.fill_url+'</a> — שליחה: '+JSON.stringify(d.delivery);
       setTimeout(()=>location.reload(),1500);}).catch(()=>{b.disabled=false;});
+  });
+  </script>
+
+{{ else if eq .page "kpcards" }}
+  <div class="pcard"><div class="pcard-head"><h2>יצירת כרטיס קופת חולים</h2>
+      <a href="/kp-cards/editor" class="badge-st" style="background:#eef2ff;color:#143a7b;"><i class="bi bi-pencil-square"></i> עורך מיקום טקסט</a></div>
+    <div class="pcard-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;">
+        <select id="k_type" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+          {{ range .cardTypes }}<option value="{{ .key }}">{{ .name }}</option>{{ end }}
+        </select>
+        <input id="k_name" placeholder="שם העובד" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="k_uid" placeholder="מספר קופ״ח" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="k_pass" placeholder="דרכון" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <button id="k_gen" style="background:#e8731c;color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;font-weight:700;cursor:pointer;">צור כרטיס</button>
+      </div>
+      <div id="k_res" style="margin-top:.8rem;font-size:.9rem;"></div>
+    </div>
+  </div>
+  <div class="pcard"><div class="pcard-head"><h2>כרטיסים ({{ len .cards }})</h2></div>
+    <div class="pcard-body" style="padding:0;overflow-x:auto;">
+      <table class="t"><thead><tr><th style="padding-inline-start:1.2rem;">עובד</th><th>קופ״ח</th><th>מס׳</th><th>דרכון</th><th>נוצר</th><th></th></tr></thead><tbody>
+        {{ range .cards }}
+        <tr><td style="padding-inline-start:1.2rem;font-weight:600;">{{ .name }}</td><td>{{ .card_type }}</td><td>{{ .uid }}</td><td>{{ .passport }}</td>
+          <td style="color:var(--muted);">{{ .created_at }}</td>
+          <td><a href="/kp/{{ .token }}" target="_blank" class="badge-st" style="background:#dcfce7;color:#166534;"><i class="bi bi-person-vcard"></i> הצג כרטיס</a></td></tr>
+        {{ else }}<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.5rem;">אין כרטיסים — צור חדש</td></tr>{{ end }}
+      </tbody></table>
+    </div>
+  </div>
+  <script>
+  document.getElementById('k_gen').addEventListener('click',function(){
+    var b=this;b.disabled=true;
+    fetch('/api/v1/kp-cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      card_type:k_type.value,name:k_name.value,uid:k_uid.value,passport:k_pass.value})})
+    .then(r=>r.json()).then(d=>{b.disabled=false;var el=document.getElementById('k_res');
+      if(d.error){el.innerHTML='<span style="color:#dc2626;">'+d.error+'</span>';return;}
+      el.innerHTML='נוצר! <a href="'+d.card_url+'" target="_blank">'+d.card_url+'</a>';
+      setTimeout(()=>location.reload(),1200);}).catch(()=>{b.disabled=false;});
   });
   </script>
 
