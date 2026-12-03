@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }} · פרלה</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;}
+        body{font-family:'Assistant',sans-serif;background:#eef1f7;margin:0;color:#1e293b;}
+        .bar{background:linear-gradient(135deg,#143a7b,#e8731c);color:#fff;padding:.8rem 1.2rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;}
+        .bar a{color:#fff;}
+        .wrap{max-width:760px;margin:1.2rem auto;padding:0 1rem;}
+        .card{background:#fff;border:1px solid #e6e9f0;border-radius:10px;padding:1.2rem;margin-bottom:1rem;}
+        .card h3{margin:.1rem 0 .9rem;font-size:1rem;}
+        label{display:block;font-weight:600;font-size:.85rem;margin:.5rem 0 .2rem;}
+        input,select,textarea{width:100%;padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:.9rem;}
+        .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+        .frow{display:grid;grid-template-columns:1fr 1fr 130px 70px 32px;gap:.5rem;align-items:center;margin-bottom:.5rem;}
+        .frow .chk{text-align:center;}
+        .btn{border:none;border-radius:8px;padding:.55rem 1.1rem;font-weight:700;cursor:pointer;}
+        .btn-p{background:#e8731c;color:#fff;} .btn-g{background:#eef2f7;color:#334155;}
+        .del{background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;cursor:pointer;padding:.35rem;}
+        .muted{color:#64748b;font-size:.82rem;}
+    </style>
+</head>
+<body>
+    <div class="bar"><span><i class="bi bi-ui-checks"></i> {{ .title }}</span><a href="/employer-forms"><i class="bi bi-arrow-right"></i></a></div>
+    <div class="wrap">
+        <div class="card">
+            <h3>פרטי הטופס</h3>
+            <div class="grid2">
+                <div><label>כותרת</label><input id="f_title"></div>
+                <div><label>מעסיק</label><select id="f_employer">{{ range .employers }}<option value="{{ .id }}">{{ .name }}</option>{{ end }}</select></div>
+                <div><label>כתובת לוגו (URL)</label><input id="f_logo" placeholder="https://..."></div>
+                <div><label>צבע ראשי</label><input id="f_color" type="color" value="#143a7b" style="height:40px;"></div>
+                <div style="grid-column:1/-1;"><label>טקסט פתיחה</label><input id="f_intro"></div>
+                <div style="grid-column:1/-1;"><label>אימייל לקבלת הטופס המלא (אופציונלי)</label><input id="f_notify" placeholder="employer@example.com"></div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>שדות הטופס</h3>
+            <div class="frow muted"><span>מפתח</span><span>תווית</span><span>סוג</span><span>חובה</span><span></span></div>
+            <div id="fields"></div>
+            <button class="btn btn-g" id="addField" style="margin-top:.4rem;"><i class="bi bi-plus"></i> הוסף שדה</button>
+        </div>
+        <div style="display:flex;gap:.6rem;align-items:center;">
+            <button class="btn btn-p" id="save"><i class="bi bi-check2"></i> שמירת טופס</button>
+            <span id="res" class="muted"></span>
+        </div>
+    </div>
+    <script>
+        var F = {{ js .formJSON }};
+        var TYPES=[["text","טקסט"],["textarea","טקסט ארוך"],["number","מספר"],["date","תאריך"],["email","אימייל"],["phone","טלפון"],["select","בחירה"],["checkbox","אישור"],["signature","חתימה"]];
+        document.getElementById('f_title').value=F.title||'';
+        document.getElementById('f_logo').value=F.logo_url||'';
+        document.getElementById('f_color').value=F.primary_color||'#143a7b';
+        document.getElementById('f_intro').value=F.intro||'';
+        document.getElementById('f_notify').value=F.notify_email||'';
+        if(F.employer_id)document.getElementById('f_employer').value=F.employer_id;
+
+        var host=document.getElementById('fields');
+        function row(f){
+            f=f||{key:'',label:'',type:'text',required:false};
+            var d=document.createElement('div');d.className='frow';
+            var opts=TYPES.map(t=>'<option value="'+t[0]+'"'+(t[0]===f.type?' selected':'')+'>'+t[1]+'</option>').join('');
+            d.innerHTML='<input class="k" placeholder="key" value="'+(f.key||'')+'">'+
+                '<input class="l" placeholder="תווית" value="'+(f.label||'')+'">'+
+                '<select class="t">'+opts+'</select>'+
+                '<span class="chk"><input class="r" type="checkbox" '+(f.required?'checked':'')+' style="width:auto;"></span>'+
+                '<button class="del"><i class="bi bi-trash"></i></button>';
+            d.querySelector('.del').onclick=function(){d.remove();};
+            host.appendChild(d);
+        }
+        (F.fields||[]).forEach(row); if(!(F.fields||[]).length){row();row();}
+        document.getElementById('addField').onclick=function(){row();};
+
+        document.getElementById('save').onclick=function(){
+            var fields=[...host.querySelectorAll('.frow')].map(function(d){
+                return {key:d.querySelector('.k').value.trim()||d.querySelector('.l').value.trim(),
+                        label:d.querySelector('.l').value.trim(),type:d.querySelector('.t').value,
+                        required:d.querySelector('.r').checked};
+            }).filter(f=>f.label);
+            var b=this;b.disabled=true;
+            fetch('/api/v1/employer-forms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+                id:F.id||0, employer_id:parseInt(document.getElementById('f_employer').value||'0'),
+                title:document.getElementById('f_title').value, logo_url:document.getElementById('f_logo').value,
+                primary_color:document.getElementById('f_color').value, intro:document.getElementById('f_intro').value,
+                notify_email:document.getElementById('f_notify').value, fields:fields})})
+            .then(r=>r.json()).then(d=>{b.disabled=false;
+                document.getElementById('res').innerHTML='<span style="color:#16a34a;">נשמר ✓</span>';
+                if(!F.id&&d.id){F.id=d.id;setTimeout(()=>location.href='/employer-forms/edit/'+d.id,600);}})
+            .catch(()=>{b.disabled=false;});
+        };
+    </script>
+</body>
+</html>

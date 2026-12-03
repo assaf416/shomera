@@ -37,6 +37,31 @@ func initDB(path string) {
 	}
 	migrate()
 	seedIfEmpty()
+	seedDemoForm()
+}
+
+// seedDemoForm inserts one example employer form the first time so the builder has content.
+func seedDemoForm() {
+	var n int
+	db.QueryRow(`SELECT COUNT(*) FROM employer_forms`).Scan(&n)
+	if n > 0 {
+		return
+	}
+	var employerID int
+	db.QueryRow(`SELECT id FROM employers ORDER BY id LIMIT 1`).Scan(&employerID)
+	fields := `[
+		{"key":"full_name","label":"שם מלא","type":"text","required":true},
+		{"key":"id_number","label":"מספר זהות / דרכון","type":"text","required":true},
+		{"key":"phone","label":"טלפון","type":"phone","required":false},
+		{"key":"address","label":"כתובת","type":"textarea","required":false},
+		{"key":"start_date","label":"תאריך תחילת עבודה","type":"date","required":false},
+		{"key":"agree","label":"אני מאשר/ת את תנאי ההעסקה","type":"checkbox","required":true},
+		{"key":"signature","label":"חתימה","type":"signature","required":true}
+	]`
+	db.Exec(`INSERT INTO employer_forms(employer_id,title,primary_color,intro,notify_email,fields,created_at,updated_at)
+		VALUES(?,?,?,?,?,?,?,?)`,
+		employerID, "טופס קליטת עובד", "#143a7b", "נא למלא את הפרטים ולחתום", "", fields, now(), now())
+	log.Printf("Seeded demo employer form")
 }
 
 func migrate() {
@@ -121,6 +146,22 @@ func migrate() {
 		id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT,
 		employer_id INTEGER, employee_id INTEGER, kind TEXT, filename TEXT, path TEXT,
 		created_at TEXT
+	);
+
+	-- employer custom forms: each employer designs a branded form (logo + styling + fields)
+	CREATE TABLE IF NOT EXISTS employer_forms (
+		id INTEGER PRIMARY KEY AUTOINCREMENT, employer_id INTEGER,
+		title TEXT, logo_url TEXT, primary_color TEXT DEFAULT '#143a7b',
+		intro TEXT, notify_email TEXT, fields TEXT DEFAULT '[]',
+		created_at TEXT, updated_at TEXT
+	);
+	-- a request to an employee to fill a specific employer form (token-based)
+	CREATE TABLE IF NOT EXISTS employer_form_submissions (
+		id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE,
+		form_id INTEGER, employer_id INTEGER, employee_id INTEGER,
+		employee_name TEXT, phone_no TEXT, email TEXT, status TEXT DEFAULT 'pending',
+		answers TEXT DEFAULT '{}', signature TEXT DEFAULT '',
+		created_at TEXT, filled_at TEXT
 	);
 
 	-- KP (health-fund) cards: generated per employee, text over a card background

@@ -73,6 +73,10 @@ func main() {
 	r.GET("/kp-cards", kpCardsPage)
 	r.GET("/kp-cards/editor", kpEditorPage)
 	r.GET("/kp/:token", kpViewPage)
+	r.GET("/employer-forms", employerFormsPage)
+	r.GET("/employer-forms/edit/:id", formBuilderPage)
+	r.GET("/f/:token", formFillPage)
+	r.GET("/f/:token/filled", formFilledPage)
 	r.GET("/api-log", apiLogPage)
 
 	// Token public flows
@@ -93,6 +97,9 @@ func main() {
 	r.POST("/api/v1/kp-cards", apiCreateKpCard)                           // generate a KP card
 	r.GET("/api/v1/kp-cards/:token", apiKpCardByToken)                    // fetch a KP card
 	r.POST("/api/v1/kp-card-templates/:key", apiSaveKpTemplate)           // editor: save coords
+	r.POST("/api/v1/employer-forms", apiSaveEmployerForm)                 // builder save
+	r.POST("/api/v1/employer-forms/:id/send", apiSendEmployerForm)        // invite employee
+	r.POST("/api/v1/f/:token", apiSubmitForm)                             // employee submit
 
 	addr := ":" + cfg.Server.Port
 	log.Printf("🚀 doc-manager on %s  (send=%v) — %d templates, %d questions, %d employers",
