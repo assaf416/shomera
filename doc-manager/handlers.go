@@ -61,6 +61,7 @@ func dashboardPage(c *gin.Context) {
 		"companies":     dbCount("insurance_companies"),
 		"api_calls":     dbCount("api_calls"),
 		"medtemplates":  len(formTemplates),
+		"kpcards":       dbCount("kp_cards"),
 	}
 	c.HTML(http.StatusOK, "layout.html", d)
 }
@@ -318,22 +319,12 @@ func apiCreateAggrement(c *gin.Context) {
 // apiAggrementPDF renders the template body with the employee/employer merge fields.
 // (HTML render now; an HTML->PDF step can wrap this later.)
 func apiAggrementPDF(c *gin.Context) {
-	rows := query(`SELECT a.*, t.body AS tbody FROM aggrements a LEFT JOIN aggrement_templates t ON t.id=a.template_id WHERE a.token=?`, c.Param("token"))
-	if len(rows) == 0 {
+	html, _, ok := renderAgreement(c.Param("token"), true)
+	if !ok {
 		c.JSON(404, gin.H{"error": "not found"})
 		return
 	}
-	a := rows[0]
-	body := str(a["tbody"])
-	// merge-field substitution (Perla-style [TOKENS])
-	repl := map[string]string{
-		"[EMPLOYEE-NAME]": str(a["employee_name"]), "[PASSPORT]": str(a["passport"]),
-		"[SIGNITURE]": str(a["signature"]),
-	}
-	for k, v := range repl {
-		body = strings.ReplaceAll(body, k, v)
-	}
-	c.Data(200, "text/html; charset=utf-8", []byte(body))
+	c.Data(200, "text/html; charset=utf-8", []byte(html))
 }
 
 func apiSaveTemplate(c *gin.Context) {
