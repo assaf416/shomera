@@ -23,3 +23,6 @@ send_enabled: false   # set true to actually send SMS/email (else dry-run log)
 webhook:
   url: http://localhost:3000/api/doc_manager/webhook   # Perla endpoint (empty = disabled)
   secret: "perla-doc-manager-shared-secret"
+perla:                        # legacy Rails app doc-manager pushes generated records to
+  base_url: ""                # e.g. http://localhost:3000 (empty = dry-run, logs payload only)
+  api_token: ""               # optional

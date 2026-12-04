@@ -38,6 +38,7 @@ func main() {
 	loadFormTemplates()
 	loadKpTemplates()
 	loadIsureTemplates()
+	loadInjuryTemplates()
 
 	// messaging client built from config.yml (self-contained)
 	msg = &messaging.Config{}
@@ -63,6 +64,7 @@ func main() {
 	r.Static("/bg", "../resources/medical-forms-backgrounds")
 	r.Static("/kpbg", "../resources/kp-card-backgrounds")
 	r.Static("/isurebg", "../resources/isure-assets")
+	r.Static("/injurybg", "../resources/injury-backgrounds")
 	r.Use(cors(), trackCalls())
 
 	// Pages
@@ -91,6 +93,11 @@ func main() {
 	r.GET("/isure-certs", isurePage)
 	r.GET("/isure-certs/preview/:key", isurePreviewPage)
 	r.GET("/isure/:token", isureViewPage)
+	r.GET("/injury-forms", injuryPage)
+	r.GET("/injury-forms/editor", injuryEditorPage)
+	r.GET("/injury-forms/preview/:key", injuryPreviewPage)
+	r.GET("/injury/:token", injuryViewPage)
+	r.GET("/ocr", ocrTestPage)
 	r.GET("/api-log", apiLogPage)
 
 	// Token public flows
@@ -119,6 +126,10 @@ func main() {
 	r.GET("/api/v1/medical-forms/:key/preview.pdf", apiMedPreviewPDF)      // download PDF
 	r.POST("/api/v1/isure", apiCreateIsure)                              // generate insurance certificate
 	r.GET("/api/v1/isure/:token", apiIsureByToken)                       // fetch certificate
+	r.POST("/api/v1/injury-forms", apiCreateInjury)                      // generate injury form (+ push to Perla)
+	r.GET("/api/v1/injury-forms/:token", apiInjuryByToken)               // fetch injury form
+	r.POST("/api/v1/injury-form-templates/:key", apiSaveInjuryTemplate)  // editor: save coords
+	r.POST("/api/v1/ocr/passport", apiOCRPassport)                       // OCR a passport image -> JSON fields
 	// Questions admin
 	r.POST("/api/v1/questions", apiCreateQuestion)
 	r.POST("/api/v1/questions/:id", apiUpdateQuestion)

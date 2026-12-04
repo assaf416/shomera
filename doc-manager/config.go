@@ -36,6 +36,11 @@ type Config struct {
 		URL    string `yaml:"url"`
 		Secret string `yaml:"secret"`
 	} `yaml:"webhook"`
+	// Perla = the legacy Rails app doc-manager pushes generated records to (outbound API).
+	Perla struct {
+		BaseURL  string `yaml:"base_url"`  // e.g. http://localhost:3000 (empty = dry-run, log only)
+		APIToken string `yaml:"api_token"` // optional bearer/api token
+	} `yaml:"perla"`
 }
 
 func loadConfig(path string) (*Config, error) {

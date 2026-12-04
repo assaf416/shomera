@@ -86,17 +86,19 @@
         addText(x, f.y, f.align || (precise ? 'left' : 'center'), mark,
           { fontPx: f.fontPx, size: f.size || 1.5, bold: true });
       } else if (f.type === 'signature') {
-        if (!signature) return;
+        // per-field signature/stamp data-url in answers wins; otherwise the shared signature param
+        var sig = (v && String(v).indexOf('data:') === 0) ? v : signature;
+        if (!sig) return;
         if (precise) {
           var si = el('img', 'position:absolute;left:' + f.x + '%;top:' + f.y + '%;width:auto;');
-          si.src = signature;
+          si.src = sig;
           layer.appendChild(si);
           sigEls.push({ el: si, px: f.hpx || 70 });
         } else {
           var box = el('div', 'position:absolute;left:' + f.x + '%;top:' + f.y + '%;width:' + f.w +
             '%;height:' + (f.h || 6) + '%;display:flex;align-items:center;justify-content:center;');
           var im = el('img', 'max-width:100%;max-height:100%;');
-          im.src = signature;
+          im.src = sig;
           box.appendChild(im);
           layer.appendChild(box);
         }

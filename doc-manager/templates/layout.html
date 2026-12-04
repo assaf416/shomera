@@ -77,7 +77,9 @@
                     <a href="/kp-cards" class="{{if eq .page "kpcards"}}active{{end}}"><i class="bi bi-person-vcard"></i>כרטיסי קופ״ח</a>
                     <a href="/employer-forms" class="{{if eq .page "empforms"}}active{{end}}"><i class="bi bi-ui-checks"></i>טפסי מעסיק</a>
                     <a href="/isure-certs" class="{{if eq .page "isure"}}active{{end}}"><i class="bi bi-shield-check"></i>אישורי ביטוח</a>
+                    <a href="/injury-forms" class="{{if eq .page "injury"}}active{{end}}"><i class="bi bi-bandaid"></i>טפסי פגיעה</a>
                     <a href="/employers" class="{{if or (eq .page "employers") (eq .page "employer_detail")}}active{{end}}"><i class="bi bi-building"></i>מעסיקים ומנהלים</a>
+                    <a href="/ocr" class="{{if eq .page "ocr"}}active{{end}}"><i class="bi bi-passport"></i>OCR דרכונים</a>
                     <a href="/api-log" class="{{if eq .page "apilog"}}active{{end}}"><i class="bi bi-bug"></i>מעקב API</a>
                 </nav>
             </aside>
@@ -97,8 +99,10 @@
             <a href="/kp-cards" class="{{if eq .page "kpcards"}}active{{end}}">כרטיסים</a>
             <a href="/employer-forms" class="{{if eq .page "empforms"}}active{{end}}">טפסים</a>
             <a href="/isure-certs" class="{{if eq .page "isure"}}active{{end}}">אישורים</a>
+            <a href="/injury-forms" class="{{if eq .page "injury"}}active{{end}}">פגיעה</a>
             <a href="/questions" class="{{if eq .page "questions"}}active{{end}}">שאלות</a>
             <a href="/employers" class="{{if or (eq .page "employers") (eq .page "employer_detail")}}active{{end}}">מעסיקים</a>
+            <a href="/ocr" class="{{if eq .page "ocr"}}active{{end}}">OCR</a>
             <a href="/api-log" class="{{if eq .page "apilog"}}active{{end}}">API</a>
         </div>
         <div style="padding:1rem;">{{ template "content" . }}</div>

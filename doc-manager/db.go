@@ -179,6 +179,20 @@ func migrate() {
 		name TEXT, uid TEXT, passport TEXT, created_at TEXT
 	);
 
+	-- injury claim forms (T-250): fields positioned over the scanned form image, like medical forms
+	CREATE TABLE IF NOT EXISTS injury_forms (
+		id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE, template_key TEXT,
+		employee_id INTEGER, employer_id INTEGER,
+		employer_name TEXT, employer_phone TEXT, employer_fax TEXT, employer_tax_no TEXT,
+		employer_street TEXT, employer_house_no TEXT, employer_city TEXT, employer_postal_code TEXT,
+		employee_first_name TEXT, employee_last_name TEXT, employee_passport TEXT, employee_kp TEXT,
+		employee_occupation TEXT, gender TEXT,
+		injury_date TEXT, injury_time TEXT, injury_location TEXT, injury_address TEXT,
+		injury_description TEXT, injured_limb TEXT, disclaimer TEXT,
+		signed_by TEXT, role TEXT, signed_at TEXT, signature TEXT, employer_stamp TEXT,
+		status TEXT DEFAULT 'draft', perla_id INTEGER, pushed_at TEXT, created_at TEXT
+	);
+
 	-- call tracking for debugging every API hit
 	CREATE TABLE IF NOT EXISTS api_calls (
 		id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, method TEXT, path TEXT,
