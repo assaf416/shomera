@@ -61,6 +61,7 @@ func main() {
 	r.Static("/static", "./static")
 	r.Static("/bg", "../resources/medical-forms-backgrounds")
 	r.Static("/kpbg", "../resources/kp-card-backgrounds")
+	r.Static("/isurebg", "../resources/isure-assets")
 	r.Use(cors(), trackCalls())
 
 	// Pages
@@ -77,6 +78,8 @@ func main() {
 	r.GET("/employer-forms/edit/:id", formBuilderPage)
 	r.GET("/f/:token", formFillPage)
 	r.GET("/f/:token/filled", formFilledPage)
+	r.GET("/isure-certs", isurePage)
+	r.GET("/isure/:token", isureViewPage)
 	r.GET("/api-log", apiLogPage)
 
 	// Token public flows
@@ -100,6 +103,8 @@ func main() {
 	r.POST("/api/v1/employer-forms", apiSaveEmployerForm)                 // builder save
 	r.POST("/api/v1/employer-forms/:id/send", apiSendEmployerForm)        // invite employee
 	r.POST("/api/v1/f/:token", apiSubmitForm)                             // employee submit
+	r.POST("/api/v1/isure", apiCreateIsure)                              // generate insurance certificate
+	r.GET("/api/v1/isure/:token", apiIsureByToken)                       // fetch certificate
 
 	addr := ":" + cfg.Server.Port
 	log.Printf("🚀 doc-manager on %s  (send=%v) — %d templates, %d questions, %d employers",

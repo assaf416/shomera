@@ -164,6 +164,14 @@ func migrate() {
 		created_at TEXT, filled_at TEXT
 	);
 
+	-- isure = insurance confirmation certificate (אישור ביטוח), per insurer, with policy fields
+	CREATE TABLE IF NOT EXISTS isure_certificates (
+		id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE,
+		insurer TEXT, employee_id INTEGER, employer_id INTEGER,
+		employee_name TEXT, passport TEXT, kp_no TEXT, policy_no TEXT,
+		start_date TEXT, end_date TEXT, created_at TEXT
+	);
+
 	-- KP (health-fund) cards: generated per employee, text over a card background
 	CREATE TABLE IF NOT EXISTS kp_cards (
 		id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE,
