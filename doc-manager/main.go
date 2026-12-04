@@ -73,6 +73,10 @@ func main() {
 	r.GET("/employers/:id", employerDetailPage)
 	r.GET("/employers/:id/asset/:kind", employerAssetFile)
 	r.GET("/medical-forms", medicalFormsPage)
+	r.GET("/medical-forms/templates", medTemplatesPage)
+	r.GET("/medical-forms/editor", medEditorPage)
+	r.GET("/medical-forms/preview/:key", medPreviewPage)
+	r.GET("/medical-forms/fill-demo/:key", medFillDemoPage)
 	r.GET("/kp-cards", kpCardsPage)
 	r.GET("/kp-cards/editor", kpEditorPage)
 	r.GET("/kp/:token", kpViewPage)
@@ -105,6 +109,9 @@ func main() {
 	r.POST("/api/v1/employer-forms", apiSaveEmployerForm)                 // builder save
 	r.POST("/api/v1/employer-forms/:id/send", apiSendEmployerForm)        // invite employee
 	r.POST("/api/v1/f/:token", apiSubmitForm)                             // employee submit
+	r.POST("/api/v1/medical-forms/templates/upload", apiUploadMedTemplate) // PDF -> stitched PNG -> template
+	r.POST("/api/v1/medical-forms/template/:key", apiSaveMedTemplate)      // editor: save field coords
+	r.GET("/api/v1/medical-forms/:key/preview.pdf", apiMedPreviewPDF)      // download PDF
 	r.POST("/api/v1/isure", apiCreateIsure)                              // generate insurance certificate
 	r.GET("/api/v1/isure/:token", apiIsureByToken)                       // fetch certificate
 	// Employer / manager admin

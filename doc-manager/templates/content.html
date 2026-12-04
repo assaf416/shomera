@@ -196,6 +196,53 @@
   }
   </script>
 
+{{ else if eq .page "medtemplates" }}
+  <div class="pcard"><div class="pcard-head"><h2>תבנית חדשה מ-PDF</h2></div>
+    <div class="pcard-body">
+      <p class="muted" style="color:var(--muted);margin:0 0 .8rem;">העלה PDF של שאלון (כל הדפים) — הוא יומר ל-PNG אחד מחובר וייווצרו שדות התחלתיים מהשאלות של המבטח. אחר כך תמקם הכל בעורך.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem;align-items:end;">
+        <div><label style="font-size:.82rem;font-weight:600;">חברת ביטוח</label>
+          <select id="u_comp" style="width:100%;padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+            {{ range .companies }}<option value="{{ .id }}">{{ .name }}</option>{{ end }}
+          </select></div>
+        <div><label style="font-size:.82rem;font-weight:600;">שפה</label>
+          <select id="u_lang" style="width:100%;padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="he">עברית</option><option value="en">English</option><option value="ru">Русский</option>
+            <option value="ro">Română</option><option value="th">ไทย</option><option value="hi">हिन्दी</option></select></div>
+        <div><label style="font-size:.82rem;font-weight:600;">קובץ PDF</label>
+          <input id="u_pdf" type="file" accept="application/pdf" style="width:100%;padding:.4rem;border:1px solid #cbd5e1;border-radius:8px;"></div>
+        <button id="u_go" style="background:#e8731c;color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;font-weight:700;cursor:pointer;">המר וצור תבנית</button>
+      </div>
+      <div id="u_res" style="margin-top:.7rem;font-size:.9rem;"></div>
+    </div>
+  </div>
+  <div class="pcard"><div class="pcard-head"><h2>תבניות קיימות ({{ len .templates }})</h2></div>
+    <div class="pcard-body" style="padding:0;overflow-x:auto;">
+      <table class="t"><thead><tr><th style="padding-inline-start:1.2rem;">תבנית</th><th>מבטח</th><th>שפה</th><th></th></tr></thead><tbody>
+        {{ range .templates }}
+        <tr><td style="padding-inline-start:1.2rem;font-weight:600;">{{ .title }}</td><td>{{ .insurer }}</td><td>{{ .lang }}</td>
+          <td style="white-space:nowrap;">
+            <a href="/medical-forms/editor?template={{ .key }}" class="badge-st" style="background:#eef2ff;color:#143a7b;"><i class="bi bi-pencil"></i> עורך</a>
+            <a href="/medical-forms/preview/{{ .key }}" target="_blank" class="badge-st" style="background:#dcfce7;color:#166534;"><i class="bi bi-eye"></i> תצוגה</a>
+          </td></tr>
+        {{ end }}
+      </tbody></table>
+    </div>
+  </div>
+  <script>
+  document.getElementById('u_go').addEventListener('click',function(){
+    var f=document.getElementById('u_pdf').files[0];
+    if(!f){alert('בחר קובץ PDF');return;}
+    var fd=new FormData();fd.append('pdf',f);fd.append('company_id',document.getElementById('u_comp').value);fd.append('lang',document.getElementById('u_lang').value);
+    var b=this;b.disabled=true;document.getElementById('u_res').textContent='ממיר... (עשוי לקחת כמה שניות)';
+    fetch('/api/v1/medical-forms/templates/upload',{method:'POST',body:fd})
+    .then(r=>r.json()).then(d=>{b.disabled=false;var el=document.getElementById('u_res');
+      if(d.error){el.innerHTML='<span style="color:#dc2626;">'+d.error+'</span>';return;}
+      el.innerHTML='נוצר! <a href="'+d.editor_url+'">פתח בעורך למיקום השדות</a>';
+      setTimeout(()=>location.href=d.editor_url,1200);}).catch(()=>{b.disabled=false;document.getElementById('u_res').textContent='שגיאת רשת';});
+  });
+  </script>
+
 {{ else if eq .page "isure" }}
   <div class="pcard"><div class="pcard-head"><h2>הפקת אישור ביטוח</h2></div>
     <div class="pcard-body">

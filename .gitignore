@@ -70,3 +70,5 @@ employer-web/employer-web
 doc-manager/config.yml
 doc-manager/data/seed-data.json
 doc-manager/doc-manager
+# runtime-generated medical-form template backgrounds (created on upload)
+resources/medical-forms-backgrounds/custom/

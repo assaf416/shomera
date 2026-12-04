@@ -73,6 +73,7 @@
     }
 
     (tmpl.fields || []).forEach(function (f) {
+      if (f.hidden) return;
       var v = answers[f.key];
       if (f.type === 'text' || f.type === 'textarea') {
         if (!v) return;
