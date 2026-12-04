@@ -65,18 +65,94 @@
 
 {{ else if eq .page "questions" }}
   {{ range .companies }}
-  <div class="pcard"><div class="pcard-head"><h2>{{ .name }} — {{ len .questions }} שאלות</h2></div>
+  <div class="pcard"><div class="pcard-head">
+      <h2 style="display:flex;align-items:center;gap:.6rem;">{{ if .logo_url }}<img src="{{ .logo_url }}" alt="{{ .name }}" style="height:28px;width:auto;">{{ end }}{{ .name }} — {{ len .questions }} שאלות</h2>
+      <button class="q-add badge-st" data-company="{{ .id }}" style="background:var(--accent);color:#fff;border:none;cursor:pointer;padding:.45rem .9rem;"><i class="bi bi-plus-lg"></i> שאלה חדשה</button>
+    </div>
     <div class="pcard-body" style="padding:0;overflow-x:auto;">
-      <table class="t"><thead><tr><th style="padding-inline-start:1.2rem;">מפתח</th><th>סוג</th><th>עברית</th><th>English</th><th>Русский</th></tr></thead><tbody>
+      <table class="t"><thead><tr>
+        <th style="padding-inline-start:1.2rem;">מפתח</th><th>סוג</th><th>#</th>
+        {{ range $.langdefs }}<th>{{ .label }}</th>{{ end }}
+        <th></th>
+      </tr></thead><tbody>
         {{ range .questions }}
-        <tr><td style="padding-inline-start:1.2rem;"><code>{{ .key }}</code></td>
+        <tr>
+          <td style="padding-inline-start:1.2rem;"><code>{{ .key }}</code></td>
           <td><span class="badge-st" style="background:#f1f5f9;color:#475569;">{{ .qtype }}</span></td>
-          <td>{{ .hebrew }}</td><td style="color:var(--muted);">{{ .english }}</td><td style="color:var(--muted);">{{ .russian }}</td></tr>
+          <td style="color:var(--muted);">{{ .ordinal }}</td>
+          {{ $q := . }}{{ range $.langdefs }}<td style="color:var(--ink);font-size:.82rem;max-width:180px;">{{ index $q .col }}</td>{{ end }}
+          <td><button class="q-edit badge-st" data-id="{{ .id }}" style="background:#eef2ff;color:var(--navy);border:none;cursor:pointer;"><i class="bi bi-pencil"></i></button></td>
+        </tr>
+        {{ else }}
+        <tr><td colspan="13" style="text-align:center;color:var(--muted);padding:1.2rem;">אין שאלות</td></tr>
         {{ end }}
       </tbody></table>
     </div>
   </div>
   {{ end }}
+
+  <!-- add/edit question modal -->
+  <div id="qModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;align-items:flex-start;justify-content:center;padding:2.5rem 1rem;overflow:auto;">
+    <div style="background:#fff;border-radius:12px;max-width:620px;width:100%;padding:1.4rem;">
+      <h2 id="qTitle" style="margin:0 0 1rem;font-size:1.1rem;">שאלה חדשה</h2>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:.6rem;">
+        <label style="font-size:.8rem;font-weight:600;">מפתח (key) <input id="q_key" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">סוג <select id="q_type" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"><option value="yesno">כן/לא</option><option value="text">טקסט</option></select></label>
+        <label style="font-size:.8rem;font-weight:600;">סדר <input id="q_ordinal" type="number" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+      </div>
+      <div style="margin-top:.8rem;display:grid;grid-template-columns:1fr 1fr;gap:.6rem;" id="q_langs">
+        {{ range .langdefs }}
+        <label style="font-size:.8rem;font-weight:600;">{{ .label }} <input data-lang="{{ .col }}" class="q-lang" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        {{ end }}
+      </div>
+      <div style="display:flex;gap:.6rem;justify-content:space-between;align-items:center;margin-top:1.2rem;">
+        <button id="q_del" style="background:#fee2e2;color:#991b1b;border:none;cursor:pointer;padding:.5rem 1rem;border-radius:999px;font-weight:700;font-size:.74rem;display:none;"><i class="bi bi-trash"></i> מחיקה</button>
+        <div style="display:flex;gap:.6rem;margin-inline-start:auto;">
+          <button onclick="document.getElementById('qModal').style.display='none'" class="badge-st" style="background:#f1f5f9;border:none;cursor:pointer;padding:.5rem 1rem;">ביטול</button>
+          <button id="q_save" class="badge-st" style="background:var(--accent);color:#fff;border:none;cursor:pointer;padding:.5rem 1.2rem;">שמירה</button>
+        </div>
+      </div>
+      <div id="q_res" style="font-size:.82rem;margin-top:.5rem;text-align:center;"></div>
+    </div>
+  </div>
+  <script>
+    // layout renders content twice (desktop+mobile) → resolve by getElementById, bind by class to all copies
+    (function(){
+      var g=function(id){return document.getElementById(id);};
+      var QS={}; {{ range .allQuestions }}QS[{{ .id }}]={{ js . }};{{ end }}
+      var editingId=null;
+      function setLang(col,val){ document.querySelectorAll('.q-lang[data-lang="'+col+'"]').forEach(function(i){i.value=val||'';}); }
+      function openQ(q,companyId){
+        editingId = q? q.id : null;
+        g('qTitle').textContent = q? 'עריכת שאלה':'שאלה חדשה';
+        g('q_key').value=q?q.key:''; g('q_type').value=q?q.qtype:'yesno'; g('q_ordinal').value=q?q.ordinal:0;
+        g('q_del').style.display = q? 'inline-block':'none';
+        {{ range .langdefs }}setLang('{{ .col }}', q?q['{{ .col }}']:''){{ end }};
+        g('qModal').dataset.company = companyId || (q? q.insurance_company_id : '');
+        g('q_res').textContent='';
+        g('qModal').style.display='flex';
+      }
+      document.querySelectorAll('.q-add').forEach(function(b){ b.onclick=function(){ openQ(null, this.dataset.company); }; });
+      document.querySelectorAll('.q-edit').forEach(function(b){ b.onclick=function(){ openQ(QS[this.dataset.id], null); }; });
+
+      function collect(){
+        var langs={}; document.querySelectorAll('#qModal .q-lang').forEach(function(i){ langs[i.dataset.lang]=i.value; });
+        return {insurance_company_id:parseInt(g('qModal').dataset.company,10),
+                key:g('q_key').value, qtype:g('q_type').value, ordinal:parseInt(g('q_ordinal').value,10)||0, langs:langs};
+      }
+      g('q_save').onclick=function(){
+        var b=this;b.disabled=true;
+        var url = editingId? '/api/v1/questions/'+editingId : '/api/v1/questions';
+        fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(collect())})
+          .then(r=>r.json()).then(d=>{ if(d.ok) location.reload(); else {g('q_res').innerHTML='<span style="color:#dc2626;">'+(d.error||'שגיאה')+'</span>';b.disabled=false;} })
+          .catch(()=>{b.disabled=false;});
+      };
+      g('q_del').onclick=function(){
+        if(!editingId||!confirm('למחוק את השאלה?')) return;
+        fetch('/api/v1/questions/'+editingId+'/delete',{method:'POST'}).then(r=>r.json()).then(d=>{if(d.ok)location.reload();else alert(d.error||'שגיאה');});
+      };
+    })();
+  </script>
 
 {{ else if eq .page "employers" }}
   <div class="pcard">

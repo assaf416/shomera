@@ -101,11 +101,17 @@
                 e.preventDefault(); d.classList.add('drag'); d.setPointerCapture(e.pointerId);
                 function mv(ev){
                     var p=pos(ev); f.y=p.y;
-                    if(sub==='yes')f.xYes=p.x; else if(sub==='no')f.xNo=p.x; else f.x=p.x;
-                    d.style.left=p.x+'%'; d.style.top=p.y+'%';
-                    if(sub){ // keep the paired yes/no chip on the same row
-                        var pair=box.querySelector('.chip[data-i="'+d.dataset.i+'"][data-sub="'+(sub==='yes'?'no':'yes')+'"]');
-                        if(pair){ pair.style.top=p.y+'%'; }
+                    if(sub){ // yes+no are ONE control: move both, keeping their spacing (the "מרחק כן↔לא")
+                        var gap=f.xNo-f.xYes;
+                        if(sub==='yes'){ f.xYes=p.x; f.xNo=p.x+gap; }
+                        else { f.xNo=p.x; f.xYes=p.x-gap; }
+                        var yesEl=box.querySelector('.chip[data-i="'+d.dataset.i+'"][data-sub="yes"]');
+                        var noEl =box.querySelector('.chip[data-i="'+d.dataset.i+'"][data-sub="no"]');
+                        if(yesEl){ yesEl.style.left=f.xYes+'%'; yesEl.style.top=p.y+'%'; }
+                        if(noEl){ noEl.style.left=f.xNo+'%'; noEl.style.top=p.y+'%'; }
+                    } else {
+                        f.x=p.x;
+                        d.style.left=p.x+'%'; d.style.top=p.y+'%';
                     }
                 }
                 function up(){ d.classList.remove('drag'); d.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); }

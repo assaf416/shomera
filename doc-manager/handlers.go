@@ -130,16 +130,6 @@ func agreementTemplatePreviewPage(c *gin.Context) {
 	})
 }
 
-func questionsPage(c *gin.Context) {
-	d := base("questions", "שאלונים לפי חברת ביטוח")
-	companies := query(`SELECT id,name FROM insurance_companies ORDER BY id`)
-	for _, co := range companies {
-		co["questions"] = query(`SELECT key,qtype,hebrew,english,russian FROM questions WHERE insurance_company_id=? ORDER BY ordinal`, co["id"])
-	}
-	d["companies"] = companies
-	c.HTML(http.StatusOK, "layout.html", d)
-}
-
 func medicalFormsPage(c *gin.Context) {
 	d := base("medforms", "שאלונים רפואיים")
 	d["forms"] = query(`SELECT token,employee_name,passport,language,status,created_at FROM medical_forms ORDER BY id DESC LIMIT 100`)

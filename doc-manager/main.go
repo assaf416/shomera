@@ -118,6 +118,9 @@ func main() {
 	r.POST("/api/v1/isure", apiCreateIsure)                              // generate insurance certificate
 	r.GET("/api/v1/isure/:token", apiIsureByToken)                       // fetch certificate
 	// Questions admin
+	r.POST("/api/v1/questions", apiCreateQuestion)
+	r.POST("/api/v1/questions/:id", apiUpdateQuestion)
+	r.POST("/api/v1/questions/:id/delete", apiDeleteQuestion)
 	// Employer / manager admin
 	r.POST("/api/v1/employers", apiCreateEmployer)
 	r.POST("/api/v1/employers/:id", apiUpdateEmployer)
