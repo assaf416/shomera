@@ -37,6 +37,7 @@ func main() {
 	initDB(cfg.Database.Path)
 	loadFormTemplates()
 	loadKpTemplates()
+	loadIsureTemplates()
 
 	// messaging client built from config.yml (self-contained)
 	msg = &messaging.Config{}
@@ -88,6 +89,7 @@ func main() {
 	r.GET("/f/:token", formFillPage)
 	r.GET("/f/:token/filled", formFilledPage)
 	r.GET("/isure-certs", isurePage)
+	r.GET("/isure-certs/preview/:key", isurePreviewPage)
 	r.GET("/isure/:token", isureViewPage)
 	r.GET("/api-log", apiLogPage)
 

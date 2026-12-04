@@ -206,6 +206,7 @@ func migrate() {
 	for _, col := range []string{
 		`ALTER TABLE employers ADD COLUMN industry TEXT`,
 		`ALTER TABLE employers ADD COLUMN address TEXT`,
+		`ALTER TABLE isure_certificates ADD COLUMN brand_logo TEXT`,
 	} {
 		if _, err := db.Exec(col); err != nil && !strings.Contains(err.Error(), "duplicate column") {
 			log.Fatalf("migrate column: %v", err)

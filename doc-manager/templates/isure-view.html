@@ -9,42 +9,69 @@
     <style>
         *{box-sizing:border-box;}
         body{font-family:'Assistant',sans-serif;background:#eef1f7;margin:0;color:#1e293b;}
-        .bar{background:#fff;border-bottom:1px solid #e6e9f0;padding:.7rem 1.2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;}
+        .bar{background:#fff;border-bottom:1px solid #e6e9f0;padding:.7rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem;position:sticky;top:0;z-index:10;}
         .bar .t{font-weight:800;}
-        .btn{border:none;border-radius:8px;padding:.5rem 1rem;font-weight:700;cursor:pointer;background:#143a7b;color:#fff;display:inline-flex;gap:.4rem;align-items:center;}
-        .wrap{max-width:620px;margin:1.3rem auto;padding:0 1rem;}
-        .cert{background:#fff;border:1px solid #e6e9f0;border-radius:12px;padding:1.6rem;box-shadow:0 2px 14px rgba(16,42,99,.1);}
-        .cert .logo{text-align:center;margin-bottom:.8rem;}
-        .cert .logo img{max-height:64px;}
-        .cert h1{text-align:center;font-size:1.4rem;font-weight:800;margin:.3rem 0;}
-        .cert .sub{text-align:center;color:#64748b;margin-bottom:1.3rem;}
-        table{width:100%;border-collapse:collapse;}
-        td{padding:.65rem .5rem;border-bottom:1px solid #eef1f7;font-size:1rem;}
-        td.l{color:#64748b;font-weight:600;width:45%;}
-        td.v{font-weight:700;}
-        .foot{text-align:center;color:#94a3b8;font-size:.8rem;margin-top:1.3rem;}
-        @media print{.bar{display:none;}body{background:#fff;}.cert{box-shadow:none;border:none;}}
+        .bar .acts a,.bar .acts button{border:none;border-radius:8px;padding:.5rem .9rem;font-weight:700;cursor:pointer;background:#143a7b;color:#fff;display:inline-flex;gap:.4rem;align-items:center;text-decoration:none;font-family:inherit;font-size:.85rem;margin-inline-start:.3rem;}
+        .bar .acts a.alt{background:#eef2ff;color:#143a7b;}
+        .wrap{max-width:820px;margin:1.3rem auto;padding:0 1rem;}
+        .phoneframe{background:#111827;border-radius:36px;padding:14px;max-width:420px;margin:1.3rem auto;}
+        .phoneframe .notch{width:120px;height:20px;background:#111827;border-radius:0 0 14px 14px;margin:-14px auto 8px;}
+        .phoneframe .screen{background:#fff;border-radius:24px;overflow:auto;max-height:76vh;}
+        /* the letter */
+        .page{background:#fff;border:1px solid #e6e9f0;border-radius:12px;box-shadow:0 2px 14px rgba(16,42,99,.1);padding:2.4rem 3rem;direction:rtl;color:#333;line-height:1.7;}
+        .phoneframe .page{border:none;box-shadow:none;border-radius:0;padding:1.4rem 1.2rem;font-size:.9rem;}
+        .lhead{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.4rem;}
+        .lhead .brand img{max-height:54px;max-width:160px;}
+        .logo{text-align:center;flex:1;}
+        .logo img{max-height:70px;max-width:260px;}
+        .date{font-size:.95rem;}
+        .addressee{margin:.6rem 0;}
+        .subject{text-align:center;font-size:1.25rem;font-weight:800;margin:1.2rem 0;}
+        table.cert{width:100%;border-collapse:collapse;margin:1rem 0;}
+        table.cert th,table.cert td{border:1px solid #333;padding:.55rem;text-align:center;font-size:.95rem;}
+        table.cert th{background:#f3f4f6;font-weight:700;}
+        .dateline{text-align:center;font-weight:700;margin:.6rem 0;}
+        .note{margin:.8rem 0;}
+        .note.center{text-align:center;}
+        .note.box{border:2px solid #1d4ed8;padding:1.2rem;font-weight:700;text-align:center;border-radius:6px;}
+        .sign{margin-top:2.2rem;text-align:center;width:40%;margin-inline-start:auto;}
+        .bottom{text-align:center;margin-top:1.4rem;}
+        .bottom img{max-width:100%;}
+        @media print{.bar{display:none;}body{background:#fff;}.page{box-shadow:none;border:none;}.phoneframe{background:none;padding:0;}.phoneframe .notch{display:none;}}
     </style>
 </head>
 <body>
-    <div class="bar"><span class="t"><i class="bi bi-shield-check"></i> {{ .title }}</span>
-        <button class="btn" onclick="window.print()"><i class="bi bi-printer"></i> הדפסה / PDF</button></div>
-    <div class="wrap">
-        <div class="cert">
-            {{ if .logo }}<div class="logo"><img src="{{ .logo }}" alt="{{ .insurerName }}"></div>{{ end }}
-            <h1>אישור ביטוח</h1>
-            <div class="sub">{{ .insurerName }}</div>
-            <table>
-                <tr><td class="l">שם המבוטח</td><td class="v">{{ .cert.employee_name }}</td></tr>
-                <tr><td class="l">דרכון</td><td class="v">{{ .cert.passport }}</td></tr>
-                <tr><td class="l">מספר קופת חולים</td><td class="v">{{ .cert.kp_no }}</td></tr>
-                <tr><td class="l">מספר פוליסה</td><td class="v">{{ .cert.policy_no }}</td></tr>
-                <tr><td class="l">תאריך התחלה</td><td class="v">{{ .cert.start_date }}</td></tr>
-                <tr><td class="l">תאריך סיום</td><td class="v">{{ .cert.end_date }}</td></tr>
-                <tr><td class="l">חברת ביטוח</td><td class="v">{{ .insurerName }}</td></tr>
-            </table>
-            <div class="foot">הופק דרך פרלה · {{ .cert.created_at }}</div>
-        </div>
+    <div class="bar">
+        <span class="t"><i class="bi bi-shield-check"></i> {{ .title }}</span>
+        <span class="acts"><button onclick="window.print()"><i class="bi bi-printer"></i> הדפסה / PDF</button></span>
     </div>
+
+    {{ define "letter" }}
+      <div class="page">
+        <div class="lhead">
+          {{ if .brandLogo }}<div class="brand"><img src="{{ .brandLogo }}" alt="לקוח"></div>{{ else }}<div class="brand"></div>{{ end }}
+          <div class="logo">{{ if .t.Logo }}<img src="{{ .t.Logo }}" alt="{{ .t.Name }}">{{ end }}</div>
+          <div class="brand" style="min-width:54px;"></div>
+        </div>
+        <div class="date" style="text-align:{{ if eq .t.DateAlign "left" }}left{{ else }}right{{ end }};">{{ .cert.created_at }}</div>
+        <div class="addressee">{{ range .t.Addressee }}{{ . }}<br>{{ end }}</div>
+        <div class="subject">{{ .t.Subject }}</div>
+        <div class="body">{{ .bodyText }}</div>
+        <table class="cert">
+          <thead><tr>{{ range .cells }}<th>{{ .label }}</th>{{ end }}</tr></thead>
+          <tbody><tr>{{ range .cells }}<td>{{ .value }}</td>{{ end }}</tr></tbody>
+        </table>
+        {{ if .dateLine }}<div class="dateline">{{ .dateLine }}</div>{{ end }}
+        {{ range .notes }}<div class="note {{ .style }}">{{ .text }}</div>{{ end }}
+        <div class="sign">{{ range .t.Signature }}{{ . }}<br>{{ end }}</div>
+        {{ if .t.BottomImage }}<div class="bottom"><img src="{{ .t.BottomImage }}" alt=""></div>{{ end }}
+      </div>
+    {{ end }}
+
+    {{ if .phone }}
+      <div class="phoneframe"><div class="notch"></div><div class="screen">{{ template "letter" . }}</div></div>
+    {{ else }}
+      <div class="wrap">{{ template "letter" . }}</div>
+    {{ end }}
 </body>
 </html>

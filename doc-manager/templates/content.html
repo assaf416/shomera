@@ -349,11 +349,30 @@
   </script>
 
 {{ else if eq .page "isure" }}
+  <div class="pcard"><div class="pcard-head"><h2>תבניות אישור (לפי מבטח)</h2></div>
+    <div class="pcard-body" style="display:flex;gap:1rem;flex-wrap:wrap;">
+      {{ range .insurers }}
+      <div style="border:1px solid var(--line);border-radius:10px;padding:1rem;min-width:200px;text-align:center;">
+        <div style="height:48px;display:grid;place-items:center;margin-bottom:.6rem;">{{ if .logo }}<img src="{{ .logo }}" alt="{{ .name }}" style="max-height:44px;max-width:150px;">{{ else }}<b>{{ .name }}</b>{{ end }}</div>
+        <div style="font-weight:700;margin-bottom:.6rem;">{{ .name }}</div>
+        <a href="/isure-certs/preview/{{ .key }}" target="_blank" class="badge-st" style="background:#eef2ff;color:var(--navy);padding:.35rem .7rem;"><i class="bi bi-eye"></i> תצוגה</a>
+        <a href="/isure-certs/preview/{{ .key }}?phone=1" target="_blank" class="badge-st" style="background:#eef2ff;color:var(--navy);padding:.35rem .7rem;"><i class="bi bi-phone"></i> בטלפון</a>
+      </div>
+      {{ end }}
+      <div style="border:1px dashed #cbd5e1;border-radius:10px;padding:1rem;min-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);text-align:center;">
+        <i class="bi bi-plus-circle" style="font-size:1.4rem;"></i>
+        <div style="font-size:.8rem;margin-top:.4rem;">להוספת מבטח: הוסף רשומה ל-<code>data/isure-templates.json</code> + לוגו</div>
+      </div>
+    </div>
+  </div>
   <div class="pcard"><div class="pcard-head"><h2>הפקת אישור ביטוח</h2></div>
     <div class="pcard-body">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;">
         <select id="i_ins" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
           {{ range .insurers }}<option value="{{ .key }}">{{ .name }}</option>{{ end }}
+        </select>
+        <select id="i_brand" title="לוגו לקוח (קו-ברנד)" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+          {{ range .brandLogos }}<option value="{{ .key }}">{{ .name }}</option>{{ end }}
         </select>
         <input id="i_name" placeholder="שם המבוטח" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
         <input id="i_pass" placeholder="דרכון" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
@@ -378,16 +397,20 @@
     </div>
   </div>
   <script>
-  document.getElementById('i_gen').addEventListener('click',function(){
-    var b=this;b.disabled=true;
-    fetch('/api/v1/isure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      insurer:i_ins.value,employee_name:i_name.value,passport:i_pass.value,kp_no:i_kp.value,
-      policy_no:i_pol.value,start_date:i_from.value,end_date:i_to.value})})
-    .then(r=>r.json()).then(d=>{b.disabled=false;var el=document.getElementById('i_res');
-      if(d.error){el.innerHTML='<span style="color:#dc2626;">'+d.error+'</span>';return;}
-      el.innerHTML='נוצר! <a href="'+d.isure_url+'" target="_blank">'+d.isure_url+'</a>';
-      setTimeout(()=>location.reload(),1200);}).catch(()=>{b.disabled=false;});
-  });
+  (function(){
+    var g=function(id){return document.getElementById(id);};
+    g('i_gen').addEventListener('click',function(){
+      var b=this;b.disabled=true;
+      fetch('/api/v1/isure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        insurer:g('i_ins').value,brand_logo:g('i_brand').value,employee_name:g('i_name').value,
+        passport:g('i_pass').value,kp_no:g('i_kp').value,policy_no:g('i_pol').value,
+        start_date:g('i_from').value,end_date:g('i_to').value})})
+      .then(r=>r.json()).then(d=>{b.disabled=false;var el=g('i_res');
+        if(d.error){el.innerHTML='<span style="color:#dc2626;">'+d.error+'</span>';return;}
+        el.innerHTML='נוצר! <a href="'+d.isure_url+'" target="_blank">'+d.isure_url+'</a>';
+        setTimeout(()=>location.reload(),1200);}).catch(()=>{b.disabled=false;});
+    });
+  })();
   </script>
 
 {{ else if eq .page "kpcards" }}
