@@ -9,6 +9,7 @@
     <div class="stat"><div class="lbl">שאלונים שמולאו</div><div class="val">{{ .stats.medforms }}</div></div>
     <div class="stat"><div class="lbl">חוזים</div><div class="val">{{ .stats.aggrements }}</div></div>
     <div class="stat"><div class="lbl">כרטיסי קופ״ח</div><div class="val">{{ .stats.kpcards }}</div></div>
+    <div class="stat"><div class="lbl">אישורי ביטוח</div><div class="val">{{ .stats.isure }}</div></div>
     <div class="stat"><div class="lbl">קריאות API</div><div class="val">{{ .stats.api_calls }}</div></div>
   </div>
   <div class="pcard" style="margin-top:1.25rem;"><div class="pcard-head"><h2>מה האפליקציה מנהלת</h2></div>
@@ -142,6 +143,48 @@
       body:JSON.stringify({employee_name:name,phone_no:phone,email:email})})
     .then(r=>r.json()).then(d=>{ if(d.error){alert(d.error);return;} prompt('קישור למילוי (נשלח: '+JSON.stringify(d.delivery)+'):', d.fill_url); location.reload();});
   }
+  </script>
+
+{{ else if eq .page "isure" }}
+  <div class="pcard"><div class="pcard-head"><h2>הפקת אישור ביטוח</h2></div>
+    <div class="pcard-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;">
+        <select id="i_ins" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+          {{ range .insurers }}<option value="{{ .key }}">{{ .name }}</option>{{ end }}
+        </select>
+        <input id="i_name" placeholder="שם המבוטח" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="i_pass" placeholder="דרכון" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="i_kp" placeholder="מס׳ קופ״ח" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="i_pol" placeholder="מס׳ פוליסה" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="i_from" type="date" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="i_to" type="date" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <button id="i_gen" style="background:#e8731c;color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;font-weight:700;cursor:pointer;">הפק אישור</button>
+      </div>
+      <div id="i_res" style="margin-top:.8rem;font-size:.9rem;"></div>
+    </div>
+  </div>
+  <div class="pcard"><div class="pcard-head"><h2>אישורים ({{ len .certs }})</h2></div>
+    <div class="pcard-body" style="padding:0;overflow-x:auto;">
+      <table class="t"><thead><tr><th style="padding-inline-start:1.2rem;">מבוטח</th><th>מבטח</th><th>פוליסה</th><th>תוקף</th><th>נוצר</th><th></th></tr></thead><tbody>
+        {{ range .certs }}
+        <tr><td style="padding-inline-start:1.2rem;font-weight:600;">{{ .employee_name }}</td><td>{{ .insurer }}</td><td>{{ .policy_no }}</td>
+          <td style="white-space:nowrap;">{{ .start_date }} — {{ .end_date }}</td><td style="color:var(--muted);">{{ .created_at }}</td>
+          <td><a href="/isure/{{ .token }}" target="_blank" class="badge-st" style="background:#dcfce7;color:#166534;"><i class="bi bi-shield-check"></i> הצג אישור</a></td></tr>
+        {{ else }}<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.5rem;">אין אישורים — הפק חדש</td></tr>{{ end }}
+      </tbody></table>
+    </div>
+  </div>
+  <script>
+  document.getElementById('i_gen').addEventListener('click',function(){
+    var b=this;b.disabled=true;
+    fetch('/api/v1/isure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      insurer:i_ins.value,employee_name:i_name.value,passport:i_pass.value,kp_no:i_kp.value,
+      policy_no:i_pol.value,start_date:i_from.value,end_date:i_to.value})})
+    .then(r=>r.json()).then(d=>{b.disabled=false;var el=document.getElementById('i_res');
+      if(d.error){el.innerHTML='<span style="color:#dc2626;">'+d.error+'</span>';return;}
+      el.innerHTML='נוצר! <a href="'+d.isure_url+'" target="_blank">'+d.isure_url+'</a>';
+      setTimeout(()=>location.reload(),1200);}).catch(()=>{b.disabled=false;});
+  });
   </script>
 
 {{ else if eq .page "kpcards" }}

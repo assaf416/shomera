@@ -62,6 +62,7 @@ func dashboardPage(c *gin.Context) {
 		"api_calls":     dbCount("api_calls"),
 		"medtemplates":  len(formTemplates),
 		"kpcards":       dbCount("kp_cards"),
+		"isure":         dbCount("isure_certificates"),
 	}
 	c.HTML(http.StatusOK, "layout.html", d)
 }
