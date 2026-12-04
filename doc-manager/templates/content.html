@@ -30,12 +30,31 @@
   </div>
 
 {{ else if eq .page "templates" }}
-  <div class="pcard"><div class="pcard-head"><h2>תבניות חוזים ({{ len .templates }})</h2></div>
+  <div class="pcard"><div class="pcard-head">
+      <h2>תבניות חוזים ({{ len .templates }})</h2>
+      <form method="get" action="/agreement-templates" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+        <select name="lang" onchange="this.form.submit()" style="padding:.4rem .7rem;border:1px solid #cbd5e1;border-radius:8px;">
+          <option value="">כל השפות</option>
+          {{ range .langs }}<option value="{{ .language }}" {{ if eq .language $.fLang }}selected{{ end }}>{{ .language }}</option>{{ end }}
+        </select>
+        <select name="year" onchange="this.form.submit()" style="padding:.4rem .7rem;border:1px solid #cbd5e1;border-radius:8px;">
+          <option value="">כל השנים</option>
+          {{ range .years }}<option value="{{ .year }}" {{ if eq (printf "%v" .year) $.fYear }}selected{{ end }}>{{ .year }}</option>{{ end }}
+        </select>
+        {{ if or .fLang .fYear }}<a href="/agreement-templates" class="badge-st" style="background:#fee2e2;color:#991b1b;padding:.45rem .7rem;"><i class="bi bi-x-lg"></i> נקה</a>{{ end }}
+      </form>
+    </div>
     <div class="pcard-body" style="padding:0;overflow-x:auto;">
       <table class="t"><thead><tr><th style="padding-inline-start:1.2rem;">שם</th><th>קוד</th><th>שפה</th><th>שנה</th><th></th></tr></thead><tbody>
         {{ range .templates }}
         <tr><td style="padding-inline-start:1.2rem;font-weight:600;">{{ .name }}</td><td>{{ .code }}</td><td>{{ .language }}</td><td>{{ .year }}</td>
-          <td><a href="/agreement-templates/{{ .id }}/edit" class="badge-st" style="background:#eef2ff;color:#143a7b;"><i class="bi bi-pencil"></i> עריכה</a></td></tr>
+          <td style="white-space:nowrap;">
+            <a href="/agreement-templates/{{ .id }}/preview" target="_blank" class="badge-st" style="background:#eef2ff;color:#143a7b;"><i class="bi bi-eye"></i> תצוגה</a>
+            <a href="/agreement-templates/{{ .id }}/preview?phone=1" target="_blank" class="badge-st" style="background:#eef2ff;color:#143a7b;"><i class="bi bi-phone"></i> בטלפון</a>
+            <a href="/agreement-templates/{{ .id }}/edit" class="badge-st" style="background:#eef2ff;color:#143a7b;"><i class="bi bi-pencil"></i> עריכה</a>
+          </td></tr>
+        {{ else }}
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:1.5rem;">לא נמצאו תבניות</td></tr>
         {{ end }}
       </tbody></table>
     </div>

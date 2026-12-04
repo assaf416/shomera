@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;}
+        body{font-family:'Assistant',sans-serif;background:#eef1f7;margin:0;color:#1e293b;}
+        .bar{background:#fff;border-bottom:1px solid #e6e9f0;padding:.7rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;position:sticky;top:0;z-index:10;}
+        .bar .t{font-weight:800;}
+        .bar a,.bar button{border:none;border-radius:8px;padding:.45rem .8rem;font-weight:700;cursor:pointer;background:#eef2ff;color:#143a7b;text-decoration:none;font-family:inherit;font-size:.83rem;display:inline-flex;gap:.35rem;align-items:center;margin-inline-start:.3rem;}
+        .bar .on{background:#143a7b;color:#fff;}
+        .wrap{max-width:900px;margin:1.3rem auto;padding:0 1rem;}
+        .doc{background:#fff;border:1px solid #e6e9f0;border-radius:10px;box-shadow:0 2px 14px rgba(16,42,99,.1);overflow:hidden;}
+        .doc iframe{width:100%;height:80vh;border:0;display:block;background:#fff;}
+        .phoneframe{background:#111827;border-radius:36px;padding:14px;max-width:420px;margin:1.3rem auto;}
+        .phoneframe .notch{width:120px;height:20px;background:#111827;border-radius:0 0 14px 14px;margin:-14px auto 8px;}
+        .phoneframe .screen{background:#fff;border-radius:24px;overflow:hidden;}
+        .phoneframe iframe{width:100%;height:72vh;border:0;display:block;background:#fff;}
+    </style>
+</head>
+<body>
+    <div class="bar">
+        <span class="t"><i class="bi bi-file-earmark-text"></i> {{ .title }}</span>
+        <span>
+            <a href="/agreement-templates/{{ .tmpl.id }}/preview" class="{{ if not .phone }}on{{ end }}"><i class="bi bi-display"></i> אתר</a>
+            <a href="/agreement-templates/{{ .tmpl.id }}/preview?phone=1" class="{{ if .phone }}on{{ end }}"><i class="bi bi-phone"></i> טלפון</a>
+            <a href="/agreement-templates/{{ .tmpl.id }}/raw" target="_blank"><i class="bi bi-box-arrow-up-left"></i> פתח במסך מלא</a>
+            <a href="/agreement-templates/{{ .tmpl.id }}/edit"><i class="bi bi-pencil"></i> עריכה</a>
+        </span>
+    </div>
+
+    {{ if .phone }}
+      <div class="phoneframe"><div class="notch"></div><div class="screen">
+        <iframe src="/agreement-templates/{{ .tmpl.id }}/raw"></iframe>
+      </div></div>
+    {{ else }}
+      <div class="wrap"><div class="doc">
+        <iframe src="/agreement-templates/{{ .tmpl.id }}/raw"></iframe>
+      </div></div>
+    {{ end }}
+</body>
+</html>

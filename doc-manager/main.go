@@ -68,6 +68,8 @@ func main() {
 	r.GET("/", dashboardPage)
 	r.GET("/agreement-templates", agreementTemplatesPage)
 	r.GET("/agreement-templates/:id/edit", agreementTemplateEditPage)
+	r.GET("/agreement-templates/:id/preview", agreementTemplatePreviewPage)
+	r.GET("/agreement-templates/:id/raw", agreementTemplateRaw)
 	r.GET("/questions", questionsPage)
 	r.GET("/employers", employersPage)
 	r.GET("/employers/:id", employerDetailPage)
@@ -115,6 +117,7 @@ func main() {
 	r.GET("/api/v1/medical-forms/:key/preview.pdf", apiMedPreviewPDF)      // download PDF
 	r.POST("/api/v1/isure", apiCreateIsure)                              // generate insurance certificate
 	r.GET("/api/v1/isure/:token", apiIsureByToken)                       // fetch certificate
+	// Questions admin
 	// Employer / manager admin
 	r.POST("/api/v1/employers", apiCreateEmployer)
 	r.POST("/api/v1/employers/:id", apiUpdateEmployer)
