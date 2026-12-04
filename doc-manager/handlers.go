@@ -64,6 +64,7 @@ func dashboardPage(c *gin.Context) {
 		"kpcards":       dbCount("kp_cards"),
 		"isure":         dbCount("isure_certificates"),
 	}
+	d["companies"] = query(`SELECT name,logo_url FROM insurance_companies ORDER BY id`)
 	c.HTML(http.StatusOK, "layout.html", d)
 }
 

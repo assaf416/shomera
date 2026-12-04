@@ -12,6 +12,16 @@
     <div class="stat"><div class="lbl">אישורי ביטוח</div><div class="val">{{ .stats.isure }}</div></div>
     <div class="stat"><div class="lbl">קריאות API</div><div class="val">{{ .stats.api_calls }}</div></div>
   </div>
+  <div class="pcard" style="margin-top:1.25rem;"><div class="pcard-head"><h2>חברות ביטוח</h2></div>
+    <div class="pcard-body" style="display:flex;align-items:center;gap:2rem;flex-wrap:wrap;">
+      {{ range .companies }}
+        <div style="display:flex;flex-direction:column;align-items:center;gap:.4rem;">
+          {{ if .logo_url }}<img src="{{ .logo_url }}" alt="{{ .name }}" style="height:40px;width:auto;">{{ else }}<div style="height:40px;display:grid;place-items:center;color:var(--muted);font-weight:700;">{{ .name }}</div>{{ end }}
+          <span style="font-size:.78rem;color:var(--muted);">{{ .name }}</span>
+        </div>
+      {{ end }}
+    </div>
+  </div>
   <div class="pcard" style="margin-top:1.25rem;"><div class="pcard-head"><h2>מה האפליקציה מנהלת</h2></div>
     <div class="pcard-body" style="color:var(--muted);line-height:1.8;">
       מסמכים, חוזי העסקה ותבניות, שאלונים רפואיים (הצהרות בריאות), שאלות לפי חברת ביטוח, מעסיקים והמנהלים/חותמים שלהם,
