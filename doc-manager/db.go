@@ -184,6 +184,16 @@ func migrate() {
 		id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, method TEXT, path TEXT,
 		status INTEGER, duration_ms INTEGER, caller TEXT, request_body TEXT, response_summary TEXT
 	);
+	-- employer branding/legal assets (logo, stamp, lawyer signature) — kept out of the
+	-- employers row and normalised per kind so a row stays light and assets are optional.
+	CREATE TABLE IF NOT EXISTS employer_assets (
+		id INTEGER PRIMARY KEY AUTOINCREMENT, employer_id INTEGER NOT NULL,
+		kind TEXT NOT NULL, filename TEXT, content_type TEXT, data_base64 TEXT,
+		UNIQUE(employer_id, kind)
+	);
+	CREATE UNIQUE INDEX IF NOT EXISTS idx_employers_perla ON employers(perla_id);
+	CREATE INDEX IF NOT EXISTS idx_managers_emp ON managers(employer_id);
+	CREATE INDEX IF NOT EXISTS idx_assets_emp ON employer_assets(employer_id);
 	CREATE INDEX IF NOT EXISTS idx_mf_token ON medical_forms(token);
 	CREATE INDEX IF NOT EXISTS idx_ag_token ON aggrements(token);
 	CREATE INDEX IF NOT EXISTS idx_q_company ON questions(insurance_company_id);
@@ -191,6 +201,15 @@ func migrate() {
 	`
 	if _, err := db.Exec(stmts); err != nil {
 		log.Fatalf("migrate: %v", err)
+	}
+	// additive column migrations for existing DBs (ignore "duplicate column name")
+	for _, col := range []string{
+		`ALTER TABLE employers ADD COLUMN industry TEXT`,
+		`ALTER TABLE employers ADD COLUMN address TEXT`,
+	} {
+		if _, err := db.Exec(col); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+			log.Fatalf("migrate column: %v", err)
+		}
 	}
 }
 

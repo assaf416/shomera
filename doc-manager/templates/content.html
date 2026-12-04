@@ -50,34 +50,85 @@
   {{ end }}
 
 {{ else if eq .page "employers" }}
-  {{ range .employers }}
-  <div class="pcard"><div class="pcard-head">
-      <h2>{{ .name }} <span style="color:var(--muted);font-weight:600;font-size:.85rem;">ח.פ. {{ .uid }}{{ if .city }} · {{ .city }}{{ end }}</span></h2>
+  <div class="pcard">
+    <div class="pcard-head">
+      <h2>מעסיקים <span style="color:var(--muted);font-weight:600;font-size:.85rem;">({{ .total }})</span></h2>
+      <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+        <form method="get" action="/employers" style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;">
+          <input name="q" value="{{ .q }}" placeholder="חיפוש שם / ח.פ. / טלפון / מייל" style="padding:.45rem .7rem;border:1px solid #cbd5e1;border-radius:8px;min-width:240px;">
+          <button class="badge-st" style="background:var(--navy);color:#fff;border:none;cursor:pointer;padding:.45rem .9rem;"><i class="bi bi-search"></i></button>
+          <label class="fchip {{ if .fLogo }}on{{ end }}"><input type="checkbox" name="logo" value="1" {{ if .fLogo }}checked{{ end }} onchange="this.form.submit()" style="display:none;"><i class="bi bi-image"></i> לוגו</label>
+          <label class="fchip {{ if .fStamp }}on{{ end }}"><input type="checkbox" name="stamp" value="1" {{ if .fStamp }}checked{{ end }} onchange="this.form.submit()" style="display:none;"><i class="bi bi-stamp"></i> חותמת</label>
+          <label class="fchip {{ if .fExec }}on{{ end }}"><input type="checkbox" name="exec" value="1" {{ if .fExec }}checked{{ end }} onchange="this.form.submit()" style="display:none;"><i class="bi bi-people"></i> מנהלים</label>
+        </form>
+        <button id="newEmp" class="badge-st" style="background:var(--accent);color:#fff;border:none;cursor:pointer;padding:.45rem .9rem;"><i class="bi bi-plus-lg"></i> מעסיק חדש</button>
+      </div>
     </div>
-    <div class="pcard-body">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-        <div>
-          <div style="font-weight:700;margin-bottom:.4rem;"><i class="bi bi-people"></i> מנהלים / חותמים</div>
-          {{ range .managers }}
-            <div style="font-size:.86rem;padding:.25rem 0;border-bottom:1px solid #f1f4f9;">
-              {{ .name }} <span style="color:var(--muted);">· {{ .role }}{{ if .uid }} · {{ .uid }}{{ end }}</span>
-              {{ if .is_lawyer }}<span class="badge-st" style="background:#fef3c7;color:#92400e;">עו״ד {{ .lawyer_license }}</span>{{ end }}
-            </div>
-          {{ else }}<div style="color:var(--muted);font-size:.85rem;">אין מנהלים</div>{{ end }}
-        </div>
-        <div>
-          <div style="font-weight:700;margin-bottom:.4rem;"><i class="bi bi-file-earmark-check"></i> הסכמי מעסיק (לפי מבטח)</div>
-          {{ range .agreements }}
-            <div style="font-size:.86rem;padding:.25rem 0;border-bottom:1px solid #f1f4f9;display:flex;justify-content:space-between;">
-              <span>{{ .company }}{{ if .agreement_no }} · {{ .agreement_no }}{{ end }}</span>
-              <span>{{ if eq .status "signed" }}<span class="badge-st" style="background:#dcfce7;color:#166534;">חתום</span>{{ else }}<span class="badge-st" style="background:#fef9c3;color:#854d0e;">טיוטה</span>{{ end }}</span>
-            </div>
-          {{ else }}<div style="color:var(--muted);font-size:.85rem;">אין הסכמים</div>{{ end }}
-        </div>
+    <div class="pcard-body" style="padding:0;">
+      <table class="t">
+        <thead><tr><th>שם</th><th>ח.פ.</th><th>איש קשר</th><th>טלפון</th><th>מייל</th><th>מנהלים</th><th>הסכמים</th><th>נכסים</th><th></th></tr></thead>
+        <tbody>
+          {{ range .employers }}
+          <tr>
+            <td><a href="/employers/{{ .id }}" style="font-weight:700;color:var(--navy);">{{ .name }}</a>{{ if .address }}<div style="color:var(--muted);font-size:.78rem;">{{ .address }}</div>{{ end }}</td>
+            <td>{{ .uid }}</td>
+            <td>{{ .contact }}</td>
+            <td dir="ltr" style="text-align:right;">{{ .phone }}</td>
+            <td dir="ltr" style="text-align:right;">{{ .email }}</td>
+            <td>{{ .managers_count }}</td>
+            <td>{{ .agreements_count }}</td>
+            <td>{{ .assets_count }}</td>
+            <td><a href="/employers/{{ .id }}" class="badge-st" style="background:#eef2ff;color:var(--navy);"><i class="bi bi-pencil"></i> ניהול</a></td>
+          </tr>
+          {{ else }}
+          <tr><td colspan="9" style="color:var(--muted);text-align:center;padding:1.5rem;">לא נמצאו מעסיקים</td></tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+    {{ if gt .pages 1 }}
+    <div style="display:flex;justify-content:center;align-items:center;gap:.6rem;padding:1rem;">
+      {{ if .hasPrev }}<a href="/employers?q={{ .q }}{{ .filterQS }}&page={{ .prev }}" class="badge-st" style="background:#eef2ff;color:var(--navy);">‹ הקודם</a>{{ end }}
+      <span style="color:var(--muted);font-size:.85rem;">עמוד {{ .cur }} מתוך {{ .pages }}</span>
+      {{ if .hasNext }}<a href="/employers?q={{ .q }}{{ .filterQS }}&page={{ .next }}" class="badge-st" style="background:#eef2ff;color:var(--navy);">הבא ›</a>{{ end }}
+    </div>
+    {{ end }}
+  </div>
+
+  <!-- new employer modal -->
+  <div id="empModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;align-items:flex-start;justify-content:center;padding:3rem 1rem;overflow:auto;">
+    <div style="background:#fff;border-radius:12px;max-width:560px;width:100%;padding:1.4rem;">
+      <h2 style="margin:0 0 1rem;font-size:1.1rem;">מעסיק חדש</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;">
+        <label style="font-size:.82rem;font-weight:600;">שם <input id="ne_name" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.82rem;font-weight:600;">ח.פ. <input id="ne_uid" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.82rem;font-weight:600;grid-column:1/3;">כתובת <input id="ne_address" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.82rem;font-weight:600;">ענף <input id="ne_industry" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.82rem;font-weight:600;">איש קשר <input id="ne_contact" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.82rem;font-weight:600;">טלפון <input id="ne_phone" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.82rem;font-weight:600;">מייל <input id="ne_email" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+      </div>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.2rem;">
+        <button onclick="document.getElementById('empModal').style.display='none'" class="badge-st" style="background:#f1f5f9;border:none;cursor:pointer;padding:.5rem 1rem;">ביטול</button>
+        <button id="ne_save" class="badge-st" style="background:var(--accent);color:#fff;border:none;cursor:pointer;padding:.5rem 1.2rem;">שמירה</button>
       </div>
     </div>
   </div>
-  {{ end }}
+  <script>
+    // NOTE: layout renders content twice (desktop+mobile) so ids are duplicated —
+    // always resolve via getElementById (first/visible-desktop match), never bare id globals.
+    (function(){
+      var g=function(id){return document.getElementById(id);};
+      g('newEmp').onclick=function(){g('empModal').style.display='flex';};
+      g('ne_save').onclick=function(){
+        var b=this;b.disabled=true;
+        var body={name:g('ne_name').value,uid:g('ne_uid').value,address:g('ne_address').value,industry:g('ne_industry').value,contact:g('ne_contact').value,phone:g('ne_phone').value,email:g('ne_email').value};
+        fetch('/api/v1/employers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+          .then(r=>r.json()).then(d=>{ if(d.ok){location.href='/employers/'+d.id;} else {alert(d.error||'שגיאה');b.disabled=false;} })
+          .catch(()=>{alert('שגיאה');b.disabled=false;});
+      };
+    })();
+  </script>
 
 {{ else if eq .page "medforms" }}
   <div class="pcard"><div class="pcard-head"><h2>בקשת שאלון רפואי חדש</h2></div>
@@ -238,5 +289,177 @@
       </tbody></table>
     </div>
   </div>
+
+{{ else if eq .page "employer_detail" }}
+  {{ with .emp }}
+  <div style="margin-bottom:1rem;"><a href="/employers" style="color:var(--muted);font-size:.85rem;"><i class="bi bi-arrow-right"></i> חזרה לרשימת המעסיקים</a></div>
+
+  <!-- employer edit card -->
+  <div class="pcard">
+    <div class="pcard-head"><h2><i class="bi bi-building"></i> {{ .name }} <span style="color:var(--muted);font-weight:600;font-size:.82rem;">#{{ .id }}{{ if .perla_id }} · perla {{ .perla_id }}{{ end }}</span></h2></div>
+    <div class="pcard-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem;">
+        <label style="font-size:.8rem;font-weight:600;">שם <input id="e_name" value="{{ .name }}" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">ח.פ. <input id="e_uid" value="{{ .uid }}" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">שם באנגלית <input id="e_english_name" value="{{ .english_name }}" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;grid-column:1/3;">כתובת <input id="e_address" value="{{ .address }}" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">ענף <input id="e_industry" value="{{ .industry }}" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">איש קשר <input id="e_contact" value="{{ .contact }}" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">טלפון <input id="e_phone" value="{{ .phone }}" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">מייל <input id="e_email" value="{{ .email }}" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+      </div>
+      <label style="display:inline-flex;align-items:center;gap:.4rem;margin-top:.8rem;font-size:.85rem;font-weight:600;">
+        <input type="checkbox" id="e_must" {{ if .must_fill_medical_form }}checked{{ end }}> חובה למלא שאלון רפואי
+      </label>
+      <div style="margin-top:1rem;"><button id="e_save" class="badge-st" style="background:var(--accent);color:#fff;border:none;cursor:pointer;padding:.5rem 1.3rem;"><i class="bi bi-check2"></i> שמירת פרטי מעסיק</button> <span id="e_res" style="font-size:.82rem;"></span></div>
+    </div>
+  </div>
+  {{ end }}
+
+  <!-- branding assets -->
+  <div class="pcard">
+    <div class="pcard-head"><h2><i class="bi bi-image"></i> נכסים (לוגו / חותמת / חתימת עו״ד)</h2></div>
+    <div class="pcard-body">
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+        {{ $eid := .emp.id }}
+        {{ range .assetKinds }}
+          <div style="text-align:center;">
+            <div style="font-size:.8rem;font-weight:600;margin-bottom:.4rem;">{{ .label }}</div>
+            {{ if index $.assets .key }}
+              <img src="/employers/{{ $eid }}/asset/{{ .key }}" style="max-width:150px;max-height:110px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px;">
+            {{ else }}
+              <div style="width:150px;height:110px;border:1px dashed #cbd5e1;border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:.78rem;">אין</div>
+            {{ end }}
+          </div>
+        {{ end }}
+      </div>
+    </div>
+  </div>
+
+  <!-- managers CRUD -->
+  <div class="pcard">
+    <div class="pcard-head">
+      <h2><i class="bi bi-people"></i> מנהלים / חותמים</h2>
+      <button id="addMgr" class="badge-st" style="background:var(--navy);color:#fff;border:none;cursor:pointer;padding:.45rem .9rem;"><i class="bi bi-plus-lg"></i> מנהל חדש</button>
+    </div>
+    <div class="pcard-body" style="padding:0;">
+      <table class="t">
+        <thead><tr><th>שם</th><th>תפקיד</th><th>ת.ז.</th><th>טלפון</th><th>מייל</th><th>עו״ד</th><th></th></tr></thead>
+        <tbody id="mgrBody">
+          {{ range .managers }}
+          <tr data-mid="{{ .id }}">
+            <td>{{ .name }}{{ if .name_eng }}<div style="color:var(--muted);font-size:.76rem;">{{ .name_eng }}</div>{{ end }}</td>
+            <td>{{ .role }}</td>
+            <td>{{ .uid }}</td>
+            <td dir="ltr" style="text-align:right;">{{ .phone }}</td>
+            <td dir="ltr" style="text-align:right;">{{ .email }}</td>
+            <td>{{ if .is_lawyer }}<span class="badge-st" style="background:#fef3c7;color:#92400e;">עו״ד {{ .lawyer_license }}</span>{{ end }}</td>
+            <td style="white-space:nowrap;">
+              <button class="mgr-edit badge-st" style="background:#eef2ff;color:var(--navy);border:none;cursor:pointer;">עריכה</button>
+              <button class="mgr-del badge-st" style="background:#fee2e2;color:#991b1b;border:none;cursor:pointer;">מחיקה</button>
+            </td>
+          </tr>
+          {{ else }}
+          <tr id="noMgr"><td colspan="7" style="text-align:center;color:var(--muted);padding:1.2rem;">אין מנהלים</td></tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- agreements (read-only) -->
+  <div class="pcard">
+    <div class="pcard-head"><h2><i class="bi bi-file-earmark-check"></i> הסכמי מעסיק (לפי מבטח)</h2></div>
+    <div class="pcard-body">
+      {{ range .agreements }}
+        <div style="font-size:.86rem;padding:.3rem 0;border-bottom:1px solid #f1f4f9;display:flex;justify-content:space-between;">
+          <span>{{ .company }}{{ if .agreement_no }} · {{ .agreement_no }}{{ end }}</span>
+          <span>{{ if eq .status "signed" }}<span class="badge-st" style="background:#dcfce7;color:#166534;">חתום</span>{{ else }}<span class="badge-st" style="background:#fef9c3;color:#854d0e;">טיוטה</span>{{ end }}</span>
+        </div>
+      {{ else }}<div style="color:var(--muted);font-size:.85rem;">אין הסכמים</div>{{ end }}
+    </div>
+  </div>
+
+  <!-- manager editor modal -->
+  <div id="mgrModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;align-items:flex-start;justify-content:center;padding:3rem 1rem;overflow:auto;">
+    <div style="background:#fff;border-radius:12px;max-width:520px;width:100%;padding:1.4rem;">
+      <h2 id="mgrTitle" style="margin:0 0 1rem;font-size:1.1rem;">מנהל חדש</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;">
+        <label style="font-size:.8rem;font-weight:600;">שם <input id="m_name" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">שם באנגלית <input id="m_name_eng" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">תפקיד <input id="m_role" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">ת.ז. <input id="m_uid" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">טלפון <input id="m_phone" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+        <label style="font-size:.8rem;font-weight:600;">מייל <input id="m_email" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+      </div>
+      <label style="display:inline-flex;align-items:center;gap:.4rem;margin-top:.7rem;font-size:.85rem;font-weight:600;">
+        <input type="checkbox" id="m_is_lawyer"> עורך דין
+      </label>
+      <label style="font-size:.8rem;font-weight:600;display:block;margin-top:.5rem;">רישיון עו״ד <input id="m_lawyer_license" style="width:100%;padding:.45rem;border:1px solid #cbd5e1;border-radius:7px;"></label>
+      <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.2rem;">
+        <button onclick="document.getElementById('mgrModal').style.display='none'" class="badge-st" style="background:#f1f5f9;border:none;cursor:pointer;padding:.5rem 1rem;">ביטול</button>
+        <button id="m_save" class="badge-st" style="background:var(--accent);color:#fff;border:none;cursor:pointer;padding:.5rem 1.2rem;">שמירה</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // NOTE: layout renders content twice (desktop+mobile) so ids are duplicated —
+    // always resolve via getElementById (first/visible-desktop match), never bare id globals.
+    (function(){
+    var g=function(id){return document.getElementById(id);};
+    var EMP_ID = {{ .emp.id }};
+    // save employer
+    g('e_save').onclick=function(){
+      var b=this;b.disabled=true;
+      var body={name:g('e_name').value,uid:g('e_uid').value,english_name:g('e_english_name').value,address:g('e_address').value,
+                industry:g('e_industry').value,contact:g('e_contact').value,phone:g('e_phone').value,email:g('e_email').value,
+                must_fill_medical_form:g('e_must').checked};
+      fetch('/api/v1/employers/'+EMP_ID,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+        .then(r=>r.json()).then(d=>{b.disabled=false;g('e_res').innerHTML=d.ok?'<span style="color:#16a34a;">נשמר ✓</span>':'<span style="color:#dc2626;">'+(d.error||'שגיאה')+'</span>';})
+        .catch(()=>{b.disabled=false;});
+    };
+
+    // manager modal
+    var editingMid=null;
+    function openMgr(data){
+      editingMid = data? data.mid : null;
+      g('mgrTitle').textContent = data? 'עריכת מנהל':'מנהל חדש';
+      g('m_name').value=data?data.name:''; g('m_name_eng').value=data?data.name_eng:''; g('m_role').value=data?data.role:'';
+      g('m_uid').value=data?data.uid:''; g('m_phone').value=data?data.phone:''; g('m_email').value=data?data.email:'';
+      g('m_is_lawyer').checked=data?data.is_lawyer:false; g('m_lawyer_license').value=data?data.lawyer_license:'';
+      g('mgrModal').style.display='flex';
+    }
+    g('addMgr').onclick=function(){openMgr(null);};
+
+    function rowData(tr){
+      var td=tr.children;
+      return {mid:tr.dataset.mid,
+        name:td[0].childNodes[0].textContent.trim(),
+        name_eng:(td[0].querySelector('div')||{textContent:''}).textContent.trim(),
+        role:td[1].textContent.trim(), uid:td[2].textContent.trim(),
+        phone:td[3].textContent.trim(), email:td[4].textContent.trim(),
+        is_lawyer:!!td[5].querySelector('.badge-st'),
+        lawyer_license:(td[5].textContent.replace('עו״ד','').trim())};
+    }
+    g('mgrBody').addEventListener('click',function(ev){
+      var tr=ev.target.closest('tr'); if(!tr||!tr.dataset.mid) return;
+      if(ev.target.classList.contains('mgr-edit')) openMgr(rowData(tr));
+      if(ev.target.classList.contains('mgr-del')){
+        if(!confirm('למחוק את המנהל?')) return;
+        fetch('/api/v1/managers/'+tr.dataset.mid+'/delete',{method:'POST'}).then(r=>r.json()).then(d=>{if(d.ok)location.reload();else alert(d.error||'שגיאה');});
+      }
+    });
+    g('m_save').onclick=function(){
+      var b=this;b.disabled=true;
+      var body={name:g('m_name').value,name_eng:g('m_name_eng').value,role:g('m_role').value,uid:g('m_uid').value,
+                phone:g('m_phone').value,email:g('m_email').value,is_lawyer:g('m_is_lawyer').checked,lawyer_license:g('m_lawyer_license').value};
+      var url = editingMid? '/api/v1/managers/'+editingMid : '/api/v1/employers/'+EMP_ID+'/managers';
+      fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+        .then(r=>r.json()).then(d=>{if(d.ok)location.reload();else{alert(d.error||'שגיאה');b.disabled=false;}})
+        .catch(()=>{b.disabled=false;});
+    };
+    })();
+  </script>
 {{ end }}
 {{ end }}

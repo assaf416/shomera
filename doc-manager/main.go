@@ -70,6 +70,8 @@ func main() {
 	r.GET("/agreement-templates/:id/edit", agreementTemplateEditPage)
 	r.GET("/questions", questionsPage)
 	r.GET("/employers", employersPage)
+	r.GET("/employers/:id", employerDetailPage)
+	r.GET("/employers/:id/asset/:kind", employerAssetFile)
 	r.GET("/medical-forms", medicalFormsPage)
 	r.GET("/kp-cards", kpCardsPage)
 	r.GET("/kp-cards/editor", kpEditorPage)
@@ -105,6 +107,13 @@ func main() {
 	r.POST("/api/v1/f/:token", apiSubmitForm)                             // employee submit
 	r.POST("/api/v1/isure", apiCreateIsure)                              // generate insurance certificate
 	r.GET("/api/v1/isure/:token", apiIsureByToken)                       // fetch certificate
+	// Employer / manager admin
+	r.POST("/api/v1/employers", apiCreateEmployer)
+	r.POST("/api/v1/employers/:id", apiUpdateEmployer)
+	r.POST("/api/v1/employers/:id/managers", apiAddManager)
+	r.POST("/api/v1/managers/:mid", apiUpdateManager)
+	r.POST("/api/v1/managers/:mid/delete", apiDeleteManager)
+	r.POST("/api/v1/employers-import", apiImportEmployers) // one-shot bulk import
 
 	addr := ":" + cfg.Server.Port
 	log.Printf("🚀 doc-manager on %s  (send=%v) — %d templates, %d questions, %d employers",

@@ -94,19 +94,6 @@ func questionsPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "layout.html", d)
 }
 
-func employersPage(c *gin.Context) {
-	d := base("employers", "מעסיקים ומנהלים")
-	emps := query(`SELECT id,name,uid,city,phone,contact FROM employers ORDER BY name LIMIT 60`)
-	// attach normalised managers + agreements to each
-	for _, e := range emps {
-		e["managers"] = query(`SELECT name,role,uid,is_lawyer,lawyer_license FROM managers WHERE employer_id=?`, e["id"])
-		e["agreements"] = query(`SELECT a.agreement_no,a.status,a.renew_days,a.policy_end_date,a.signed_at,c.name AS company
-			FROM employer_agreements a JOIN insurance_companies c ON c.id=a.insurance_company_id WHERE a.employer_id=?`, e["id"])
-	}
-	d["employers"] = emps
-	c.HTML(http.StatusOK, "layout.html", d)
-}
-
 func medicalFormsPage(c *gin.Context) {
 	d := base("medforms", "שאלונים רפואיים")
 	d["forms"] = query(`SELECT token,employee_name,passport,language,status,created_at FROM medical_forms ORDER BY id DESC LIMIT 100`)
