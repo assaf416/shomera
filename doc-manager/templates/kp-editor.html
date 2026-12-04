@@ -14,15 +14,16 @@
         .wrap{display:grid;grid-template-columns:1fr 280px;gap:1rem;max-width:1100px;margin:1.2rem auto;padding:0 1rem;}
         @media(max-width:800px){.wrap{grid-template-columns:1fr;}}
         .stage{background:#fff;border:1px solid #e6e9f0;border-radius:10px;padding:1rem;}
-        #cardbox{position:relative;width:100%;margin:0 auto;user-select:none;}
-        #cardbox img{display:block;width:100%;height:auto;border-radius:6px;}
+        #cardbox{position:relative;width:100%;margin:0 auto;user-select:none;touch-action:none;}
+        #cardbox img{display:block;width:100%;height:auto;border-radius:6px;pointer-events:none;}
         .fld{position:absolute;transform:translate(0,-50%);cursor:grab;background:rgba(232,115,28,.12);border:1px dashed #e8731c;border-radius:4px;padding:1px 4px;white-space:nowrap;color:#12213b;font-weight:700;}
         .fld.drag{cursor:grabbing;background:rgba(232,115,28,.28);}
         .panel{background:#fff;border:1px solid #e6e9f0;border-radius:10px;padding:1rem;}
         .panel h3{margin:.2rem 0 .8rem;font-size:1rem;}
-        .row{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;font-size:.85rem;}
-        .row label{flex:1;font-weight:600;}
-        .row input{width:70px;padding:.3rem;border:1px solid #cbd5e1;border-radius:6px;}
+        .panel{min-width:0;}
+        .row{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem;font-size:.85rem;}
+        .row label{flex:1 1 100%;font-weight:600;min-width:0;}
+        .row input{width:52px;min-width:0;padding:.25rem;border:1px solid #cbd5e1;border-radius:6px;}
         .btn{border:none;border-radius:8px;padding:.55rem 1rem;font-weight:700;cursor:pointer;width:100%;}
         .btn-p{background:#e8731c;color:#fff;} .muted{color:#64748b;font-size:.8rem;}
     </style>
@@ -31,6 +32,8 @@
     <div class="bar">
         <span><i class="bi bi-pencil-square"></i> עורך מיקום טקסט על כרטיס</span>
         <span style="display:flex;gap:.5rem;align-items:center;">
+            <a href="/kp-cards/preview/{{ .tmplKey }}" target="_blank" style="color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:.3rem .6rem;font-size:.82rem;font-weight:700;"><i class="bi bi-eye"></i> תצוגה</a>
+            <a href="/kp-cards/preview/{{ .tmplKey }}?phone=1" target="_blank" style="color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:.3rem .6rem;font-size:.82rem;font-weight:700;"><i class="bi bi-phone"></i> בטלפון</a>
             <select id="typeSel" onchange="location.href='/kp-cards/editor?template='+this.value">
                 {{ $cur := .tmplKey }}{{ range .types }}<option value="{{ .key }}" {{ if eq .key $cur }}selected{{ end }}>{{ .name }}</option>{{ end }}
             </select>
@@ -65,15 +68,15 @@
         }
         function makeDrag(d,f){
             d.addEventListener('pointerdown',function(e){
-                d.classList.add('drag'); d.setPointerCapture(e.pointerId);
+                e.preventDefault(); d.classList.add('drag'); d.setPointerCapture(e.pointerId);
                 function mv(ev){
                     var r=box.getBoundingClientRect();
                     f.x=Math.max(0,Math.min(100,Math.round((ev.clientX-r.left)/r.width*1000)/10));
                     f.y=Math.max(0,Math.min(100,Math.round((ev.clientY-r.top)/r.height*1000)/10));
                     d.style.left=f.x+'%'; d.style.top=f.y+'%'; syncCtls();
                 }
-                function up(){d.classList.remove('drag');d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up);}
-                d.addEventListener('pointermove',mv); d.addEventListener('pointerup',up);
+                function up(){d.classList.remove('drag');d.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);}
+                d.addEventListener('pointermove',mv); window.addEventListener('pointerup',up);
             });
         }
         function ctls(){

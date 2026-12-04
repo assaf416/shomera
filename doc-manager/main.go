@@ -79,6 +79,7 @@ func main() {
 	r.GET("/medical-forms/fill-demo/:key", medFillDemoPage)
 	r.GET("/kp-cards", kpCardsPage)
 	r.GET("/kp-cards/editor", kpEditorPage)
+	r.GET("/kp-cards/preview/:key", kpPreviewPage)
 	r.GET("/kp/:token", kpViewPage)
 	r.GET("/employer-forms", employerFormsPage)
 	r.GET("/employer-forms/edit/:id", formBuilderPage)
