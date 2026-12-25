@@ -129,7 +129,9 @@ func main() {
 	r.GET("/api/v1/isure/:token", apiIsureByToken)                       // fetch certificate
 	r.POST("/api/v1/injury-forms", apiCreateInjury)                      // generate injury form (+ push to Perla)
 	r.GET("/api/v1/injury-forms/:token", apiInjuryByToken)               // fetch injury form
+	r.POST("/api/v1/injury-form-templates/upload", apiUploadInjuryTemplate) // PDF -> new injury template
 	r.POST("/api/v1/injury-form-templates/:key", apiSaveInjuryTemplate)  // editor: save coords
+	r.POST("/api/v1/kp-card-templates/upload", apiUploadKpTemplate)      // PDF -> new KP card template
 	r.POST("/api/v1/ocr/passport", apiOCRPassport)                       // OCR a passport image -> JSON fields
 	// Questions admin
 	r.POST("/api/v1/questions", apiCreateQuestion)

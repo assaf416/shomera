@@ -428,6 +428,30 @@
     </div>
   </div>
 
+  <div class="pcard"><div class="pcard-head"><h2><i class="bi bi-file-earmark-pdf"></i> תבנית חדשה מ-PDF</h2></div>
+    <div class="pcard-body">
+      <p style="color:var(--muted);font-size:.86rem;margin-top:0;">העלה PDF של טופס פגיעה — ייווצר רקע תמונה חדש עם אותם שדות למיקום בעורך.</p>
+      <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+        <input id="iu_pdf" type="file" accept="application/pdf" style="padding:.4rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="iu_title" placeholder="שם התבנית (אופציונלי)" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <button id="iu_go" style="background:#e8731c;color:#fff;border:none;border-radius:8px;padding:.5rem 1.1rem;font-weight:700;cursor:pointer;">העלה וצור</button>
+        <span id="iu_res" style="font-size:.85rem;color:var(--muted);"></span>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){var g=function(id){return document.getElementById(id);};
+    g('iu_go').addEventListener('click',function(){
+      var f=g('iu_pdf').files[0]; if(!f){alert('בחר PDF');return;}
+      var b=this;b.disabled=true;g('iu_res').textContent='ממיר… (כמה שניות)';
+      var fd=new FormData();fd.append('pdf',f);fd.append('title',g('iu_title').value);
+      fetch('/api/v1/injury-form-templates/upload',{method:'POST',body:fd}).then(r=>r.json()).then(d=>{b.disabled=false;
+        if(d.error){g('iu_res').innerHTML='<span style="color:#dc2626;">'+d.error+'</span>';return;}
+        g('iu_res').innerHTML='נוצר! <a href="'+d.editor_url+'">פתח בעורך</a>';setTimeout(()=>location.href=d.editor_url,1200);
+      }).catch(()=>{b.disabled=false;g('iu_res').textContent='שגיאת רשת';});
+    });})();
+  </script>
+
   <div class="pcard"><div class="pcard-head"><h2>הפקת טופס פגיעה</h2></div>
     <div class="pcard-body">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;">
@@ -501,6 +525,31 @@
       <div id="k_res" style="margin-top:.8rem;font-size:.9rem;"></div>
     </div>
   </div>
+
+  <div class="pcard"><div class="pcard-head"><h2><i class="bi bi-file-earmark-pdf"></i> תבנית כרטיס חדשה מ-PDF</h2></div>
+    <div class="pcard-body">
+      <p style="color:var(--muted);font-size:.86rem;margin-top:0;">העלה PDF/תמונה של כרטיס — ייווצר רקע חדש עם אותם שדות (שם/ת.ז./דרכון) למיקום בעורך.</p>
+      <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+        <input id="ku_pdf" type="file" accept="application/pdf" style="padding:.4rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <input id="ku_title" placeholder="שם התבנית (אופציונלי)" style="padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;">
+        <button id="ku_go" style="background:#e8731c;color:#fff;border:none;border-radius:8px;padding:.5rem 1.1rem;font-weight:700;cursor:pointer;">העלה וצור</button>
+        <span id="ku_res" style="font-size:.85rem;color:var(--muted);"></span>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){var g=function(id){return document.getElementById(id);};
+    g('ku_go').addEventListener('click',function(){
+      var f=g('ku_pdf').files[0]; if(!f){alert('בחר PDF');return;}
+      var b=this;b.disabled=true;g('ku_res').textContent='ממיר…';
+      var fd=new FormData();fd.append('pdf',f);fd.append('title',g('ku_title').value);
+      fetch('/api/v1/kp-card-templates/upload',{method:'POST',body:fd}).then(r=>r.json()).then(d=>{b.disabled=false;
+        if(d.error){g('ku_res').innerHTML='<span style="color:#dc2626;">'+d.error+'</span>';return;}
+        g('ku_res').innerHTML='נוצר! <a href="'+d.editor_url+'">פתח בעורך</a>';setTimeout(()=>location.href=d.editor_url,1200);
+      }).catch(()=>{b.disabled=false;g('ku_res').textContent='שגיאת רשת';});
+    });})();
+  </script>
+
   <div class="pcard"><div class="pcard-head"><h2>כרטיסים ({{ len .cards }})</h2></div>
     <div class="pcard-body" style="padding:0;overflow-x:auto;">
       <table class="t"><thead><tr><th style="padding-inline-start:1.2rem;">עובד</th><th>קופ״ח</th><th>מס׳</th><th>דרכון</th><th>נוצר</th><th></th></tr></thead><tbody>
