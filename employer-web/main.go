@@ -20,13 +20,15 @@ const employerID = 6
 // ---------- Models (shaped from the real Perla export) ----------
 
 type Employer struct {
-	ID      int    `json:"id"`
-	Name    string `json:"name"`
-	UID     string `json:"uid"`
-	City    string `json:"city"`
-	PhoneNo string `json:"phone_no"`
-	Contact string `json:"contact"`
-	Email   string `json:"email"`
+	ID         int    `json:"id"`
+	Name       string `json:"name"`
+	UID        string `json:"uid"`
+	City       string `json:"city"`
+	PhoneNo    string `json:"phone_no"`
+	Contact    string `json:"contact"`
+	Email      string `json:"email"`
+	RenewDays  int    `json:"renew_days"`  // min renewal notice window (days); 0 => 6
+	CancelDays int    `json:"cancel_days"` // min cancellation notice window (days); 0 => 6
 }
 
 type Employee struct {
@@ -180,6 +182,12 @@ func main() {
 	r.POST("/api/v1/policies/:id/status", apiPolicyStatus)
 	r.POST("/api/v1/policies/:id/delete", apiPolicyDelete)
 	r.POST("/api/v1/policies/:id/note", apiPolicyNote)
+	// RESTful policy change-requests (renew / cancel / update) — mirrors Perla Api::V2
+	r.POST("/api/v2/policies/:id/renew", apiPolicyRenew)
+	r.POST("/api/v2/policies/:id/cancel", apiPolicyCancel)
+	r.POST("/api/v2/policies/:id/update", apiPolicyUpdateReq)
+	r.GET("/api/v2/policies/:id/change_requests", apiPolicyChangeReqs)
+	r.GET("/api/v2/change_requests", apiAllChangeReqs)
 
 	r.GET("/api/v1/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "healthy", "service": "employer-web"}) })
 	r.GET("/api/v1/stats", func(c *gin.Context) { c.JSON(200, buildStats()) })
@@ -332,6 +340,9 @@ func policiesPage(c *gin.Context) {
 	d["query"] = q
 	d["count"] = len(list)
 	d["isOpen"] = status == "open"
+	d["minRenew"] = minRenewDate()
+	d["minCancel"] = minCancelDate()
+	d["insurers"] = insurerNames()
 	c.HTML(http.StatusOK, "layout.html", d)
 }
 

@@ -9,6 +9,7 @@
   .pdrop-act{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;border-radius:7px;font-size:.84rem;color:var(--ink);cursor:pointer;white-space:nowrap;}
   .pdrop-act:hover{background:#f1f5f9;} .pdrop-act i{width:1.1rem;text-align:center;color:#018ccf;}
   .pdrop-act.danger{color:#b91c1c;} .pdrop-act.danger i{color:#b91c1c;}
+  .pdrop-div{height:1px;background:var(--line);margin:4px 2px;}
   .pnote{width:150px;min-height:34px;border:1px solid var(--line);border-radius:7px;padding:.3rem;font-size:.78rem;font-family:inherit;resize:vertical;}
   .pbulk{position:fixed;inset-inline:0;bottom:0;z-index:40;background:var(--navy);color:#fff;display:none;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.7rem 1rem;box-shadow:0 -4px 20px rgba(0,0,0,.2);}
   .pbulk.show{display:flex;}
@@ -21,14 +22,28 @@
   .pol-mc-rows .r{display:flex;justify-content:space-between;gap:.6rem;} .pol-mc-rows b{color:var(--ink);font-weight:600;}
   #pol-toast{position:fixed;inset-block-end:110px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--navy);color:#fff;padding:.7rem 1.2rem;border-radius:10px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:200;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;}
   #pol-toast.show{opacity:1;transform:translateY(0);}
+  /* change-request modal */
+  .pol-modal{position:fixed;inset:0;background:rgba(10,20,40,.5);display:flex;align-items:flex-start;justify-content:center;z-index:300;padding:5vh 1rem;overflow:auto;}
+  .pm-card{background:#fff;border-radius:14px;width:min(430px,100%);padding:1.3rem;}
+  .pm-card h3{margin:0 0 1rem;font-size:1.1rem;}
+  .pm-f{margin-bottom:.8rem;}
+  .pm-f label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:3px;}
+  .pm-f input,.pm-f select{width:100%;border:1px solid var(--line);border-radius:9px;padding:.5rem .7rem;font-family:inherit;font-size:.92rem;}
+  .pm-err{color:#b91c1c;font-size:.82rem;min-height:1.1em;font-weight:600;}
+  .pm-foot{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.6rem;}
+  .pm-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:.5rem 1rem;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;}
+  .pm-btn.pri{background:#018ccf;color:#fff;border-color:#018ccf;}
+  .pm-btn.danger{background:#dc2626;color:#fff;border-color:#dc2626;}
 </style>
 {{ end }}
 
 {{ define "pol-rowmenu" }}<div class="pdrop"><button class="pdrop-btn" type="button" onclick="polDrop(this)">⋮</button><div class="pdrop-menu">
+  <div class="pdrop-act" onclick="polReqRenew('{{ .ID }}')"><i class="bi bi-arrow-repeat"></i> בקשת חידוש</div>
+  <div class="pdrop-act" onclick="polReqUpdate('{{ .ID }}','{{ .StartDate }}','{{ .EndDate }}','{{ .InsuranceCompanyName }}')"><i class="bi bi-pencil-square"></i> עדכון פוליסה</div>
+  <div class="pdrop-act danger" onclick="polReqCancel('{{ .ID }}')"><i class="bi bi-x-octagon"></i> בקשת ביטול</div>
+  <div class="pdrop-div"></div>
   <div class="pdrop-act" onclick="polStatus('{{ .ID }}','active','פתיחת פוליסה')"><i class="bi bi-shield-check"></i> פתיחת פוליסה</div>
   <div class="pdrop-act" onclick="polStatus('{{ .ID }}','pending','ממתין לברור')"><i class="bi bi-hourglass-split"></i> ממתין לברור</div>
-  <div class="pdrop-act danger" onclick="polStatus('{{ .ID }}','rejected','נדחה - גיל')"><i class="bi bi-person-x"></i> נדחה - גיל המועמד/ת</div>
-  <div class="pdrop-act danger" onclick="polStatus('{{ .ID }}','rejected','נדחה - בריאותי')"><i class="bi bi-person-x"></i> נדחה - מצב בריאותי</div>
   <div class="pdrop-act danger" onclick="polDel('{{ .ID }}')"><i class="bi bi-trash"></i> מחיקת הפוליסה</div>
 </div></div>{{ end }}
 
@@ -62,7 +77,7 @@
         {{ if .isOpen }}<th><input type="checkbox" class="pol-chk" onchange="polAll(this)"></th>{{ end }}
         <th>{{ .T.date }}</th><th>{{ .T.status }}</th><th>{{ .T.empNo }}</th><th>{{ .T.employeeName }}</th>
         <th>{{ .T.insurer }}</th><th>{{ .T.start }}</th><th>{{ .T.end }}</th><th>{{ .T.passport }}</th><th>{{ .T.healthFund }}</th>
-        {{ if .isOpen }}<th>BMI</th><th>הערות ללקוח</th><th></th>{{ else }}<th>{{ .T.signature }}</th>{{ end }}
+        {{ if .isOpen }}<th>BMI</th><th>הערות ללקוח</th>{{ else }}<th>{{ .T.signature }}</th>{{ end }}<th></th>
       </tr></thead>
       <tbody>
         {{ $lang := .lang }}
@@ -81,10 +96,10 @@
           {{ if $.isOpen }}
           <td>{{ .BMI }}</td>
           <td><textarea class="pnote" onblur="polNote('{{ .ID }}',this.value)">{{ .ClientNote }}</textarea></td>
-          <td>{{ template "pol-rowmenu" . }}</td>
           {{ else }}
           <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i> {{ $.T.signed }}</span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i> {{ $.T.notSigned }}</span>{{ end }}</td>
           {{ end }}
+          <td>{{ template "pol-rowmenu" . }}</td>
         </tr>
         {{ else }}
         <tr><td colspan="20" class="text-center text-muted py-4">{{ .T.noPolicies }}</td></tr>
@@ -93,6 +108,7 @@
     </table>
   </div></div>
 </div>
+{{ template "pol-core-script" . }}
 {{ if .isOpen }}{{ template "pol-script" . }}{{ end }}
 {{ end }}
 
@@ -129,7 +145,7 @@
         {{ if $.isOpen }}<div class="r"><span>{{ $.T.healthFund }} · BMI</span><b>{{ .KpName }} · {{ .BMI }}</b></div>{{ end }}
       </div>
     </div>
-    {{ if $.isOpen }}{{ template "pol-rowmenu" . }}{{ end }}
+    {{ template "pol-rowmenu" . }}
   </div>
   {{ if $.isOpen }}<textarea class="pnote" style="width:100%;margin-top:.5rem;" placeholder="הערה ללקוח" onblur="polNote('{{ .ID }}',this.value)">{{ .ClientNote }}</textarea>{{ end }}
 </div>
@@ -138,6 +154,64 @@
 {{ end }}
 {{ end }}
 
+{{/* always-loaded: row-menu funcs + change-request modals (renew/cancel/update) */}}
+{{ define "pol-core-script" }}
+<script>
+  var POL_MIN_RENEW={{ .minRenew }}, POL_MIN_CANCEL={{ .minCancel }}, POL_INSURERS={{ .insurers }};
+  function polToast(m){var t=document.getElementById('pol-toast');if(!t){t=document.createElement('div');t.id='pol-toast';document.body.appendChild(t);}t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+  function polCloseMenus(){document.querySelectorAll('.pdrop.open').forEach(function(x){x.classList.remove('open');});}
+  function polDrop(btn){var d=btn.parentElement,o=d.classList.contains('open');polCloseMenus();if(!o)d.classList.add('open');}
+  document.addEventListener('click',function(e){ if(!e.target.closest('.pdrop')) polCloseMenus(); });
+  function polStatus(id,status,label){ polCloseMenus();
+    fetch('/api/v1/policies/'+id+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:status})})
+      .then(function(r){return r.json();}).then(function(d){ polToast((label||'')+' · '+(d.message||'עודכן')); setTimeout(function(){location.reload();},700); }).catch(function(){polToast('שגיאה');}); }
+  function polDel(id){ polCloseMenus(); if(!confirm('למחוק את הפוליסה?'))return;
+    fetch('/api/v1/policies/'+id+'/delete',{method:'POST'}).then(function(r){return r.json();}).then(function(d){ polToast(d.message||'נמחק'); setTimeout(function(){location.reload();},700); }).catch(function(){polToast('שגיאה');}); }
+  function polNote(id,note){ fetch('/api/v1/policies/'+id+'/note',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:note})})
+      .then(function(r){return r.json();}).then(function(d){ polToast(d.message||'נשמר'); }).catch(function(){}); }
+  // ----- change-request modals -----
+  function polGV(id){var el=document.getElementById(id);return el?el.value:'';}
+  function polInsurerOpts(sel){ return POL_INSURERS.map(function(n){return '<option'+(n===sel?' selected':'')+'>'+n+'</option>';}).join(''); }
+  function polModal(html){ var ov=document.createElement('div'); ov.className='pol-modal'; ov.innerHTML='<div class="pm-card">'+html+'</div>';
+    document.body.appendChild(ov); ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); }); return ov; }
+  function polSendReq(url,body,ov,okBtn){
+    var err=ov.querySelector('.pm-err'); if(err)err.textContent=''; if(okBtn)okBtn.disabled=true;
+    fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+      .then(function(res){
+        if(res.ok && res.d.ok!==false){ ov.remove(); polToast(res.d.message||'הבקשה נשלחה'); setTimeout(function(){location.reload();},900); }
+        else { if(okBtn)okBtn.disabled=false; if(err)err.textContent=(res.d&&res.d.message)||'שגיאה'; }
+      }).catch(function(){ if(okBtn)okBtn.disabled=false; if(err)err.textContent='שגיאת רשת'; });
+  }
+  function polReqRenew(id){ polCloseMenus();
+    var ov=polModal('<h3><i class="bi bi-arrow-repeat"></i> בקשת חידוש פוליסה</h3>'+
+      '<div class="pm-f"><label>תאריך התחלה (מינימום '+POL_MIN_RENEW+')</label><input type="date" id="pm-s" min="'+POL_MIN_RENEW+'" value="'+POL_MIN_RENEW+'"></div>'+
+      '<div class="pm-f"><label>תאריך סיום</label><input type="date" id="pm-e"></div>'+
+      '<div class="pm-f"><label>חברת ביטוח</label><select id="pm-c">'+polInsurerOpts('')+'</select></div>'+
+      '<div class="pm-err"></div><div class="pm-foot"><button class="pm-btn" onclick="this.closest(\'.pol-modal\').remove()">ביטול</button>'+
+      '<button class="pm-btn pri">שליחת בקשה</button></div>');
+    ov.querySelector('.pm-btn.pri').addEventListener('click',function(){ polSendReq('/api/v2/policies/'+id+'/renew',{req_start_date:polGV('pm-s'),req_end_date:polGV('pm-e'),insurance_company:polGV('pm-c')},ov,this); });
+  }
+  function polReqUpdate(id,s,e,comp){ polCloseMenus();
+    var ov=polModal('<h3><i class="bi bi-pencil-square"></i> עדכון פוליסה</h3>'+
+      '<div class="pm-f"><label>תאריך התחלה</label><input type="date" id="pm-s" value="'+(s||'')+'"></div>'+
+      '<div class="pm-f"><label>תאריך סיום</label><input type="date" id="pm-e" value="'+(e||'')+'"></div>'+
+      '<div class="pm-f"><label>חברת ביטוח</label><select id="pm-c">'+polInsurerOpts(comp||'')+'</select></div>'+
+      '<div class="pm-err"></div><div class="pm-foot"><button class="pm-btn" onclick="this.closest(\'.pol-modal\').remove()">ביטול</button>'+
+      '<button class="pm-btn pri">שמירת עדכון</button></div>');
+    ov.querySelector('.pm-btn.pri').addEventListener('click',function(){ polSendReq('/api/v2/policies/'+id+'/update',{req_start_date:polGV('pm-s'),req_end_date:polGV('pm-e'),insurance_company:polGV('pm-c')},ov,this); });
+  }
+  function polReqCancel(id){ polCloseMenus();
+    var ov=polModal('<h3><i class="bi bi-x-octagon"></i> בקשת ביטול פוליסה</h3>'+
+      '<div class="pm-f"><label>תאריך ביטול (מינימום '+POL_MIN_CANCEL+')</label><input type="date" id="pm-cd" min="'+POL_MIN_CANCEL+'" value="'+POL_MIN_CANCEL+'"></div>'+
+      '<div class="pm-err"></div><div class="pm-foot"><button class="pm-btn" onclick="this.closest(\'.pol-modal\').remove()">ביטול</button>'+
+      '<button class="pm-btn danger">שליחת בקשת ביטול</button></div>');
+    ov.querySelector('.pm-btn.danger').addEventListener('click',function(){ polSendReq('/api/v2/policies/'+id+'/cancel',{req_cancel_date:polGV('pm-cd')},ov,this); });
+  }
+</script>
+{{ end }}
+
+{{/* open-tab only: bulk action bar */}}
 {{ define "pol-script" }}
 <div class="pbulk" id="pol-bulk">
   <span class="cnt"><span id="pol-cnt">0</span> נבחרו</span>
@@ -147,9 +221,6 @@
   <button class="clear" onclick="polClear()">נקה בחירה</button>
 </div>
 <script>
-  function polToast(m){var t=document.getElementById('pol-toast');if(!t){t=document.createElement('div');t.id='pol-toast';document.body.appendChild(t);}t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
-  function polDrop(btn){var d=btn.parentElement,o=d.classList.contains('open');document.querySelectorAll('.pdrop.open').forEach(function(x){x.classList.remove('open');});if(!o)d.classList.add('open');}
-  document.addEventListener('click',function(e){ if(!e.target.closest('.pdrop')) document.querySelectorAll('.pdrop.open').forEach(function(x){x.classList.remove('open');}); });
   function polSelected(){ return [].slice.call(document.querySelectorAll('.pol-chk:checked')).map(function(c){return parseInt(c.value,10);}).filter(function(v){return !isNaN(v);}); }
   function polSel(){ var ids=polSelected(); var b=document.getElementById('pol-bulk'); if(!b)return;
     document.getElementById('pol-cnt').textContent=ids.length; b.classList.toggle('show', ids.length>0); }
@@ -159,13 +230,6 @@
     polToast('מבצע…');
     fetch('/api/v1/policies/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,ids:ids})})
       .then(function(r){return r.json();}).then(function(d){ polToast(d.message||'בוצע'); polClear(); }).catch(function(){polToast('שגיאה');}); }
-  function polStatus(id,status,label){ document.querySelectorAll('.pdrop.open').forEach(function(x){x.classList.remove('open');});
-    fetch('/api/v1/policies/'+id+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:status})})
-      .then(function(r){return r.json();}).then(function(d){ polToast((label||'')+' · '+(d.message||'עודכן')); setTimeout(function(){location.reload();},700); }).catch(function(){polToast('שגיאה');}); }
-  function polDel(id){ if(!confirm('למחוק את הפוליסה?'))return;
-    fetch('/api/v1/policies/'+id+'/delete',{method:'POST'}).then(function(r){return r.json();}).then(function(d){ polToast(d.message||'נמחק'); setTimeout(function(){location.reload();},700); }).catch(function(){polToast('שגיאה');}); }
-  function polNote(id,note){ fetch('/api/v1/policies/'+id+'/note',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:note})})
-      .then(function(r){return r.json();}).then(function(d){ polToast(d.message||'נשמר'); }).catch(function(){}); }
   (function(){ var b=document.getElementById('pol-bulk'); if(b && b.parentElement!==document.body) document.body.appendChild(b); })();
 </script>
 {{ end }}
