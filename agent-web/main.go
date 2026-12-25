@@ -153,6 +153,8 @@ func main() {
 	r.GET("/employees", employeesPage)
 	r.GET("/employee", employeePage)
 	r.GET("/employers", employersPage)
+	r.GET("/chat", chatPage)
+	r.POST("/chat/send", chatSend)
 	r.POST("/api/v1/employee/action", employeeAction)
 	r.POST("/api/v1/employee/edit", employeeEdit)
 	r.GET("/policies/export", policiesExport)

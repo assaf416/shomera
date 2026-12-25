@@ -1,0 +1,148 @@
+{{ define "chat-styles" }}
+<style>
+.chat-wrap{display:grid;grid-template-columns:320px 1fr;gap:1rem;height:calc(100vh - 160px);min-height:460px;}
+.chat-list{background:#fff;border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;}
+.chat-list .srch{padding:.7rem;border-bottom:1px solid var(--line);}
+.chat-list .srch input{width:100%;border:1px solid var(--line);border-radius:999px;padding:.5rem .9rem;font-family:inherit;font-size:.9rem;}
+.chat-list .items{overflow-y:auto;flex:1;}
+.ci{display:block;padding:.7rem .9rem;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);}
+.ci:hover{background:#f7f9fd;}
+.ci.active{background:#eaf6fc;border-right:3px solid var(--blue);}
+.ci .nm{font-weight:700;font-size:.92rem;display:flex;justify-content:space-between;align-items:center;gap:.4rem;}
+.ci .nm .cnt{background:var(--blue);color:#fff;border-radius:999px;font-size:.68rem;padding:1px 7px;font-weight:700;}
+.ci .pv{color:var(--muted);font-size:.8rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ci .pv b{color:#334155;font-weight:700;}
+.chat-conv{background:#fff;border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;}
+.cc-head{padding:.8rem 1rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.6rem;}
+.cc-head .av{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;}
+.cc-head .t{font-weight:800;}
+.cc-head .s{color:var(--muted);font-size:.8rem;}
+.cc-body{flex:1;overflow-y:auto;padding:1rem;background:#f4f6fb;display:flex;flex-direction:column;gap:.55rem;}
+.bub{max-width:72%;padding:.55rem .8rem;border-radius:14px;font-size:.92rem;line-height:1.4;box-shadow:0 1px 1px rgba(16,42,99,.05);}
+.bub .meta{font-size:.68rem;opacity:.7;margin-top:4px;}
+.bub .ctx{display:inline-flex;gap:.3rem;flex-wrap:wrap;margin-bottom:5px;font-size:.72rem;}
+.bub .ctx span{background:rgba(0,0,0,.08);border-radius:6px;padding:1px 6px;}
+.bub.mine{align-self:flex-start;background:var(--blue);color:#fff;border-top-right-radius:4px;}
+.bub.theirs{align-self:flex-end;background:#fff;border:1px solid var(--line);border-top-left-radius:4px;}
+.bub.mine .ctx span{background:rgba(255,255,255,.22);}
+.cc-empty{flex:1;display:grid;place-items:center;color:var(--muted);text-align:center;padding:2rem;}
+.cc-compose{border-top:1px solid var(--line);padding:.7rem;display:flex;flex-direction:column;gap:.5rem;background:#fff;}
+.cc-attach{display:flex;gap:.5rem;flex-wrap:wrap;}
+.cc-attach select,.cc-attach input{border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;font-family:inherit;font-size:.82rem;}
+.cc-attach select{flex:1;min-width:120px;}.cc-attach input{flex:1;min-width:120px;}
+.cc-row{display:flex;gap:.5rem;align-items:flex-end;}
+.cc-row textarea{flex:1;border:1px solid var(--line);border-radius:12px;padding:.55rem .8rem;font-family:inherit;font-size:.92rem;resize:none;min-height:42px;max-height:120px;}
+.cc-row button{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:.6rem 1.1rem;font-weight:800;cursor:pointer;font-family:inherit;}
+.cc-row button:hover{background:var(--blue-dk);}
+</style>
+{{ end }}
+
+{{ define "chat-threadview" }}
+{{ if .selEmp }}
+  <div class="cc-head">
+    <span class="av"><i class="bi bi-building"></i></span>
+    <div><div class="t">{{ .selEmp.Name }}</div><div class="s">{{ if .selEmp.City }}{{ .selEmp.City }} · {{ end }}{{ .selEmp.EmployeeCount }} עובדים</div></div>
+  </div>
+  <div class="cc-body" id="cc-body">
+    {{ range .messages }}
+      <div class="bub {{ if .Mine }}mine{{ else }}theirs{{ end }}">
+        {{ if or .EmployeeName .PolicyNo }}
+          <div class="ctx">
+            {{ if .EmployeeName }}<span>👤 {{ .EmployeeName }}{{ if .Passport }} · {{ .Passport }}{{ end }}</span>{{ end }}
+            {{ if .PolicyNo }}<span>📄 פוליסה {{ .PolicyNo }}</span>{{ end }}
+          </div>
+        {{ end }}
+        <div>{{ .Body }}</div>
+        <div class="meta">{{ if .Mine }}אני{{ else }}{{ .Sender }}{{ end }} · {{ .CreatedAt }}</div>
+      </div>
+    {{ else }}
+      <div class="cc-empty">אין עדיין הודעות. כתוב הודעה ראשונה למטה.</div>
+    {{ end }}
+  </div>
+  <form class="cc-compose" method="post" action="/chat/send" onsubmit="return chatPrep(this)">
+    <input type="hidden" name="employer_id" value="{{ .selID }}">
+    <input type="hidden" name="employee_name" value="">
+    <input type="hidden" name="passport" value="">
+    <div class="cc-attach">
+      <select id="cc-emp" onchange="chatPickEmp(this)">
+        <option value="">— צרף עובד (לא חובה) —</option>
+        {{ range .chatEmployees }}<option value="{{ .Passport }}" data-name="{{ .FirstName }} {{ .LastName }}">{{ .FirstName }} {{ .LastName }} · {{ .Passport }}</option>{{ end }}
+      </select>
+      <input type="text" name="policy_no" placeholder="מס׳ פוליסה (לא חובה)">
+    </div>
+    <div class="cc-row">
+      <textarea name="body" placeholder="כתוב הודעה…" required></textarea>
+      <button type="submit">שלח</button>
+    </div>
+  </form>
+{{ else }}
+  <div class="cc-empty">בחר מעסיק מהרשימה כדי להתחיל שיחה 💬</div>
+{{ end }}
+{{ end }}
+
+{{ define "chat-script" }}
+<script>
+function chatPickEmp(sel){
+  var f=sel.closest('form');
+  var opt=sel.options[sel.selectedIndex];
+  f.passport.value=sel.value;
+  f.employee_name.value=sel.value ? (opt.getAttribute('data-name')||'') : '';
+}
+function chatPrep(f){ return (f.body.value||'').trim()!==''; }
+(function(){var b=document.getElementById('cc-body'); if(b) b.scrollTop=b.scrollHeight;})();
+</script>
+{{ end }}
+
+{{ define "chat-d" }}
+{{ template "chat-styles" . }}
+<div class="chat-wrap">
+  <aside class="chat-list">
+    <form class="srch" method="get" action="/chat">
+      {{ if .selID }}<input type="hidden" name="employer_id" value="{{ .selID }}">{{ end }}
+      <input type="text" name="q" value="{{ .query }}" placeholder="חפש מעסיק…">
+    </form>
+    <div class="items">
+      {{ range .rows }}
+        <a class="ci {{ if eq .ID $.selID }}active{{ end }}" href="/chat?employer_id={{ .ID }}{{ if $.query }}&q={{ $.query }}{{ end }}">
+          <div class="nm"><span>{{ .Name }}</span>{{ if .Preview.Count }}<span class="cnt">{{ .Preview.Count }}</span>{{ end }}</div>
+          <div class="pv">{{ if .Preview.HasThread }}{{ if eq .Preview.LastSender "agent" }}<b>אני:</b> {{ end }}{{ .Preview.LastBody }}{{ else }}{{ if .City }}{{ .City }} · {{ end }}{{ .EmployeeCount }} עובדים{{ end }}</div>
+        </a>
+      {{ else }}
+        <div class="cc-empty">אין מעסיקים</div>
+      {{ end }}
+    </div>
+  </aside>
+  <section class="chat-conv">{{ template "chat-threadview" . }}</section>
+</div>
+{{ template "chat-script" . }}
+{{ end }}
+
+{{ define "chat-m" }}
+{{ template "chat-styles" . }}
+<style>
+.chat-m-conv{display:flex;flex-direction:column;height:calc(100vh - 150px);}
+.chat-m-back{display:inline-flex;align-items:center;gap:.4rem;color:var(--blue);text-decoration:none;font-weight:700;padding:.5rem .2rem;}
+.chat-m-list .ci{border-radius:10px;margin:.3rem .2rem;border:1px solid var(--line);}
+</style>
+{{ if .selEmp }}
+  <div class="chat-m-conv">
+    <a class="chat-m-back" href="/chat{{ if .query }}?q={{ .query }}{{ end }}"><i class="bi bi-chevron-right"></i> חזרה לרשימה</a>
+    <section class="chat-conv" style="flex:1;">{{ template "chat-threadview" . }}</section>
+  </div>
+  {{ template "chat-script" . }}
+{{ else }}
+  <div class="chat-m-list">
+    <form class="srch" method="get" action="/chat" style="padding:.2rem .2rem .6rem;">
+      <input type="text" name="q" value="{{ .query }}" placeholder="חפש מעסיק…" style="width:100%;border:1px solid var(--line);border-radius:999px;padding:.55rem .9rem;font-family:inherit;">
+    </form>
+    {{ range .rows }}
+      <a class="ci" href="/chat?employer_id={{ .ID }}">
+        <div class="nm"><span>{{ .Name }}</span>{{ if .Preview.Count }}<span class="cnt">{{ .Preview.Count }}</span>{{ end }}</div>
+        <div class="pv">{{ if .Preview.HasThread }}{{ if eq .Preview.LastSender "agent" }}<b>אני:</b> {{ end }}{{ .Preview.LastBody }}{{ else }}{{ if .City }}{{ .City }} · {{ end }}{{ .EmployeeCount }} עובדים{{ end }}</div>
+      </a>
+    {{ else }}
+      <div class="cc-empty">אין מעסיקים</div>
+    {{ end }}
+  </div>
+{{ end }}
+{{ end }}

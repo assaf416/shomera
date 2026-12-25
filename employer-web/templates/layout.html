@@ -102,6 +102,7 @@
                     <a href="/medical-forms" class="{{ if eq .page "medforms" }}active{{ end }}"><i class="bi bi-clipboard2-pulse"></i>שאלונים רפואיים</a>
                     <a href="/injury-forms" class="{{ if eq .page "injuries" }}active{{ end }}"><i class="bi bi-bandaid"></i>דיווחי פגיעה</a>
                     <a href="/documents" class="{{ if eq .page "documents" }}active{{ end }}"><i class="bi bi-folder2-open"></i>מסמכים</a>
+                    <a href="/messages" class="{{ if eq .page "messages" }}active{{ end }}"><i class="bi bi-chat-dots"></i>הודעות מהסוכן</a>
                 </nav>
             </aside>
             <div class="main">
@@ -118,6 +119,7 @@
                     {{ else if eq .page "employees" }}{{ template "employees-d" . }}
                     {{ else if eq .page "employee" }}{{ template "employee-d" . }}
                     {{ else if or (eq .page "medforms") (eq .page "injuries") (eq .page "documents") }}{{ template "records-d" . }}
+                    {{ else if eq .page "messages" }}{{ template "messages-d" . }}
                     {{ else }}{{ template "home-d" . }}{{ end }}
                 </div>
                 <div class="foot">{{ .T.copyright }}</div>
@@ -138,6 +140,7 @@
                 {{ else if eq .page "employees" }}{{ template "employees-m" . }}
                 {{ else if eq .page "employee" }}{{ template "employee-m" . }}
                 {{ else if or (eq .page "medforms") (eq .page "injuries") (eq .page "documents") }}{{ template "records-m" . }}
+                {{ else if eq .page "messages" }}{{ template "messages-m" . }}
                 {{ else }}{{ template "home-m" . }}{{ end }}
             </div>
             <nav class="mtabbar">
@@ -147,6 +150,7 @@
                 <a href="/medical-forms" class="{{ if eq .page "medforms" }}active{{ end }}"><i class="bi bi-clipboard2-pulse"></i>שאלונים</a>
                 <a href="/injury-forms" class="{{ if eq .page "injuries" }}active{{ end }}"><i class="bi bi-bandaid"></i>פגיעות</a>
                 <a href="/documents" class="{{ if eq .page "documents" }}active{{ end }}"><i class="bi bi-folder2-open"></i>מסמכים</a>
+                <a href="/messages" class="{{ if eq .page "messages" }}active{{ end }}"><i class="bi bi-chat-dots"></i>הודעות</a>
             </nav>
         </div>
     </div>

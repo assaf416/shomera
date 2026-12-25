@@ -101,6 +101,7 @@
                     <a href="/policies" class="{{ if eq .page "policies" }}active{{ end }}"><i class="bi bi-file-earmark-medical"></i>פוליסות</a>
                     <a href="/employees" class="{{ if eq .page "employees" }}active{{ end }}"><i class="bi bi-people"></i>עובדים</a>
                     <a href="/employers" class="{{ if eq .page "employers" }}active{{ end }}"><i class="bi bi-building"></i>מעסיקים</a>
+                    <a href="/chat" class="{{ if eq .page "chat" }}active{{ end }}"><i class="bi bi-chat-dots"></i>צ׳אט מעסיקים</a>
                 </nav>
             </aside>
             <div class="main">
@@ -114,6 +115,7 @@
                     {{ else if eq .page "employees" }}{{ template "employees-d" . }}
                     {{ else if eq .page "employee" }}{{ template "employee-d" . }}
                     {{ else if eq .page "employers" }}{{ template "employers-d" . }}
+                    {{ else if eq .page "chat" }}{{ template "chat-d" . }}
                     {{ else }}{{ template "home-d" . }}{{ end }}
                 </div>
                 <div class="foot">© 2026 פרלה — אפליקציית סוכן</div>
@@ -131,6 +133,7 @@
                 {{ else if eq .page "employees" }}{{ template "employees-m" . }}
                 {{ else if eq .page "employee" }}{{ template "employee-m" . }}
                 {{ else if eq .page "employers" }}{{ template "employers-m" . }}
+                {{ else if eq .page "chat" }}{{ template "chat-m" . }}
                 {{ else }}{{ template "home-m" . }}{{ end }}
             </div>
             <nav class="mtabbar">
@@ -138,6 +141,7 @@
                 <a href="/policies" class="{{ if eq .page "policies" }}active{{ end }}"><i class="bi bi-file-earmark-medical"></i>פוליסות</a>
                 <a href="/employees" class="{{ if eq .page "employees" }}active{{ end }}"><i class="bi bi-people"></i>עובדים</a>
                 <a href="/employers" class="{{ if eq .page "employers" }}active{{ end }}"><i class="bi bi-building"></i>מעסיקים</a>
+                <a href="/chat" class="{{ if eq .page "chat" }}active{{ end }}"><i class="bi bi-chat-dots"></i>צ׳אט</a>
             </nav>
         </div>
     </div>

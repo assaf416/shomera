@@ -1,0 +1,69 @@
+{{ define "messages-shared" }}
+<style>
+.msg-conv{background:#fff;border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;height:calc(100vh - 170px);min-height:440px;}
+.mc-head{padding:.8rem 1rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.6rem;}
+.mc-head .av{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;}
+.mc-head .t{font-weight:800;}
+.mc-head .s{color:var(--muted);font-size:.8rem;}
+.mc-body{flex:1;overflow-y:auto;padding:1rem;background:#f4f6fb;display:flex;flex-direction:column;gap:.55rem;}
+.bub{max-width:74%;padding:.55rem .8rem;border-radius:14px;font-size:.92rem;line-height:1.4;box-shadow:0 1px 1px rgba(16,42,99,.05);}
+.bub .meta{font-size:.68rem;opacity:.7;margin-top:4px;}
+.bub .ctx{display:inline-flex;gap:.3rem;flex-wrap:wrap;margin-bottom:5px;font-size:.72rem;}
+.bub .ctx span{background:rgba(0,0,0,.08);border-radius:6px;padding:1px 6px;}
+.bub.mine{align-self:flex-start;background:var(--blue);color:#fff;border-top-right-radius:4px;}
+.bub.theirs{align-self:flex-end;background:#fff;border:1px solid var(--line);border-top-left-radius:4px;}
+.bub.mine .ctx span{background:rgba(255,255,255,.22);}
+.mc-empty{flex:1;display:grid;place-items:center;color:var(--muted);text-align:center;padding:2rem;}
+.mc-compose{border-top:1px solid var(--line);padding:.7rem;display:flex;flex-direction:column;gap:.5rem;background:#fff;}
+.mc-attach{display:flex;gap:.5rem;flex-wrap:wrap;}
+.mc-attach select,.mc-attach input{border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;font-family:inherit;font-size:.82rem;flex:1;min-width:120px;}
+.mc-row{display:flex;gap:.5rem;align-items:flex-end;}
+.mc-row textarea{flex:1;border:1px solid var(--line);border-radius:12px;padding:.55rem .8rem;font-family:inherit;font-size:.92rem;resize:none;min-height:42px;max-height:120px;}
+.mc-row button{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:.6rem 1.1rem;font-weight:800;cursor:pointer;font-family:inherit;}
+</style>
+<div class="msg-conv">
+  <div class="mc-head">
+    <span class="av"><i class="bi bi-person-badge"></i></span>
+    <div><div class="t">הסוכן שלך</div><div class="s">פרלה · שירות סוכן</div></div>
+  </div>
+  <div class="mc-body" id="mc-body">
+    {{ range .messages }}
+      <div class="bub {{ if .Mine }}mine{{ else }}theirs{{ end }}">
+        {{ if or .EmployeeName .PolicyNo }}
+          <div class="ctx">
+            {{ if .EmployeeName }}<span>👤 {{ .EmployeeName }}{{ if .Passport }} · {{ .Passport }}{{ end }}</span>{{ end }}
+            {{ if .PolicyNo }}<span>📄 פוליסה {{ .PolicyNo }}</span>{{ end }}
+          </div>
+        {{ end }}
+        <div>{{ .Body }}</div>
+        <div class="meta">{{ if .Mine }}אני{{ else }}הסוכן{{ end }} · {{ .CreatedAt }}</div>
+      </div>
+    {{ else }}
+      <div class="mc-empty">אין עדיין הודעות. כתוב לסוכן שלך הודעה ראשונה 💬</div>
+    {{ end }}
+  </div>
+  <form class="mc-compose" method="post" action="/messages/send" onsubmit="return msgPrep(this)">
+    <input type="hidden" name="employee_name" value="">
+    <input type="hidden" name="passport" value="">
+    <div class="mc-attach">
+      <select id="mc-emp" onchange="msgPickEmp(this)">
+        <option value="">— צרף עובד (לא חובה) —</option>
+        {{ range .chatEmployees }}<option value="{{ .Passport }}" data-name="{{ .FirstName }} {{ .LastName }}">{{ .FirstName }} {{ .LastName }} · {{ .Passport }}</option>{{ end }}
+      </select>
+      <input type="text" name="policy_no" placeholder="מס׳ פוליסה (לא חובה)">
+    </div>
+    <div class="mc-row">
+      <textarea name="body" placeholder="כתוב הודעה לסוכן…" required></textarea>
+      <button type="submit">שלח</button>
+    </div>
+  </form>
+</div>
+<script>
+function msgPickEmp(sel){var f=sel.closest('form');var o=sel.options[sel.selectedIndex];f.passport.value=sel.value;f.employee_name.value=sel.value?(o.getAttribute('data-name')||''):'';}
+function msgPrep(f){return (f.body.value||'').trim()!=='';}
+(function(){var b=document.getElementById('mc-body');if(b)b.scrollTop=b.scrollHeight;})();
+</script>
+{{ end }}
+
+{{ define "messages-d" }}{{ template "messages-shared" . }}{{ end }}
+{{ define "messages-m" }}{{ template "messages-shared" . }}{{ end }}
