@@ -47,6 +47,14 @@ func migrate() {
 		CREATE INDEX IF NOT EXISTS idx_pol_status ON policies(status);
 		CREATE INDEX IF NOT EXISTS idx_emp_employer ON employees(employer_id);
 	`)
+	// extra columns shown on the open-policies view (handler, notes, editable client note)
+	for _, col := range []string{
+		`ALTER TABLE policies ADD COLUMN handler TEXT DEFAULT ''`,
+		`ALTER TABLE policies ADD COLUMN notes TEXT DEFAULT ''`,
+		`ALTER TABLE policies ADD COLUMN client_note TEXT DEFAULT ''`,
+	} {
+		db.Exec(col) // ignore "duplicate column" on existing DBs
+	}
 	if err != nil {
 		log.Fatalf("migrate: %v", err)
 	}
@@ -83,7 +91,8 @@ func seedIfEmpty() {
 		if p.Signed {
 			signed = 1
 		}
-		tx.Exec(`INSERT INTO policies VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		tx.Exec(`INSERT INTO policies(id,employee_id,employee_name,employer_id,employer_name,insurance_company_name,policy_no,kp_no,kp_name,passport,employee_no,start_date,end_date,bmi,status,request_date,signed)
+			VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 			p.ID, p.EmployeeID, p.EmployeeName, p.EmployerID, p.EmployerName, p.InsuranceCompanyName,
 			p.PolicyNo, p.KpNo, p.KpName, p.Passport, p.EmployeeNo, p.StartDate, p.EndDate,
 			p.BMI, p.Status, p.RequestDate, signed)
@@ -125,18 +134,21 @@ func scanPolicies(rows *sql.Rows) []Policy {
 	for rows.Next() {
 		var p Policy
 		var signed int
+		var handler, notes, clientNote sql.NullString
 		if err := rows.Scan(&p.ID, &p.EmployeeID, &p.EmployeeName, &p.EmployerID, &p.EmployerName,
 			&p.InsuranceCompanyName, &p.PolicyNo, &p.KpNo, &p.KpName, &p.Passport, &p.EmployeeNo,
-			&p.StartDate, &p.EndDate, &p.BMI, &p.Status, &p.RequestDate, &signed); err != nil {
+			&p.StartDate, &p.EndDate, &p.BMI, &p.Status, &p.RequestDate, &signed,
+			&handler, &notes, &clientNote); err != nil {
 			continue
 		}
 		p.Signed = signed == 1
+		p.Handler, p.Notes, p.ClientNote = handler.String, notes.String, clientNote.String
 		out = append(out, p)
 	}
 	return out
 }
 
-const policyCols = `id,employee_id,employee_name,employer_id,employer_name,insurance_company_name,policy_no,kp_no,kp_name,passport,employee_no,start_date,end_date,bmi,status,request_date,signed`
+const policyCols = `id,employee_id,employee_name,employer_id,employer_name,insurance_company_name,policy_no,kp_no,kp_name,passport,employee_no,start_date,end_date,bmi,status,request_date,signed,COALESCE(handler,''),COALESCE(notes,''),COALESCE(client_note,'')`
 
 func dbPolicies(status, q string) []Policy {
 	sqlStr := `SELECT ` + policyCols + ` FROM policies WHERE 1=1`
