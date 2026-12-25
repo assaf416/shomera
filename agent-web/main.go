@@ -267,30 +267,92 @@ func employeePage(c *gin.Context) {
 	})
 }
 
-// employeeAction — demo endpoint for the hamburger-menu actions (isure / kp card /
-// send sms / etc.). Returns a human message the UI shows as a toast.
+// employeeAction — hamburger-menu actions. isure / kp_card / send_sms call the
+// real doc-manager service and return a URL to open; others are local.
 func employeeAction(c *gin.Context) {
 	var in struct {
-		Action   string `json:"action"`
-		Passport string `json:"passport"`
-		Label    string `json:"label"`
+		Action       string `json:"action"`
+		Passport     string `json:"passport"`
+		EmployeeName string `json:"employee_name"`
+		PhoneNo      string `json:"phone_no"`
+		Insurer      string `json:"insurer"`  // Hebrew insurer name
+		KpName       string `json:"kp_name"`  // Hebrew health-fund name
+		KpNo         string `json:"kp_no"`
+		PolicyNo     string `json:"policy_no"`
+		StartDate    string `json:"start_date"`
+		EndDate      string `json:"end_date"`
+		Label        string `json:"label"`
 	}
 	_ = c.ShouldBindJSON(&in)
-	msg := map[string]string{
-		"isure":    "אישור ביטוח הופק ונשלח",
-		"kp_card":  "כרטיס קופת חולים הופק",
-		"send_sms": "SMS נשלח לעובד למילוי השאלון",
-		"show":     "פותח מסמך…",
-		"approve":  "הבקשה אושרה",
-		"reject":   "הבקשה נדחתה",
-	}[in.Action]
-	if msg == "" {
-		msg = "בוצע"
+
+	switch in.Action {
+	case "isure":
+		key := insurerKey[in.Insurer]
+		if key == "" {
+			c.JSON(http.StatusOK, gin.H{"ok": false, "message": "אין תבנית אישור ל" + in.Insurer})
+			return
+		}
+		res, code, err := docPost("/api/v1/isure", map[string]interface{}{
+			"insurer": key, "employee_name": in.EmployeeName, "passport": in.Passport,
+			"kp_no": in.KpNo, "policy_no": in.PolicyNo, "start_date": in.StartDate, "end_date": in.EndDate,
+		})
+		if err != nil || code != 200 {
+			c.JSON(http.StatusOK, gin.H{"ok": false, "message": "שגיאה בהפקת אישור ביטוח"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"ok": true, "message": "אישור ביטוח הופק", "url": absURL(str2(res["isure_url"]))})
+
+	case "kp_card":
+		key := kpKey[in.KpName]
+		if key == "" {
+			c.JSON(http.StatusOK, gin.H{"ok": false, "message": "אין תבנית כרטיס ל" + in.KpName})
+			return
+		}
+		res, code, err := docPost("/api/v1/kp-cards", map[string]interface{}{
+			"card_type": key, "name": in.EmployeeName, "uid": in.KpNo, "passport": in.Passport,
+		})
+		if err != nil || code != 200 {
+			c.JSON(http.StatusOK, gin.H{"ok": false, "message": "שגיאה בהפקת כרטיס קופ״ח"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"ok": true, "message": "כרטיס קופת חולים הופק", "url": absURL(str2(res["card_url"]))})
+
+	case "send_sms":
+		tmpl := insurerMFTemplate[in.Insurer]
+		if tmpl == "" {
+			tmpl = "menora-img"
+		}
+		phone := in.PhoneNo
+		if phone == "" {
+			phone = "0500000000"
+		}
+		res, code, err := docPost("/api/v1/medical-forms", map[string]interface{}{
+			"template": tmpl, "employee_name": in.EmployeeName, "passport": in.Passport,
+			"phone_no": phone, "language": "he",
+		})
+		if err != nil || code != 200 {
+			c.JSON(http.StatusOK, gin.H{"ok": false, "message": "שגיאה בשליחת SMS"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"ok": true, "message": "SMS נשלח לעובד למילוי השאלון", "url": absURL(str2(res["fill_url"]))})
+
+	default:
+		msg := map[string]string{"show": "פותח מסמך…", "approve": "הבקשה אושרה", "reject": "הבקשה נדחתה"}[in.Action]
+		if msg == "" {
+			msg = "בוצע"
+		}
+		if in.Label != "" {
+			msg += " · " + in.Label
+		}
+		c.JSON(http.StatusOK, gin.H{"ok": true, "message": msg})
 	}
-	if in.Label != "" {
-		msg += " · " + in.Label
+}
+
+func str2(v interface{}) string {
+	if s, ok := v.(string); ok {
+		return s
 	}
-	c.JSON(http.StatusOK, gin.H{"ok": true, "message": msg})
+	return ""
 }
 
 func cors() gin.HandlerFunc {

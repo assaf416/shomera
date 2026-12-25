@@ -68,9 +68,9 @@
         <tr><td style="font-weight:700;">{{ .InsuranceCompanyName }}</td><td dir="ltr">{{ .PolicyNo }}</td><td>{{ .EmployerName }}</td>
           <td style="white-space:nowrap;">{{ .StartDate }} — {{ .EndDate }}</td><td><span class="ep-badge">{{ .Status }}</span></td>
           <td><div class="ham"><button class="ham-btn" type="button" onclick="epToggle(this)">⋮</button><div class="ham-menu">
-            <div class="ham-act" onclick="epAct('isure','אישור ביטוח — {{ .PolicyNo }}')"><i class="bi bi-file-earmark-medical"></i> הצג אישור ביטוח</div>
-            <div class="ham-act" onclick="epAct('kp_card','{{ .KpName }}')"><i class="bi bi-person-vcard"></i> כרטיס קופת חולים</div>
-            <div class="ham-act" onclick="epAct('show','פוליסה {{ .PolicyNo }}')"><i class="bi bi-eye"></i> פרטי פוליסה</div>
+            <div class="ham-act" data-act="isure" data-insurer="{{ .InsuranceCompanyName }}" data-policy="{{ .PolicyNo }}" data-kpno="{{ .KpNo }}" data-start="{{ .StartDate }}" data-end="{{ .EndDate }}" onclick="epActEl(this)"><i class="bi bi-file-earmark-medical"></i> הצג אישור ביטוח</div>
+            <div class="ham-act" data-act="kp_card" data-kpname="{{ .KpName }}" data-kpno="{{ .KpNo }}" onclick="epActEl(this)"><i class="bi bi-person-vcard"></i> כרטיס קופת חולים</div>
+            <div class="ham-act" data-act="show" data-label="פוליסה {{ .PolicyNo }}" onclick="epActEl(this)"><i class="bi bi-eye"></i> פרטי פוליסה</div>
           </div></div></td></tr>
       {{ else }}<tr><td colspan="6" class="ep-empty">אין פוליסות</td></tr>{{ end }}</tbody>
     </table></div>
@@ -84,8 +84,8 @@
         <tr><td style="font-weight:700;">{{ .employer_name }}</td><td>{{ .insurance_company_name }}</td><td>{{ .sent_at }}</td>
           <td>{{ if eq (printf "%v" .status) "מולא" }}<span class="ep-badge ok">מולא</span>{{ else }}<span class="ep-badge warn">לא מולא</span>{{ end }}</td>
           <td><div class="ham"><button class="ham-btn" type="button" onclick="epToggle(this)">⋮</button><div class="ham-menu">
-            {{ if not (eq (printf "%v" .status) "מולא") }}<div class="ham-act" onclick="epAct('send_sms','{{ .employer_name }}')"><i class="bi bi-chat-dots"></i> שלח SMS לעובד</div>{{ end }}
-            <div class="ham-act" onclick="epAct('show','שאלון — {{ .employer_name }}')"><i class="bi bi-eye"></i> הצג שאלון</div>
+            {{ if not (eq (printf "%v" .status) "מולא") }}<div class="ham-act" data-act="send_sms" data-insurer="{{ .insurance_company_name }}" onclick="epActEl(this)"><i class="bi bi-chat-dots"></i> שלח SMS לעובד</div>{{ end }}
+            <div class="ham-act" data-act="show" data-label="שאלון — {{ .employer_name }}" onclick="epActEl(this)"><i class="bi bi-eye"></i> הצג שאלון</div>
           </div></div></td></tr>
       {{ else }}<tr><td colspan="5" class="ep-empty">אין שאלונים</td></tr>{{ end }}</tbody>
     </table></div>
@@ -99,7 +99,7 @@
         <tr><td style="font-weight:700;">{{ .employer_name }}</td><td>{{ .injury_date }}</td><td>{{ .injured_limb }}</td><td>{{ .injury_location }}</td>
           <td><span class="ep-badge">{{ .status }}</span></td>
           <td><div class="ham"><button class="ham-btn" type="button" onclick="epToggle(this)">⋮</button><div class="ham-menu">
-            <div class="ham-act" onclick="epAct('show','טופס פגיעה')"><i class="bi bi-eye"></i> הצג טופס פגיעה</div>
+            <div class="ham-act" data-act="show" data-label="טופס פגיעה" onclick="epActEl(this)"><i class="bi bi-eye"></i> הצג טופס פגיעה</div>
           </div></div></td></tr>
       {{ else }}<tr><td colspan="6" class="ep-empty">אין דיווחי פגיעה</td></tr>{{ end }}</tbody>
     </table></div>
@@ -113,8 +113,8 @@
         <tr><td style="font-weight:700;">{{ .employer_name }}</td><td>{{ .kind }}</td><td>{{ .detail }}</td>
           <td><span class="ep-badge warn">{{ .status }}</span></td>
           <td><div class="ham"><button class="ham-btn" type="button" onclick="epToggle(this)">⋮</button><div class="ham-menu">
-            <div class="ham-act" onclick="epAct('approve','{{ .kind }}')"><i class="bi bi-check2"></i> אשר בקשה</div>
-            <div class="ham-act danger" onclick="epAct('reject','{{ .kind }}')"><i class="bi bi-x"></i> דחה בקשה</div>
+            <div class="ham-act" data-act="approve" data-label="{{ .kind }}" onclick="epActEl(this)"><i class="bi bi-check2"></i> אשר בקשה</div>
+            <div class="ham-act danger" data-act="reject" data-label="{{ .kind }}" onclick="epActEl(this)"><i class="bi bi-x"></i> דחה בקשה</div>
           </div></div></td></tr>
       {{ else }}<tr><td colspan="5" class="ep-empty">אין בקשות שינוי</td></tr>{{ end }}</tbody>
     </table></div>
@@ -127,7 +127,7 @@
       <tbody>{{ range .documents }}
         <tr><td style="font-weight:700;">{{ .employer_name }}</td><td>{{ .kind }}</td><td><i class="bi bi-file-earmark-text"></i> {{ .filename }}</td><td>{{ .created_at }}</td>
           <td><div class="ham"><button class="ham-btn" type="button" onclick="epToggle(this)">⋮</button><div class="ham-menu">
-            <div class="ham-act" onclick="epAct('show','{{ .filename }}')"><i class="bi bi-download"></i> הצג / הורד</div>
+            <div class="ham-act" data-act="show" data-label="{{ .filename }}" onclick="epActEl(this)"><i class="bi bi-download"></i> הצג / הורד</div>
           </div></div></td></tr>
       {{ else }}<tr><td colspan="5" class="ep-empty">אין מסמכים</td></tr>{{ end }}</tbody>
     </table></div>
@@ -137,6 +137,8 @@
 <div id="ep-toast"></div>
 <script>
   var EP_PASS = {{ $pass }};
+  var EP_NAME = {{ printf "%s %s" .emp.FirstName .emp.LastName }};
+  var EP_PHONE = {{ .emp.PhoneNo }};
   function epToggle(btn){
     var ham=btn.parentElement, open=ham.classList.contains('open');
     document.querySelectorAll('.ham.open').forEach(function(h){h.classList.remove('open');});
@@ -144,10 +146,16 @@
   }
   document.addEventListener('click',function(e){ if(!e.target.closest('.ham')) document.querySelectorAll('.ham.open').forEach(function(h){h.classList.remove('open');}); });
   function epToast(msg){ var t=document.getElementById('ep-toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2600); }
-  function epAct(action,label){
+  function epActEl(el){
+    var d=el.dataset;
     document.querySelectorAll('.ham.open').forEach(function(h){h.classList.remove('open');});
-    fetch('/api/v1/employee/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,label:label,passport:EP_PASS})})
-      .then(function(r){return r.json();}).then(function(d){epToast(d.message||'בוצע');}).catch(function(){epToast('שגיאה');});
+    var body={action:d.act,passport:EP_PASS,employee_name:EP_NAME,phone_no:EP_PHONE,
+      insurer:d.insurer||'',kp_name:d.kpname||'',kp_no:d.kpno||'',policy_no:d.policy||'',
+      start_date:d.start||'',end_date:d.end||'',label:d.label||''};
+    epToast('מבצע…');
+    fetch('/api/v1/employee/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json();}).then(function(d){ if(d.url){window.open(d.url,'_blank');} epToast(d.message||'בוצע'); })
+      .catch(function(){epToast('שגיאה');});
   }
 </script>
 {{ end }}
