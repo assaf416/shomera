@@ -179,11 +179,35 @@ func migrate() {
 		name TEXT, uid TEXT, passport TEXT, created_at TEXT
 	);
 
+	-- injury claim forms (T-250): fields positioned over the scanned form image, like medical forms
+	CREATE TABLE IF NOT EXISTS injury_forms (
+		id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE, template_key TEXT,
+		employee_id INTEGER, employer_id INTEGER,
+		employer_name TEXT, employer_phone TEXT, employer_fax TEXT, employer_tax_no TEXT,
+		employer_street TEXT, employer_house_no TEXT, employer_city TEXT, employer_postal_code TEXT,
+		employee_first_name TEXT, employee_last_name TEXT, employee_passport TEXT, employee_kp TEXT,
+		employee_occupation TEXT, gender TEXT,
+		injury_date TEXT, injury_time TEXT, injury_location TEXT, injury_address TEXT,
+		injury_description TEXT, injured_limb TEXT, disclaimer TEXT,
+		signed_by TEXT, role TEXT, signed_at TEXT, signature TEXT, employer_stamp TEXT,
+		status TEXT DEFAULT 'draft', perla_id INTEGER, pushed_at TEXT, created_at TEXT
+	);
+
 	-- call tracking for debugging every API hit
 	CREATE TABLE IF NOT EXISTS api_calls (
 		id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, method TEXT, path TEXT,
 		status INTEGER, duration_ms INTEGER, caller TEXT, request_body TEXT, response_summary TEXT
 	);
+	-- employer branding/legal assets (logo, stamp, lawyer signature) — kept out of the
+	-- employers row and normalised per kind so a row stays light and assets are optional.
+	CREATE TABLE IF NOT EXISTS employer_assets (
+		id INTEGER PRIMARY KEY AUTOINCREMENT, employer_id INTEGER NOT NULL,
+		kind TEXT NOT NULL, filename TEXT, content_type TEXT, data_base64 TEXT,
+		UNIQUE(employer_id, kind)
+	);
+	CREATE UNIQUE INDEX IF NOT EXISTS idx_employers_perla ON employers(perla_id);
+	CREATE INDEX IF NOT EXISTS idx_managers_emp ON managers(employer_id);
+	CREATE INDEX IF NOT EXISTS idx_assets_emp ON employer_assets(employer_id);
 	CREATE INDEX IF NOT EXISTS idx_mf_token ON medical_forms(token);
 	CREATE INDEX IF NOT EXISTS idx_ag_token ON aggrements(token);
 	CREATE INDEX IF NOT EXISTS idx_q_company ON questions(insurance_company_id);
@@ -191,6 +215,16 @@ func migrate() {
 	`
 	if _, err := db.Exec(stmts); err != nil {
 		log.Fatalf("migrate: %v", err)
+	}
+	// additive column migrations for existing DBs (ignore "duplicate column name")
+	for _, col := range []string{
+		`ALTER TABLE employers ADD COLUMN industry TEXT`,
+		`ALTER TABLE employers ADD COLUMN address TEXT`,
+		`ALTER TABLE isure_certificates ADD COLUMN brand_logo TEXT`,
+	} {
+		if _, err := db.Exec(col); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+			log.Fatalf("migrate column: %v", err)
+		}
 	}
 }
 

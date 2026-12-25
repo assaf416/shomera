@@ -1,0 +1,70 @@
+{{ define "mobile-layout" }}
+<!DOCTYPE html>
+<html lang="he" dir="{{ .dir }}" data-theme="{{ .schema }}">
+<head>
+  <meta charset="utf-8">
+  <title>דלור ביטוח עובדים</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, shrink-to-fit=no">
+  <meta name="theme-color" content="#0e2a63">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300..800&display=swap" rel="stylesheet">
+  <style>
+    :root{--brand-100:#d9e6ff;--brand-500:#2f6fed;--brand-600:#1f5bd6;--brand-700:#1846a8;--brand-900:#0e2a63;
+      --m-header-h:108px;--m-tabbar-h:60px;--m-page-bg:#f3f5f9;--m-surface:#fff;--m-border:#e4e7ee;--m-text:#1f2430;--m-muted:#6b7280;
+      --chip-bg:#fdf0cf;--chip-fg:#8a5b00;--chip-border:#f3dfa0;}
+    *{box-sizing:border-box;}
+    html,body{background:var(--m-page-bg);color:var(--m-text);font-family:'Open Sans',sans-serif;}
+    body{margin:0;padding-top:var(--m-header-h);padding-bottom:var(--m-tabbar-h);-webkit-tap-highlight-color:transparent;}
+    .m-header{position:fixed;top:0;inset-inline:0;z-index:30;background:var(--brand-900);color:#fff;padding:14px 16px 12px;}
+    .m-header-top{display:flex;align-items:center;justify-content:space-between;}
+    .m-brand{font-size:1.05rem;font-weight:600;}
+    .m-header-actions{display:flex;align-items:center;gap:16px;font-size:1.15rem;color:#cfd8ee;}
+    .m-avatar{width:32px;height:32px;border-radius:50%;background:var(--brand-500);color:#fff;font-size:.9rem;display:flex;align-items:center;justify-content:center;}
+    .m-search{margin-top:12px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:22px;padding:9px 14px;}
+    .m-search i{color:#b9c4dd;} .m-search input{flex:1;background:transparent;border:0;outline:none;color:#fff;font-size:.9rem;}
+    .m-search input::placeholder{color:#b9c4dd;}
+    .m-content{padding:16px;max-width:720px;margin:0 auto;}
+    .m-card{background:var(--m-surface);border:1px solid var(--m-border);border-radius:14px;margin-bottom:14px;overflow:hidden;}
+    .m-card-head{padding:12px 16px;font-weight:600;border-bottom:1px solid var(--m-border);display:flex;justify-content:space-between;align-items:center;}
+    .m-row{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #f0f2f6;text-decoration:none;color:inherit;}
+    .m-row:last-child{border-bottom:0;}
+    .m-row .sub{color:var(--m-muted);font-size:.8rem;}
+    .m-tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:600;}
+    .m-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .m-stat{background:var(--m-surface);border:1px solid var(--m-border);border-radius:14px;padding:14px;text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px;}
+    .m-stat .ico{width:42px;height:42px;border-radius:10px;background:var(--brand-100);color:var(--brand-700);display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+    .m-stat .val{font-size:1.4rem;font-weight:800;line-height:1;} .m-stat .lbl{font-size:.75rem;color:var(--m-muted);}
+    .m-tabbar{position:fixed;bottom:0;inset-inline:0;z-index:30;display:flex;justify-content:space-around;background:#fff;border-top:1px solid #e6e6e6;height:var(--m-tabbar-h);}
+    .m-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.68rem;color:#9a9a9a;text-decoration:none;}
+    .m-tab i{font-size:1.2rem;} .m-tab.is-active{color:var(--brand-500);font-weight:600;}
+    .m-section-title{font-weight:700;margin:4px 0 10px;}
+  </style>
+</head>
+<body>
+  <header class="m-header">
+    <div class="m-header-top">
+      <span class="m-brand">{{ .user.EmployerName }}</span>
+      <span class="m-header-actions">
+        <a href="/mobile/messages" style="color:inherit;"><i class="bi bi-bell"></i></a>
+        <span class="m-avatar"><i class="bi bi-person"></i></span>
+      </span>
+    </div>
+    <form action="/mobile/search" method="get" class="m-search">
+      <i class="bi bi-search"></i>
+      <input type="text" name="q" placeholder="{{ t .lang "חיפוש" }}" value="{{ .q }}">
+    </form>
+  </header>
+
+  <main class="m-content">{{ template "mobile-content" . }}</main>
+
+  <nav class="m-tabbar">
+    <a href="/mobile/home" class="m-tab {{ if eq .page "home" }}is-active{{ end }}"><i class="bi bi-house"></i>{{ t .lang "ראשי" }}</a>
+    <a href="/mobile/employees" class="m-tab {{ if or (eq .page "employees") (eq .page "employee") }}is-active{{ end }}"><i class="bi bi-people"></i>{{ t .lang "עובדים" }}</a>
+    <a href="/mobile/policies" class="m-tab {{ if eq .page "policies" }}is-active{{ end }}"><i class="bi bi-shield-check"></i>{{ t .lang "פוליסות" }}</a>
+    <a href="/mobile/medical_forms" class="m-tab {{ if or (eq .page "medical_forms") (eq .page "injury_reports") (eq .page "aggrements") (eq .page "documents") }}is-active{{ end }}"><i class="bi bi-folder2-open"></i>{{ t .lang "מסמכים" }}</a>
+    <a href="/mobile/search" class="m-tab {{ if eq .page "search" }}is-active{{ end }}"><i class="bi bi-search"></i>{{ t .lang "חיפוש" }}</a>
+  </nav>
+</body>
+</html>
+{{ end }}

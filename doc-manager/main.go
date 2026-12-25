@@ -37,6 +37,8 @@ func main() {
 	initDB(cfg.Database.Path)
 	loadFormTemplates()
 	loadKpTemplates()
+	loadIsureTemplates()
+	loadInjuryTemplates()
 
 	// messaging client built from config.yml (self-contained)
 	msg = &messaging.Config{}
@@ -62,24 +64,40 @@ func main() {
 	r.Static("/bg", "../resources/medical-forms-backgrounds")
 	r.Static("/kpbg", "../resources/kp-card-backgrounds")
 	r.Static("/isurebg", "../resources/isure-assets")
+	r.Static("/injurybg", "../resources/injury-backgrounds")
 	r.Use(cors(), trackCalls())
 
 	// Pages
 	r.GET("/", dashboardPage)
 	r.GET("/agreement-templates", agreementTemplatesPage)
 	r.GET("/agreement-templates/:id/edit", agreementTemplateEditPage)
+	r.GET("/agreement-templates/:id/preview", agreementTemplatePreviewPage)
+	r.GET("/agreement-templates/:id/raw", agreementTemplateRaw)
 	r.GET("/questions", questionsPage)
 	r.GET("/employers", employersPage)
+	r.GET("/employers/:id", employerDetailPage)
+	r.GET("/employers/:id/asset/:kind", employerAssetFile)
 	r.GET("/medical-forms", medicalFormsPage)
+	r.GET("/medical-forms/templates", medTemplatesPage)
+	r.GET("/medical-forms/editor", medEditorPage)
+	r.GET("/medical-forms/preview/:key", medPreviewPage)
+	r.GET("/medical-forms/fill-demo/:key", medFillDemoPage)
 	r.GET("/kp-cards", kpCardsPage)
 	r.GET("/kp-cards/editor", kpEditorPage)
+	r.GET("/kp-cards/preview/:key", kpPreviewPage)
 	r.GET("/kp/:token", kpViewPage)
 	r.GET("/employer-forms", employerFormsPage)
 	r.GET("/employer-forms/edit/:id", formBuilderPage)
 	r.GET("/f/:token", formFillPage)
 	r.GET("/f/:token/filled", formFilledPage)
 	r.GET("/isure-certs", isurePage)
+	r.GET("/isure-certs/preview/:key", isurePreviewPage)
 	r.GET("/isure/:token", isureViewPage)
+	r.GET("/injury-forms", injuryPage)
+	r.GET("/injury-forms/editor", injuryEditorPage)
+	r.GET("/injury-forms/preview/:key", injuryPreviewPage)
+	r.GET("/injury/:token", injuryViewPage)
+	r.GET("/ocr", ocrTestPage)
 	r.GET("/api-log", apiLogPage)
 
 	// Token public flows
@@ -103,8 +121,26 @@ func main() {
 	r.POST("/api/v1/employer-forms", apiSaveEmployerForm)                 // builder save
 	r.POST("/api/v1/employer-forms/:id/send", apiSendEmployerForm)        // invite employee
 	r.POST("/api/v1/f/:token", apiSubmitForm)                             // employee submit
+	r.POST("/api/v1/medical-forms/templates/upload", apiUploadMedTemplate) // PDF -> stitched PNG -> template
+	r.POST("/api/v1/medical-forms/template/:key", apiSaveMedTemplate)      // editor: save field coords
+	r.GET("/api/v1/medical-forms/:key/preview.pdf", apiMedPreviewPDF)      // download PDF
 	r.POST("/api/v1/isure", apiCreateIsure)                              // generate insurance certificate
 	r.GET("/api/v1/isure/:token", apiIsureByToken)                       // fetch certificate
+	r.POST("/api/v1/injury-forms", apiCreateInjury)                      // generate injury form (+ push to Perla)
+	r.GET("/api/v1/injury-forms/:token", apiInjuryByToken)               // fetch injury form
+	r.POST("/api/v1/injury-form-templates/:key", apiSaveInjuryTemplate)  // editor: save coords
+	r.POST("/api/v1/ocr/passport", apiOCRPassport)                       // OCR a passport image -> JSON fields
+	// Questions admin
+	r.POST("/api/v1/questions", apiCreateQuestion)
+	r.POST("/api/v1/questions/:id", apiUpdateQuestion)
+	r.POST("/api/v1/questions/:id/delete", apiDeleteQuestion)
+	// Employer / manager admin
+	r.POST("/api/v1/employers", apiCreateEmployer)
+	r.POST("/api/v1/employers/:id", apiUpdateEmployer)
+	r.POST("/api/v1/employers/:id/managers", apiAddManager)
+	r.POST("/api/v1/managers/:mid", apiUpdateManager)
+	r.POST("/api/v1/managers/:mid/delete", apiDeleteManager)
+	r.POST("/api/v1/employers-import", apiImportEmployers) // one-shot bulk import
 
 	addr := ":" + cfg.Server.Port
 	log.Printf("🚀 doc-manager on %s  (send=%v) — %d templates, %d questions, %d employers",

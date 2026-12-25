@@ -64,12 +64,34 @@ func dashboardPage(c *gin.Context) {
 		"kpcards":       dbCount("kp_cards"),
 		"isure":         dbCount("isure_certificates"),
 	}
+	d["companies"] = query(`SELECT name,logo_url FROM insurance_companies ORDER BY id`)
 	c.HTML(http.StatusOK, "layout.html", d)
 }
 
 func agreementTemplatesPage(c *gin.Context) {
 	d := base("templates", "תבניות חוזים")
-	d["templates"] = query(`SELECT id,name,code,language,year FROM aggrement_templates ORDER BY year DESC, name`)
+	lang := strings.TrimSpace(c.Query("lang"))
+	year := strings.TrimSpace(c.Query("year"))
+
+	conds, args := []string{}, []interface{}{}
+	if lang != "" {
+		conds = append(conds, "language=?")
+		args = append(args, lang)
+	}
+	if year != "" {
+		conds = append(conds, "year=?")
+		args = append(args, year)
+	}
+	where := ""
+	if len(conds) > 0 {
+		where = "WHERE " + strings.Join(conds, " AND ")
+	}
+	d["templates"] = query(`SELECT id,name,code,language,year FROM aggrement_templates `+where+` ORDER BY year DESC, name`, args...)
+	// distinct values for the filter dropdowns (unfiltered, so all options stay available)
+	d["langs"] = query(`SELECT DISTINCT language FROM aggrement_templates WHERE language<>'' ORDER BY language`)
+	d["years"] = query(`SELECT DISTINCT year FROM aggrement_templates WHERE year IS NOT NULL AND year<>0 ORDER BY year DESC`)
+	d["fLang"] = lang
+	d["fYear"] = year
 	c.HTML(http.StatusOK, "layout.html", d)
 }
 
@@ -84,27 +106,28 @@ func agreementTemplateEditPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "layout.html", d)
 }
 
-func questionsPage(c *gin.Context) {
-	d := base("questions", "שאלונים לפי חברת ביטוח")
-	companies := query(`SELECT id,name FROM insurance_companies ORDER BY id`)
-	for _, co := range companies {
-		co["questions"] = query(`SELECT key,qtype,hebrew,english,russian FROM questions WHERE insurance_company_id=? ORDER BY ordinal`, co["id"])
+// GET /agreement-templates/:id/raw — the template body served as a standalone HTML doc (for the iframe)
+func agreementTemplateRaw(c *gin.Context) {
+	rows := query(`SELECT body FROM aggrement_templates WHERE id=?`, c.Param("id"))
+	if len(rows) == 0 {
+		c.String(404, "תבנית לא נמצאה")
+		return
 	}
-	d["companies"] = companies
-	c.HTML(http.StatusOK, "layout.html", d)
+	c.Data(http.StatusOK, "text/html; charset=utf-8", []byte(str(rows[0]["body"])))
 }
 
-func employersPage(c *gin.Context) {
-	d := base("employers", "מעסיקים ומנהלים")
-	emps := query(`SELECT id,name,uid,city,phone,contact FROM employers ORDER BY name LIMIT 60`)
-	// attach normalised managers + agreements to each
-	for _, e := range emps {
-		e["managers"] = query(`SELECT name,role,uid,is_lawyer,lawyer_license FROM managers WHERE employer_id=?`, e["id"])
-		e["agreements"] = query(`SELECT a.agreement_no,a.status,a.renew_days,a.policy_end_date,a.signed_at,c.name AS company
-			FROM employer_agreements a JOIN insurance_companies c ON c.id=a.insurance_company_id WHERE a.employer_id=?`, e["id"])
+// GET /agreement-templates/:id/preview — preview the rendered template (web + phone via ?phone=1)
+func agreementTemplatePreviewPage(c *gin.Context) {
+	rows := query(`SELECT id,name,code,language,year FROM aggrement_templates WHERE id=?`, c.Param("id"))
+	if len(rows) == 0 {
+		c.String(404, "תבנית לא נמצאה")
+		return
 	}
-	d["employers"] = emps
-	c.HTML(http.StatusOK, "layout.html", d)
+	c.HTML(http.StatusOK, "agr-preview.html", gin.H{
+		"title": "תצוגה מקדימה — " + str(rows[0]["name"]),
+		"tmpl":  rows[0],
+		"phone": c.Query("phone") != "",
+	})
 }
 
 func medicalFormsPage(c *gin.Context) {

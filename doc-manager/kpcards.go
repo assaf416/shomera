@@ -40,6 +40,23 @@ func kpEditorPage(c *gin.Context) {
 	})
 }
 
+// GET /kp-cards/preview/:key — editor preview with demo data (web + phone via ?phone=1)
+func kpPreviewPage(c *gin.Context) {
+	key := c.Param("key")
+	tmpl, ok := kpTemplates[key]
+	if !ok {
+		c.String(404, "תבנית כרטיס לא נמצאה")
+		return
+	}
+	c.HTML(http.StatusOK, "kp-preview.html", gin.H{
+		"title":    "תצוגה מקדימה — " + key,
+		"tmplKey":  key,
+		"tmplJSON": tmpl,
+		"phone":    c.Query("phone") != "",
+		"answers":  gin.H{"name": "IVAN AFANASII", "uid": "9731770632", "passport": "AB1385251"},
+	})
+}
+
 // GET /kp/:token — employee-facing card view (web + mobile, "show on demand")
 func kpViewPage(c *gin.Context) {
 	rows := query(`SELECT token,card_type,name,uid,passport FROM kp_cards WHERE token=?`, c.Param("token"))

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .title }} · פרלה</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;}
+        body{font-family:'Assistant',sans-serif;background:#0e2a5c;margin:0;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:1.5rem 1rem;}
+        .bar{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:1.2rem;}
+        .bar b{font-weight:800;font-size:1rem;}
+        .bar a{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:.35rem .7rem;font-weight:700;font-size:.82rem;text-decoration:none;}
+        .demo{font-size:.78rem;opacity:.65;margin-bottom:1rem;}
+        /* phone frame */
+        .phone{background:#111827;border-radius:36px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);border:2px solid #1f2937;}
+        .phone .notch{width:120px;height:22px;background:#111827;border-radius:0 0 14px 14px;margin:-14px auto 8px;}
+        .phone .screen{background:#0e2a5c;border-radius:24px;overflow:hidden;width:360px;max-width:82vw;padding:1rem;}
+        .screen h2{font-size:1rem;font-weight:700;opacity:.9;margin:.2rem 0 1rem;text-align:center;}
+        #card{width:100%;}
+        .web #card{max-width:520px;}
+    </style>
+</head>
+<body class="{{ if .phone }}ph{{ else }}web{{ end }}">
+    <div class="bar">
+        <b><i class="bi bi-eye"></i> תצוגה מקדימה {{ if .phone }}— טלפון{{ end }}</b>
+        <span>
+            {{ if .phone }}<a href="/kp-cards/preview/{{ .tmplKey }}"><i class="bi bi-display"></i> דסקטופ</a>
+            {{ else }}<a href="/kp-cards/preview/{{ .tmplKey }}?phone=1"><i class="bi bi-phone"></i> טלפון</a>{{ end }}
+            <a href="/kp-cards/editor?template={{ .tmplKey }}"><i class="bi bi-pencil-square"></i> עורך</a>
+        </span>
+    </div>
+
+    {{ if .phone }}
+    <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+            <h2><i class="bi bi-person-vcard"></i> כרטיס קופת חולים</h2>
+            <div id="card"></div>
+        </div>
+    </div>
+    {{ else }}
+    <div id="card"></div>
+    {{ end }}
+    <div class="demo">נתוני דמה להמחשה בלבד</div>
+
+    <script src="/static/overlay.js"></script>
+    <script>
+        var TEMPLATE = {{ js .tmplJSON }};
+        var ANSWERS = {{ js .answers }};
+        renderOverlay(document.getElementById('card'), TEMPLATE, ANSWERS, "");
+    </script>
+</body>
+</html>

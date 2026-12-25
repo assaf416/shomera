@@ -1,0 +1,246 @@
+{
+  "t250-2026": {
+    "name": "טופס תביעה לדמי פגיעה (T-250) 2026",
+    "bg": "/injurybg/t250-2026.png",
+    "w": 1275,
+    "coordW": 1275,
+    "fields": [
+      {
+        "key": "employer_name",
+        "label": "שם המעסיק",
+        "type": "text",
+        "x": 68.24,
+        "y": 24.61,
+        "fontPx": 18
+      },
+      {
+        "key": "employer_phone",
+        "label": "טלפון מעסיק",
+        "type": "text",
+        "x": 21.96,
+        "y": 23.03,
+        "fontPx": 18
+      },
+      {
+        "key": "employer_fax",
+        "label": "פקס",
+        "type": "text",
+        "x": 21.96,
+        "y": 27.03,
+        "fontPx": 18
+      },
+      {
+        "key": "employer_tax_no",
+        "label": "ח.פ./עוסק",
+        "type": "text",
+        "x": 45.49,
+        "y": 24.61,
+        "fontPx": 18
+      },
+      {
+        "key": "employer_street",
+        "label": "רחוב",
+        "type": "text",
+        "x": 76.86,
+        "y": 29.09,
+        "fontPx": 18
+      },
+      {
+        "key": "employer_house_no",
+        "label": "מס' בית",
+        "type": "text",
+        "x": 69.02,
+        "y": 29.09,
+        "fontPx": 18
+      },
+      {
+        "key": "employer_city",
+        "label": "עיר",
+        "type": "text",
+        "x": 53.33,
+        "y": 29.09,
+        "fontPx": 18
+      },
+      {
+        "key": "employer_postal_code",
+        "label": "מיקוד",
+        "type": "text",
+        "x": 40.78,
+        "y": 29.09,
+        "fontPx": 18
+      },
+      {
+        "key": "mark_type",
+        "label": "סימון X",
+        "type": "text",
+        "x": 22.27,
+        "y": 32.97,
+        "fontPx": 18
+      },
+      {
+        "key": "employee_last_name",
+        "label": "שם משפחה",
+        "type": "text",
+        "x": 70.98,
+        "y": 41.21,
+        "fontPx": 18,
+        "w": 15.69
+      },
+      {
+        "key": "employee_first_name",
+        "label": "שם פרטי",
+        "type": "text",
+        "x": 53.73,
+        "y": 41.21,
+        "fontPx": 18,
+        "w": 15.69
+      },
+      {
+        "key": "employee_passport",
+        "label": "דרכון",
+        "type": "text",
+        "x": 26.67,
+        "y": 40.61,
+        "fontPx": 18
+      },
+      {
+        "key": "employee_kp",
+        "label": "קופ\"ח",
+        "type": "text",
+        "x": 11.76,
+        "y": 42.42,
+        "fontPx": 18
+      },
+      {
+        "key": "gender_male",
+        "label": "זכר X",
+        "type": "text",
+        "x": 47.92,
+        "y": 39.03,
+        "fontPx": 18
+      },
+      {
+        "key": "gender_female",
+        "label": "נקבה X",
+        "type": "text",
+        "x": 47.92,
+        "y": 41.15,
+        "fontPx": 18
+      },
+      {
+        "key": "injury_date",
+        "label": "תאריך הפגיעה",
+        "type": "text",
+        "x": 69.02,
+        "y": 49.09,
+        "fontPx": 22
+      },
+      {
+        "key": "injury_time",
+        "label": "שעת הפגיעה",
+        "type": "text",
+        "x": 45.49,
+        "y": 49.7,
+        "fontPx": 22
+      },
+      {
+        "key": "employee_occupation",
+        "label": "עיסוק",
+        "type": "text",
+        "x": 15.69,
+        "y": 49.09,
+        "fontPx": 18
+      },
+      {
+        "key": "injury_location",
+        "label": "מקום הפגיעה",
+        "type": "text",
+        "x": 8.63,
+        "y": 53.03,
+        "fontPx": 18
+      },
+      {
+        "key": "injury_address",
+        "label": "כתובת הפגיעה",
+        "type": "text",
+        "x": 62.75,
+        "y": 56.36,
+        "fontPx": 18
+      },
+      {
+        "key": "injury_description",
+        "label": "תיאור הפגיעה",
+        "type": "textarea",
+        "x": 7.84,
+        "y": 58.79,
+        "fontPx": 18,
+        "w": 50.98
+      },
+      {
+        "key": "injured_limb",
+        "label": "איבר שנפגע",
+        "type": "text",
+        "x": 62.75,
+        "y": 65.15,
+        "fontPx": 18
+      },
+      {
+        "key": "form_date",
+        "label": "תאריך",
+        "type": "text",
+        "x": 52.55,
+        "y": 67.88,
+        "fontPx": 18
+      },
+      {
+        "key": "employee_signature",
+        "label": "חתימת עובד",
+        "type": "signature",
+        "x": 65.1,
+        "y": 66.61,
+        "hpx": 70
+      },
+      {
+        "key": "disclaimer",
+        "label": "הצהרה",
+        "type": "textarea",
+        "x": 15.69,
+        "y": 82.79,
+        "fontPx": 18,
+        "w": 50.98
+      },
+      {
+        "key": "confirm_date",
+        "label": "תאריך אישור",
+        "type": "text",
+        "x": 76.08,
+        "y": 90.91,
+        "fontPx": 18
+      },
+      {
+        "key": "role",
+        "label": "תפקיד",
+        "type": "text",
+        "x": 54.12,
+        "y": 90.91,
+        "fontPx": 18
+      },
+      {
+        "key": "signed_by",
+        "label": "שם החותם",
+        "type": "text",
+        "x": 33.73,
+        "y": 90.91,
+        "fontPx": 18
+      },
+      {
+        "key": "employer_stamp",
+        "label": "חותמת מעסיק",
+        "type": "signature",
+        "x": 10.2,
+        "y": 88.24,
+        "hpx": 70
+      }
+    ]
+  }
+}

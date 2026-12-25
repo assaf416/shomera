@@ -24,6 +24,14 @@
         .side-nav a i{font-size:1.1rem;width:1.25rem;text-align:center;}
         .side-nav a:hover{background:rgba(255,255,255,.08);color:#fff;}
         .side-nav a.active{background:var(--accent);color:#fff;}
+        .side-nav details>summary{display:flex;align-items:center;gap:.8rem;padding:.65rem .85rem;color:rgba(255,255,255,.78);border-radius:9px;font-weight:600;font-size:.93rem;cursor:pointer;list-style:none;}
+        .side-nav details>summary::-webkit-details-marker{display:none;}
+        .side-nav details>summary i:first-child{font-size:1.1rem;width:1.25rem;text-align:center;}
+        .side-nav details>summary:hover{background:rgba(255,255,255,.08);color:#fff;}
+        .side-nav details>summary .chev{margin-inline-start:auto;font-size:.8rem;transition:transform .2s;}
+        .side-nav details[open]>summary .chev{transform:rotate(-90deg);}
+        .side-nav .sub{display:flex;flex-direction:column;gap:2px;padding-inline-start:1.1rem;margin-top:2px;}
+        .side-nav .sub a{font-size:.88rem;padding:.55rem .85rem;}
         .main{display:flex;flex-direction:column;min-width:0;}
         .topbar{background:#fff;border-bottom:1px solid var(--line);padding:0 1.5rem;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;}
         .topbar h1{font-size:1.2rem;font-weight:800;margin:0;}
@@ -40,6 +48,9 @@
         table.t th{background:#f8fafc;color:var(--muted);font-weight:700;font-size:.78rem;text-align:start;padding:.6rem .8rem;border-bottom:1px solid var(--line);white-space:nowrap;}
         table.t td{padding:.6rem .8rem;border-bottom:1px solid var(--line);font-size:.88rem;}
         .badge-st{padding:.15rem .55rem;border-radius:999px;font-size:.74rem;font-weight:700;}
+        .fchip{display:inline-flex;align-items:center;gap:.3rem;padding:.4rem .75rem;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:.8rem;font-weight:700;cursor:pointer;user-select:none;}
+        .fchip:hover{border-color:var(--navy);color:var(--navy);}
+        .fchip.on{background:var(--navy);border-color:var(--navy);color:#fff;}
         .mtop{background:linear-gradient(135deg,var(--navy),var(--accent));color:#fff;padding:.9rem 1rem;font-weight:800;position:sticky;top:0;z-index:30;}
         .mnav{display:flex;overflow-x:auto;gap:.4rem;padding:.6rem;background:#fff;border-bottom:1px solid var(--line);}
         .mnav a{white-space:nowrap;padding:.35rem .7rem;border-radius:999px;font-size:.8rem;font-weight:700;color:var(--navy);border:1px solid var(--line);}
@@ -51,16 +62,24 @@
     <div class="d-view">
         <div class="shell">
             <aside class="side">
-                <div class="side-brand"><span class="lb"><i class="bi bi-folder2-open"></i></span><span>מנהל מסמכים</span></div>
+                <div class="side-brand"><img src="/static/img/daore.png" alt="Daore" style="height:38px;width:auto;border-radius:8px;background:#fff;padding:3px;"><span>מנהל מסמכים</span></div>
                 <nav class="side-nav">
                     <a href="/" class="{{if eq .page "home"}}active{{end}}"><i class="bi bi-grid-1x2"></i>דשבורד</a>
                     <a href="/agreement-templates" class="{{if eq .page "templates"}}active{{end}}"><i class="bi bi-file-earmark-text"></i>תבניות חוזים</a>
-                    <a href="/medical-forms" class="{{if eq .page "medforms"}}active{{end}}"><i class="bi bi-clipboard2-pulse"></i>שאלונים רפואיים</a>
+                    <details class="nav-group" {{ if or (eq .page "medforms") (eq .page "medtemplates") (eq .page "questions") }}open{{ end }}>
+                      <summary><i class="bi bi-clipboard2-pulse"></i>שאלונים רפואיים<i class="bi bi-chevron-left chev"></i></summary>
+                      <div class="sub">
+                        <a href="/medical-forms" class="{{if eq .page "medforms"}}active{{end}}"><i class="bi bi-clipboard2-pulse"></i>שאלונים רפואיים</a>
+                        <a href="/medical-forms/templates" class="{{if eq .page "medtemplates"}}active{{end}}"><i class="bi bi-file-earmark-ruled"></i>תבניות שאלון</a>
+                        <a href="/questions" class="{{if eq .page "questions"}}active{{end}}"><i class="bi bi-patch-question"></i>שאלות לפי מבטח</a>
+                      </div>
+                    </details>
                     <a href="/kp-cards" class="{{if eq .page "kpcards"}}active{{end}}"><i class="bi bi-person-vcard"></i>כרטיסי קופ״ח</a>
                     <a href="/employer-forms" class="{{if eq .page "empforms"}}active{{end}}"><i class="bi bi-ui-checks"></i>טפסי מעסיק</a>
                     <a href="/isure-certs" class="{{if eq .page "isure"}}active{{end}}"><i class="bi bi-shield-check"></i>אישורי ביטוח</a>
-                    <a href="/questions" class="{{if eq .page "questions"}}active{{end}}"><i class="bi bi-patch-question"></i>שאלות לפי מבטח</a>
-                    <a href="/employers" class="{{if eq .page "employers"}}active{{end}}"><i class="bi bi-building"></i>מעסיקים ומנהלים</a>
+                    <a href="/injury-forms" class="{{if eq .page "injury"}}active{{end}}"><i class="bi bi-bandaid"></i>טפסי פגיעה</a>
+                    <a href="/employers" class="{{if or (eq .page "employers") (eq .page "employer_detail")}}active{{end}}"><i class="bi bi-building"></i>מעסיקים ומנהלים</a>
+                    <a href="/ocr" class="{{if eq .page "ocr"}}active{{end}}"><i class="bi bi-passport"></i>OCR דרכונים</a>
                     <a href="/api-log" class="{{if eq .page "apilog"}}active{{end}}"><i class="bi bi-bug"></i>מעקב API</a>
                 </nav>
             </aside>
@@ -72,7 +91,7 @@
     </div>
     <!-- MOBILE -->
     <div class="m-view">
-        <div class="mtop"><i class="bi bi-folder2-open"></i> {{ .title }}</div>
+        <div class="mtop"><img src="/static/img/daore.png" alt="Daore" style="height:26px;width:auto;vertical-align:middle;background:#fff;border-radius:5px;padding:2px;"> {{ .title }}</div>
         <div class="mnav">
             <a href="/" class="{{if eq .page "home"}}active{{end}}">דשבורד</a>
             <a href="/agreement-templates" class="{{if eq .page "templates"}}active{{end}}">חוזים</a>
@@ -80,8 +99,10 @@
             <a href="/kp-cards" class="{{if eq .page "kpcards"}}active{{end}}">כרטיסים</a>
             <a href="/employer-forms" class="{{if eq .page "empforms"}}active{{end}}">טפסים</a>
             <a href="/isure-certs" class="{{if eq .page "isure"}}active{{end}}">אישורים</a>
+            <a href="/injury-forms" class="{{if eq .page "injury"}}active{{end}}">פגיעה</a>
             <a href="/questions" class="{{if eq .page "questions"}}active{{end}}">שאלות</a>
-            <a href="/employers" class="{{if eq .page "employers"}}active{{end}}">מעסיקים</a>
+            <a href="/employers" class="{{if or (eq .page "employers") (eq .page "employer_detail")}}active{{end}}">מעסיקים</a>
+            <a href="/ocr" class="{{if eq .page "ocr"}}active{{end}}">OCR</a>
             <a href="/api-log" class="{{if eq .page "apilog"}}active{{end}}">API</a>
         </div>
         <div style="padding:1rem;">{{ template "content" . }}</div>

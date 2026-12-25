@@ -1,0 +1,167 @@
+{{ define "web-content" }}
+{{ $lang := .lang }}
+{{ if eq .page "home" }}
+  <h4 class="mb-3">{{ .user.EmployerName }}</h4>
+  <div class="row g-3">
+    {{ $s := .summary }}
+    {{ range $it := (list
+        (dict "k" "employees"            "l" "רשימת עובדים"   "u" "/web/employees"               "i" "bi-people"        "c" "primary")
+        (dict "k" "employees_to_edit"    "l" "עדכוני עובדים"  "u" "/web/employees?v=to_update"    "i" "bi-person-exclamation" "c" "warning")
+        (dict "k" "open_policies"        "l" "פוליסות לפתיחה" "u" "/web/policies?v=open"           "i" "bi-folder-plus"   "c" "info")
+        (dict "k" "renew_policies"       "l" "פוליסות לחידוש" "u" "/web/policies?v=to_renew"       "i" "bi-arrow-repeat" "c" "info")
+        (dict "k" "to_cancel_policies"   "l" "פוליסות לביטול" "u" "/web/policies?v=to_cancel"      "i" "bi-x-circle"     "c" "danger")
+        (dict "k" "active_policies"      "l" "פוליסות פעילות" "u" "/web/policies?v=active"         "i" "bi-shield-check" "c" "success")
+        (dict "k" "cancelled_policies"   "l" "פוליסות מבוטלות" "u" "/web/policies?v=cancelled"     "i" "bi-slash-circle" "c" "secondary")
+        (dict "k" "pending_policies"     "l" "פוליסות בברור"  "u" "/web/policies?v=pending"        "i" "bi-hourglass"    "c" "secondary")
+        (dict "k" "rejected_policies"    "l" "פוליסות שנדחו"  "u" "/web/policies?v=rejected"       "i" "bi-exclamation-octagon" "c" "danger")
+        (dict "k" "medical_forms_to_fill" "l" "שאלונים למילוי" "u" "/web/medical_forms"            "i" "bi-clipboard2-pulse" "c" "primary")
+    ) }}
+    <div class="col-6 col-md-4 col-xl-3">
+      <a href="{{ .u }}" class="text-decoration-none">
+        <div class="card h-100"><div class="card-body d-flex align-items-center gap-3">
+          <span class="rounded-3 d-flex align-items-center justify-content-center bg-{{ .c }}-subtle text-{{ .c }}" style="width:46px;height:46px;font-size:1.3rem;"><i class="bi {{ .i }}"></i></span>
+          <div><div class="fs-4 fw-bold text-body">{{ index $s .k }}</div><div class="text-muted small">{{ t $lang .l }}</div></div>
+        </div></div>
+      </a>
+    </div>
+    {{ end }}
+  </div>
+
+  <div class="card mt-4"><div class="card-header fw-semibold"><i class="bi bi-envelope me-1"></i> {{ t $lang "הודעות" }}</div>
+    <div class="list-group list-group-flush">
+      {{ range .messages }}
+      <div class="list-group-item">
+        <div class="d-flex justify-content-between"><span class="fw-semibold">{{ .subject }}</span><small class="text-muted">{{ .date }}</small></div>
+        <div class="small text-muted">{{ .from }}</div>
+        <div>{{ .body }}</div>
+      </div>
+      {{ else }}<div class="list-group-item text-muted">{{ t $lang "אין נתונים" }}</div>{{ end }}
+    </div>
+  </div>
+
+{{ else if eq .page "employees" }}
+  <div class="card"><div class="card-header fw-semibold">{{ if .toUpdate }}{{ t $lang "עובדים בעדכון" }}{{ else }}{{ t $lang "רשימת עובדים" }}{{ end }} ({{ len .employees }})</div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th>{{ t $lang "שם" }}</th><th>{{ t $lang "דרכון" }}</th><th>{{ t $lang "טלפון" }}</th><th>{{ t $lang "מחלקה" }}</th><th>{{ t $lang "מדינה" }}</th><th></th></tr></thead>
+      <tbody>{{ range .employees }}
+        <tr><td class="fw-semibold">{{ .first_name }} {{ .last_name }}</td><td>{{ .passport }}</td><td dir="ltr">{{ .phone_no }}</td><td>{{ .department }}</td><td>{{ .country }}</td>
+          <td><a href="/web/employee?passport={{ .passport }}" class="btn btn-sm btn-primary"><i class="bi bi-eye"></i> {{ t $lang "צפייה" }}</a></td></tr>
+      {{ else }}<tr><td colspan="6" class="text-center text-muted py-4">{{ t $lang "אין נתונים" }}</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+
+{{ else if eq .page "employee" }}
+  {{ $e := .employee }}
+  <div class="row g-3">
+    <div class="col-lg-4"><div class="card"><div class="card-body text-center">
+      <div class="app-avatar mx-auto mb-2" style="width:72px;height:72px;font-size:1.8rem;"><i class="bi bi-person"></i></div>
+      <h5 class="mb-0">{{ $e.first_name }} {{ $e.last_name }}</h5>
+      <div class="text-muted">{{ $e.department }}</div>
+      <hr>
+      <table class="table table-sm text-start mb-0"><tbody>
+        <tr><td class="text-muted">{{ t $lang "דרכון" }}</td><td dir="ltr">{{ $e.passport }}</td></tr>
+        <tr><td class="text-muted">{{ t $lang "טלפון" }}</td><td dir="ltr">{{ $e.phone_no }}</td></tr>
+        <tr><td class="text-muted">{{ t $lang "מין" }}</td><td>{{ $e.gender }}</td></tr>
+        <tr><td class="text-muted">{{ t $lang "מדינה" }}</td><td>{{ $e.country }}</td></tr>
+        <tr><td class="text-muted">מס׳ עובד</td><td>{{ $e.emp_no }}</td></tr>
+      </tbody></table>
+    </div></div></div>
+    <div class="col-lg-8">
+      <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tp">{{ t $lang "פוליסות" }} ({{ len .policies }})</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tm">{{ t $lang "שאלונים רפואיים" }} ({{ len .medical_forms }})</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#ti">{{ t $lang "דיווחי תאונות" }} ({{ len .injuries }})</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#ta">{{ t $lang "חוזים" }} ({{ len .aggrements }})</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#td">{{ t $lang "מסמכים" }} ({{ len .documents }})</button></li>
+      </ul>
+      <div class="tab-content border border-top-0 rounded-bottom p-3 bg-body">
+        <div class="tab-pane fade show active" id="tp">{{ template "web-polrows" (dict "rows" .policies "lang" $lang) }}</div>
+        <div class="tab-pane fade" id="tm">{{ range .medical_forms }}<div class="d-flex justify-content-between border-bottom py-2"><span>{{ .employee_name }} · {{ .insurance_company }}</span><span class="badge text-bg-success">{{ .status }}</span></div>{{ else }}<div class="text-muted">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+        <div class="tab-pane fade" id="ti">{{ range .injuries }}<div class="border-bottom py-2">{{ .injury_date }} · {{ .injured_limb }} · {{ .injury_location }}</div>{{ else }}<div class="text-muted">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+        <div class="tab-pane fade" id="ta">{{ range .aggrements }}<div class="d-flex justify-content-between border-bottom py-2"><span>{{ .kind }}</span><span class="text-muted">{{ .status }}</span></div>{{ else }}<div class="text-muted">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+        <div class="tab-pane fade" id="td">{{ range .documents }}<div class="d-flex justify-content-between border-bottom py-2"><span><i class="bi bi-file-earmark"></i> {{ .kind }} — {{ .filename }}</span><span class="text-muted">{{ .created_at }}</span></div>{{ else }}<div class="text-muted">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+      </div>
+    </div>
+  </div>
+
+{{ else if eq .page "policies" }}
+  <div class="card"><div class="card-header fw-semibold">{{ .header }} ({{ len .policies }})</div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th>{{ t $lang "עובד" }}</th><th>{{ t $lang "דרכון" }}</th><th>{{ t $lang "חברת ביטוח" }}</th><th>{{ t $lang "מספר פוליסה" }}</th><th>{{ t $lang "מתאריך" }}</th><th>{{ t $lang "עד" }}</th><th>{{ t $lang "סטטוס" }}</th></tr></thead>
+      <tbody>{{ template "web-polrows" (dict "rows" .policies "lang" $lang) }}</tbody>
+    </table></div>
+  </div>
+
+{{ else if eq .page "medical_forms" }}
+  {{ template "web-mfcard" (dict "title" "ממתין למילוי" "rows" .empty "badge" "warning" "lang" $lang) }}
+  {{ template "web-mfcard" (dict "title" "מולאו" "rows" .filled "badge" "success" "lang" $lang) }}
+  {{ template "web-mfcard" (dict "title" "הועלו" "rows" .uploaded "badge" "info" "lang" $lang) }}
+
+{{ else if eq .page "injury_reports" }}
+  <div class="card"><div class="card-header fw-semibold">{{ t $lang "דיווחי תאונות" }} ({{ len .injuries }})</div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th>{{ t $lang "עובד" }}</th><th>{{ t $lang "דרכון" }}</th><th>{{ t $lang "תאריך פגיעה" }}</th><th>{{ t $lang "איבר שנפגע" }}</th><th>מקום</th></tr></thead>
+      <tbody>{{ range .injuries }}<tr><td class="fw-semibold">{{ .employee_name }}</td><td>{{ .passport }}</td><td>{{ .injury_date }}</td><td>{{ .injured_limb }}</td><td>{{ .injury_location }}</td></tr>
+      {{ else }}<tr><td colspan="5" class="text-center text-muted py-4">{{ t $lang "אין נתונים" }}</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+
+{{ else if eq .page "aggrements" }}
+  <div class="card"><div class="card-header fw-semibold">{{ t $lang "חוזים" }} ({{ len .aggrements }})</div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th>{{ t $lang "עובד" }}</th><th>{{ t $lang "דרכון" }}</th><th>{{ t $lang "סוג" }}</th><th>{{ t $lang "סטטוס" }}</th><th>{{ t $lang "תאריך" }}</th></tr></thead>
+      <tbody>{{ range .aggrements }}<tr><td class="fw-semibold">{{ .employee_name }}</td><td>{{ .passport }}</td><td>{{ .kind }}</td>
+        <td>{{ if eq (printf "%v" .status) "חתום" }}<span class="badge text-bg-success">{{ .status }}</span>{{ else }}<span class="badge text-bg-warning">{{ .status }}</span>{{ end }}</td><td>{{ .signed_at }}</td></tr>
+      {{ else }}<tr><td colspan="5" class="text-center text-muted py-4">{{ t $lang "אין נתונים" }}</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+
+{{ else if eq .page "documents" }}
+  <div class="card"><div class="card-header fw-semibold">{{ t $lang "מסמכים" }} ({{ len .documents }})</div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th>{{ t $lang "עובד" }}</th><th>{{ t $lang "סוג" }}</th><th>{{ t $lang "קובץ" }}</th><th>{{ t $lang "תאריך" }}</th></tr></thead>
+      <tbody>{{ range .documents }}<tr><td class="fw-semibold">{{ .employee_name }}</td><td>{{ .kind }}</td><td><i class="bi bi-file-earmark-text"></i> {{ .filename }}</td><td>{{ .created_at }}</td></tr>
+      {{ else }}<tr><td colspan="4" class="text-center text-muted py-4">{{ t $lang "אין נתונים" }}</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+
+{{ else if eq .page "search" }}
+  <h5 class="mb-3">{{ t $lang "חיפוש" }}: “{{ .q }}” ({{ len .results }})</h5>
+  <div class="row g-2">{{ range .results }}
+    <div class="col-md-6"><a href="/web/employee?passport={{ .passport }}" class="text-decoration-none"><div class="card"><div class="card-body d-flex justify-content-between">
+      <span class="fw-semibold text-body">{{ .first_name }} {{ .last_name }}</span><span class="text-muted">{{ .passport }}</span></div></div></a></div>
+  {{ else }}<div class="col-12 text-muted">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+
+{{ else if eq .page "new_employee" }}
+  <div class="card"><div class="card-header fw-semibold">{{ t $lang "עובד חדש" }}</div><div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4"><label class="form-label">{{ t $lang "שם פרטי" }}</label><input class="form-control"></div>
+      <div class="col-md-4"><label class="form-label">{{ t $lang "שם משפחה" }}</label><input class="form-control"></div>
+      <div class="col-md-4"><label class="form-label">{{ t $lang "דרכון" }}</label><input class="form-control" value="{{ .passport }}"></div>
+      <div class="col-md-4"><label class="form-label">{{ t $lang "טלפון" }}</label><input class="form-control"></div>
+      <div class="col-md-4"><label class="form-label">{{ t $lang "מחלקה" }}</label><input class="form-control"></div>
+      <div class="col-md-4"><label class="form-label">{{ t $lang "מדינה" }}</label><input class="form-control"></div>
+    </div>
+    <button class="btn btn-primary mt-3"><i class="bi bi-plus-lg"></i> {{ t $lang "עובד חדש" }}</button>
+  </div></div>
+{{ end }}
+{{ end }}
+
+{{ define "web-polrows" }}
+  {{ $lang := .lang }}
+  {{ range .rows }}
+  <tr><td class="fw-semibold">{{ .employee_name }}</td><td>{{ .passport }}</td><td>{{ .insurance_company }}</td><td>{{ .policy_no }}</td><td>{{ .start_date }}</td><td>{{ .end_date }}</td>
+    <td><span class="badge rounded-pill text-bg-light border">{{ .status }}</span></td></tr>
+  {{ else }}<tr><td colspan="7" class="text-center text-muted py-4">{{ t $lang "אין נתונים" }}</td></tr>{{ end }}
+{{ end }}
+
+{{ define "web-mfcard" }}
+  {{ $lang := .lang }}
+  <div class="card mb-3"><div class="card-header fw-semibold d-flex justify-content-between">
+    <span>{{ t $lang .title }}</span><span class="badge text-bg-{{ .badge }}">{{ len .rows }}</span></div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <tbody>{{ range .rows }}<tr><td class="fw-semibold">{{ .employee_name }}</td><td>{{ .passport }}</td><td>{{ .insurance_company }}</td><td class="text-muted">{{ .date }}</td></tr>
+      {{ else }}<tr><td class="text-center text-muted py-3">{{ t $lang "אין נתונים" }}</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+{{ end }}
