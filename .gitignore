@@ -60,8 +60,6 @@ tmp/
 *.key
 *.pem
 secrets/
-agent-web
-employer-web
 config/messaging.json
 old-perla-htmls/
 platform-core/platform-core

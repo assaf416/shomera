@@ -1,0 +1,87 @@
+{{ define "policies-d" }}
+<div class="pcard">
+    <div class="pcard-head">
+        <h2>{{ .T.policies }} <span style="color:var(--muted);font-weight:600;font-size:.9rem;">({{ .count }})</span></h2>
+        <form method="get" action="/policies" class="d-flex gap-2">
+            <input type="hidden" name="status" value="{{ .activeStatus }}">
+            <div class="input-group input-group-sm" style="width:260px;">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" value="{{ .query }}" class="form-control" placeholder="{{ .T.search }}">
+            </div>
+            <button class="btn btn-sm text-white" style="background:#018ccf;">{{ .T.search }}</button>
+            <button type="button" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel"></i> {{ .T.export }}</button>
+        </form>
+    </div>
+    <div class="pcard-body" style="padding-bottom:0;">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            {{ $as := .activeStatus }}{{ $lang := .lang }}
+            {{ range .tabs }}
+            <a href="/policies?status={{ .key }}" class="ptab {{ if eq .key $as }}on{{ end }}" style="{{ if eq .key $as }}background:{{ .hex }};{{ end }}">
+               {{ if eq .key "all" }}{{ $.T.all }}{{ else }}{{ statusLabel .key $lang }}{{ end }}
+               <span class="n" {{ if eq .key $as }}style="background:rgba(255,255,255,.25);color:#fff;"{{ end }}>{{ .count }}</span>
+            </a>
+            {{ end }}
+        </div>
+    </div>
+    <div class="pcard-body p-0">
+        <div style="overflow-x:auto;">
+        <table class="ptable">
+            <thead>
+                <tr><th>{{ .T.date }}</th><th>{{ .T.status }}</th><th>{{ .T.empNo }}</th><th>{{ .T.employeeName }}</th>
+                    <th>{{ .T.insurer }}</th><th>{{ .T.start }}</th><th>{{ .T.end }}</th><th>{{ .T.passport }}</th><th>{{ .T.healthFund }}</th><th>{{ .T.signature }}</th></tr>
+            </thead>
+            <tbody>
+                {{ $lang := .lang }}
+                {{ range .policies }}
+                <tr>
+                    <td>{{ .RequestDate }}</td>
+                    <td><span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status $lang }}</span></td>
+                    <td>{{ .EmployeeNo }}</td>
+                    <td style="font-weight:600;">{{ .EmployeeName }}</td>
+                    <td>{{ .InsuranceCompanyName }}</td>
+                    <td>{{ .StartDate }}</td>
+                    <td>{{ .EndDate }}</td>
+                    <td>{{ .Passport }}</td>
+                    <td>{{ .KpName }}</td>
+                    <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i> {{ $.T.signed }}</span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i> {{ $.T.notSigned }}</span>{{ end }}</td>
+                </tr>
+                {{ else }}
+                <tr><td colspan="10" class="text-center text-muted py-4">{{ .T.noPolicies }}</td></tr>
+                {{ end }}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+
+{{ define "policies-m" }}
+<form method="get" action="/policies" class="mb-3">
+    <input type="hidden" name="status" value="{{ .activeStatus }}">
+    <div class="field has-addons">
+        <div class="control is-expanded"><input class="input" type="text" name="q" value="{{ .query }}" placeholder="{{ .T.search }}"></div>
+        <div class="control"><button class="button" style="background:#018ccf;color:#fff;"><i class="bi bi-search"></i></button></div>
+    </div>
+</form>
+<div class="tabs is-small" style="overflow-x:auto;"><ul style="flex-wrap:nowrap;">
+    {{ $as := .activeStatus }}{{ $lang := .lang }}
+    {{ range .tabs }}
+    <li class="{{ if eq .key $as }}is-active{{ end }}"><a href="/policies?status={{ .key }}">{{ if eq .key "all" }}{{ $.T.all }}{{ else }}{{ statusLabel .key $lang }}{{ end }} ({{ .count }})</a></li>
+    {{ end }}
+</ul></div>
+{{ $lang := .lang }}
+{{ range .policies }}
+<div class="box" style="border-radius:14px;border-inline-start:4px solid {{ statusHex .Status }};">
+    <div class="is-flex is-justify-content-space-between is-align-items-start mb-2">
+        <div><p class="has-text-weight-bold mb-0">{{ .EmployeeName }}</p><p class="is-size-7 has-text-grey">{{ .InsuranceCompanyName }}</p></div>
+        <span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status $lang }}</span>
+    </div>
+    <div class="is-size-7 has-text-grey">
+        <i class="bi bi-passport"></i> {{ .Passport }} &nbsp; <i class="bi bi-calendar3"></i> {{ .StartDate }} — {{ .EndDate }}
+    </div>
+</div>
+{{ else }}
+<div class="notification is-light has-text-centered">{{ .T.noPolicies }}</div>
+{{ end }}
+{{ end }}

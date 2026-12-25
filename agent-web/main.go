@@ -147,7 +147,9 @@ func main() {
 	r.GET("/", homePage)
 	r.GET("/policies", policiesPage)
 	r.GET("/employees", employeesPage)
+	r.GET("/employee", employeePage)
 	r.GET("/employers", employersPage)
+	r.POST("/api/v1/employee/action", employeeAction)
 
 	// JSON API
 	r.GET("/api/v1/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "healthy", "service": "agent-web"}) })
@@ -237,6 +239,58 @@ func employersPage(c *gin.Context) {
 		"title": "מעסיקים", "page": "employers",
 		"employers": list, "query": c.Query("q"), "count": len(list),
 	})
+}
+
+// employeePage — the rich employee screen: info + employment table (all employers)
+// + record cards (policies / medical_forms / injury / change-requests / documents),
+// each item with a hamburger menu of contextual actions.
+func employeePage(c *gin.Context) {
+	passport := c.Query("passport")
+	emp, ok := dbEmployeeByPassport(passport)
+	if !ok {
+		c.HTML(http.StatusNotFound, "layout.html", gin.H{
+			"forceMode": forceMode(c), "title": "עובד לא נמצא", "page": "employee", "notFound": true,
+		})
+		return
+	}
+	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"forceMode":   forceMode(c),
+		"title":       emp.FirstName + " " + emp.LastName,
+		"page":        "employee",
+		"emp":         emp,
+		"employments": dbEmployments(passport),
+		"policies":    dbPoliciesByPassport(passport),
+		"medforms":    dbMedicalForms(passport),
+		"injuries":    dbInjuryForms(passport),
+		"changes":     dbChangeRequests(passport),
+		"documents":   dbDocuments(passport),
+	})
+}
+
+// employeeAction — demo endpoint for the hamburger-menu actions (isure / kp card /
+// send sms / etc.). Returns a human message the UI shows as a toast.
+func employeeAction(c *gin.Context) {
+	var in struct {
+		Action   string `json:"action"`
+		Passport string `json:"passport"`
+		Label    string `json:"label"`
+	}
+	_ = c.ShouldBindJSON(&in)
+	msg := map[string]string{
+		"isure":    "אישור ביטוח הופק ונשלח",
+		"kp_card":  "כרטיס קופת חולים הופק",
+		"send_sms": "SMS נשלח לעובד למילוי השאלון",
+		"show":     "פותח מסמך…",
+		"approve":  "הבקשה אושרה",
+		"reject":   "הבקשה נדחתה",
+	}[in.Action]
+	if msg == "" {
+		msg = "בוצע"
+	}
+	if in.Label != "" {
+		msg += " · " + in.Label
+	}
+	c.JSON(http.StatusOK, gin.H{"ok": true, "message": msg})
 }
 
 func cors() gin.HandlerFunc {
