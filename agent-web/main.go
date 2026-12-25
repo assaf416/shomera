@@ -154,6 +154,7 @@ func main() {
 	r.GET("/employee", employeePage)
 	r.GET("/employers", employersPage)
 	r.GET("/employers/:id", employerDetailPage)
+	r.GET("/employers/:id/:assoc", employerAssocPage)
 	r.POST("/api/v1/employers", apiEmployerCreate)
 	r.POST("/api/v1/employers/:id", apiEmployerUpdate)
 	r.POST("/api/v1/employers/:id/delete", apiEmployerDelete)

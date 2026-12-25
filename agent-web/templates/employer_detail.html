@@ -8,21 +8,42 @@
 .ed-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:.45rem .8rem;font-weight:700;font-size:.82rem;cursor:pointer;color:var(--ink);display:inline-flex;gap:.4rem;align-items:center;font-family:inherit;text-decoration:none;}
 .ed-btn.pri{background:#018ccf;color:#fff;border-color:#018ccf;}
 .ed-btn.danger{color:#b91c1c;border-color:#f3c9c9;}
-.ed-info{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.55rem .9rem;margin-top:.9rem;}
+.ed-info{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.55rem .9rem;margin-top:.9rem;}
 .ed-info .k{color:var(--muted);font-size:.72rem;}
 .ed-info .v{font-weight:600;font-size:.88rem;word-break:break-word;}
-.ed-tabs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.5rem;margin-bottom:.7rem;scrollbar-width:thin;}
-.ed-tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .8rem;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;display:inline-flex;gap:.4rem;align-items:center;font-family:inherit;}
-.ed-tab .b{background:#eef2f7;border-radius:999px;font-size:.68rem;padding:0 .4rem;font-weight:800;}
-.ed-tab.on{background:var(--navy);color:#fff;border-color:var(--navy);} .ed-tab.on .b{background:rgba(255,255,255,.25);color:#fff;}
-.ed-panel{display:none;}
-.ed-panel.on{display:block;}
+/* overview cards */
+.ed-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.7rem;}
+.ed-c{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1rem;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:.8rem;transition:.12s;}
+.ed-c:hover{box-shadow:0 8px 22px rgba(16,42,99,.1);transform:translateY(-2px);border-color:#cfe0ef;}
+.ed-c .ic{width:40px;height:40px;border-radius:10px;background:#eef6fc;color:#018ccf;display:grid;place-items:center;font-size:1.15rem;flex:0 0 auto;}
+.ed-c .tt{font-weight:700;font-size:.9rem;}
+.ed-c .ct{color:var(--muted);font-size:.78rem;}
+.ed-c .ct b{color:var(--navy);font-size:1rem;}
+/* sub-nav */
+.ed-subnav{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.5rem;margin-bottom:.8rem;scrollbar-width:thin;}
+.ed-chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .8rem;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;display:inline-flex;gap:.4rem;align-items:center;text-decoration:none;}
+.ed-chip .b{background:#eef2f7;border-radius:999px;font-size:.68rem;padding:0 .4rem;font-weight:800;}
+.ed-chip.on{background:var(--navy);color:#fff;border-color:var(--navy);} .ed-chip.on .b{background:rgba(255,255,255,.25);color:#fff;}
+/* table + toolbar + pagination */
+.ed-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem;}
+.ed-toolbar h3{margin:0;font-size:1.05rem;}
+.ed-filter{display:flex;gap:.4rem;}
+.ed-filter input{border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;font-family:inherit;font-size:.85rem;min-width:200px;}
+.ed-filter button{border:0;background:#018ccf;color:#fff;border-radius:999px;padding:.4rem .9rem;font-weight:700;cursor:pointer;font-family:inherit;}
+.ed-filter a{align-self:center;color:var(--muted);font-size:.8rem;text-decoration:none;}
 .ed-tablewrap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;}
 .ed-table{width:100%;border-collapse:collapse;font-size:.84rem;min-width:420px;}
 .ed-table th{background:#f7f9fd;text-align:start;padding:.55rem .7rem;color:var(--muted);font-weight:700;white-space:nowrap;border-bottom:1px solid var(--line);}
 .ed-table td{padding:.5rem .7rem;border-bottom:1px solid var(--line);vertical-align:top;}
 .ed-table tr:last-child td{border-bottom:0;}
 .ed-empty{padding:1.3rem;text-align:center;color:var(--muted);font-size:.85rem;}
+.ed-pager{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.7rem;flex-wrap:wrap;}
+.ed-pager .info{color:var(--muted);font-size:.82rem;}
+.ed-pager .ctrls{display:flex;gap:.4rem;align-items:center;}
+.ed-pager a,.ed-pager span.pg{border:1px solid var(--line);background:#fff;border-radius:8px;padding:.35rem .7rem;font-size:.82rem;font-weight:700;text-decoration:none;color:var(--ink);}
+.ed-pager a.dis{opacity:.4;pointer-events:none;}
+.ed-pager .cur{background:var(--navy);color:#fff;border-color:var(--navy);}
+/* edit modal */
 .ed-modal{position:fixed;inset:0;background:rgba(10,20,40,.5);display:flex;align-items:flex-start;justify-content:center;z-index:300;padding:3vh 1rem;overflow:auto;}
 .ed-card{background:#fff;border-radius:14px;width:min(640px,100%);padding:1.2rem;}
 .ed-card h3{margin:0 0 .8rem;}
@@ -34,6 +55,7 @@
 </style>
 {{ end }}
 
+{{/* ---------- OVERVIEW: header + info + cards linking to each sub-page ---------- */}}
 {{ define "emp-detail-body" }}
 {{ template "emp-detail-styles" . }}
 <div class="emp-detail">
@@ -53,41 +75,18 @@
     </div>
   </div>
 
-  <div class="ed-tabs">
-    {{ range $i, $s := .secs }}
-    <button class="ed-tab {{ if eq $i 0 }}on{{ end }}" data-tab="{{ $s.Key }}" onclick="empTab(this)">
-      <i class="bi {{ $s.Icon }}"></i>{{ $s.Title }}<span class="b">{{ len $s.Rows }}</span>
-    </button>
+  <div class="ed-cards">
+    {{ range .cards }}
+    <a class="ed-c" href="/employers/{{ $.empID }}/{{ .key }}">
+      <span class="ic"><i class="bi {{ .icon }}"></i></span>
+      <div><div class="tt">{{ .title }}</div><div class="ct"><b>{{ .count }}</b> רשומות</div></div>
+    </a>
     {{ end }}
   </div>
-
-  {{ range $i, $s := .secs }}
-  <div class="ed-panel {{ if eq $i 0 }}on{{ end }}" data-panel="{{ $s.Key }}">
-    {{ if $s.Rows }}
-    <div class="ed-tablewrap">
-      <table class="ed-table">
-        <thead><tr>{{ range $s.Cols }}<th>{{ .Label }}</th>{{ end }}</tr></thead>
-        <tbody>
-          {{ range $r := $s.Rows }}<tr>{{ range $s.Cols }}<td>{{ index $r .Field }}</td>{{ end }}</tr>{{ end }}
-        </tbody>
-      </table>
-    </div>
-    {{ else }}
-    <div class="ed-tablewrap"><div class="ed-empty">אין רשומות</div></div>
-    {{ end }}
-  </div>
-  {{ end }}
 </div>
 
 <script>
 (function(){
-  // scope all handlers to each rendered copy (dual desktop/mobile render)
-  window.empTab = function(btn){
-    var box = btn.closest('.emp-detail');
-    var key = btn.getAttribute('data-tab');
-    box.querySelectorAll('.ed-tab').forEach(function(t){ t.classList.toggle('on', t===btn); });
-    box.querySelectorAll('.ed-panel').forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-panel')===key); });
-  };
   var EMP = {{ .empFields }};
   var EMP_ID = {{ .empID }};
   var FORM = [
@@ -100,7 +99,7 @@
     var ov = document.createElement('div'); ov.className='ed-modal';
     var fields = FORM.map(function(f){
       var val = (EMP[f[0]]||'').replace(/"/g,'&quot;');
-      var cls = f[2]===1 ? ' full' : (f[2]===2 ? ' full' : '');
+      var cls = f[2] ? ' full' : '';
       var inp = f[2]===2 ? '<textarea name="'+f[0]+'" rows="2">'+val+'</textarea>'
                          : '<input name="'+f[0]+'" value="'+val+'">';
       return '<div class="ed-field'+cls+'"><label>'+f[1]+'</label>'+inp+'</div>';
@@ -112,8 +111,7 @@
     ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); });
     ov.querySelector('#ed-form').addEventListener('submit',function(e){
       e.preventDefault();
-      var fd = new FormData(this);
-      fetch('/api/v1/employers/'+EMP_ID,{method:'POST',body:fd})
+      fetch('/api/v1/employers/'+EMP_ID,{method:'POST',body:new FormData(this)})
         .then(function(r){return r.json();}).then(function(){ location.reload(); });
     });
   };
@@ -126,5 +124,62 @@
 </script>
 {{ end }}
 
+{{/* ---------- SUB-PAGE: one association, paginated + filtered ---------- */}}
+{{ define "emp-assoc-body" }}
+{{ template "emp-detail-styles" . }}
+{{ $id := .empID }}{{ $key := .sec.Key }}{{ $q := .q }}
+<div class="emp-detail">
+  <div class="ed-top" style="padding:.8rem 1.2rem;">
+    <div class="ed-h">
+      <div>
+        <h2 style="font-size:1.15rem;">{{ .empName }}</h2>
+        <div class="sub"><a href="/employers/{{ $id }}" style="color:var(--blue);text-decoration:none;"><i class="bi bi-arrow-right"></i> חזרה לכרטיס המעסיק</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ed-subnav">
+    {{ range .nav }}
+    <a class="ed-chip {{ if .active }}on{{ end }}" href="/employers/{{ $id }}/{{ .key }}">
+      <i class="bi {{ .icon }}"></i>{{ .title }}<span class="b">{{ .count }}</span>
+    </a>
+    {{ end }}
+  </div>
+
+  <div class="ed-toolbar">
+    <h3><i class="bi {{ .sec.Icon }}"></i> {{ .sec.Title }}</h3>
+    <form class="ed-filter" method="get" action="/employers/{{ $id }}/{{ $key }}">
+      <input type="text" name="q" value="{{ $q }}" placeholder="סינון…">
+      <button type="submit"><i class="bi bi-search"></i></button>
+      {{ if $q }}<a href="/employers/{{ $id }}/{{ $key }}">נקה</a>{{ end }}
+    </form>
+  </div>
+
+  <div class="ed-tablewrap">
+    {{ if .sec.Rows }}
+    <table class="ed-table">
+      <thead><tr>{{ range .sec.Cols }}<th>{{ .Label }}</th>{{ end }}</tr></thead>
+      <tbody>
+        {{ range $r := .sec.Rows }}<tr>{{ range $.sec.Cols }}<td>{{ index $r .Field }}</td>{{ end }}</tr>{{ end }}
+      </tbody>
+    </table>
+    {{ else }}
+    <div class="ed-empty">{{ if $q }}אין תוצאות לסינון “{{ $q }}”{{ else }}אין רשומות{{ end }}</div>
+    {{ end }}
+  </div>
+
+  <div class="ed-pager">
+    <div class="info">מציג {{ .from }}–{{ .to }} מתוך {{ .total }}</div>
+    <div class="ctrls">
+      <a class="{{ if not .hasPrev }}dis{{ end }}" href="/employers/{{ $id }}/{{ $key }}?q={{ urlquery $q }}&page={{ .prev }}">« הקודם</a>
+      <span class="pg cur">עמוד {{ .pageNum }} / {{ .pages }}</span>
+      <a class="{{ if not .hasNext }}dis{{ end }}" href="/employers/{{ $id }}/{{ $key }}?q={{ urlquery $q }}&page={{ .next }}">הבא »</a>
+    </div>
+  </div>
+</div>
+{{ end }}
+
 {{ define "employerDetail-d" }}{{ if .notFound }}<div class="pcard"><div class="pcard-body">המעסיק לא נמצא. <a href="/employers">חזרה</a></div></div>{{ else }}{{ template "emp-detail-body" . }}{{ end }}{{ end }}
 {{ define "employerDetail-m" }}{{ if .notFound }}<div class="notification is-light">המעסיק לא נמצא. <a href="/employers">חזרה</a></div>{{ else }}{{ template "emp-detail-body" . }}{{ end }}{{ end }}
+{{ define "employerAssoc-d" }}{{ if .notFound }}<div class="pcard"><div class="pcard-body">המעסיק לא נמצא. <a href="/employers">חזרה</a></div></div>{{ else }}{{ template "emp-assoc-body" . }}{{ end }}{{ end }}
+{{ define "employerAssoc-m" }}{{ if .notFound }}<div class="notification is-light">המעסיק לא נמצא. <a href="/employers">חזרה</a></div>{{ else }}{{ template "emp-assoc-body" . }}{{ end }}{{ end }}
