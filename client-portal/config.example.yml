@@ -1,0 +1,8 @@
+server:
+  port: "3006"
+database:
+  path: data/client-portal.db
+perla:
+  base_url: "https://perla.daloresoft.com"   # legacy Rails backend (/api/client/*)
+  api_token: ""
+demo_mode: true    # true = serve built-in sample data (also auto-fallback when a Perla call fails)

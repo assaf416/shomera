@@ -40,6 +40,16 @@
       ],
       "port": 3005,
       "cwd": "doc-manager"
+    },
+    {
+      "name": "client-portal",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        "."
+      ],
+      "port": 3006,
+      "cwd": "client-portal"
     }
   ]
 }

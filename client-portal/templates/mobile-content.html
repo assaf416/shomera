@@ -1,0 +1,80 @@
+{{ define "mobile-content" }}
+{{ $lang := .lang }}
+{{ if eq .page "home" }}
+  {{ $s := .summary }}
+  <div class="m-stat-grid">
+    {{ range $it := (list
+        (dict "k" "employees" "l" "רשימת עובדים" "u" "/mobile/employees" "i" "bi-people")
+        (dict "k" "active_policies" "l" "פוליסות פעילות" "u" "/mobile/policies?v=active" "i" "bi-shield-check")
+        (dict "k" "open_policies" "l" "פוליסות לפתיחה" "u" "/mobile/policies?v=open" "i" "bi-folder-plus")
+        (dict "k" "renew_policies" "l" "פוליסות לחידוש" "u" "/mobile/policies?v=to_renew" "i" "bi-arrow-repeat")
+        (dict "k" "medical_forms_to_fill" "l" "שאלונים למילוי" "u" "/mobile/medical_forms" "i" "bi-clipboard2-pulse")
+        (dict "k" "cancelled_policies" "l" "פוליסות מבוטלות" "u" "/mobile/policies?v=cancelled" "i" "bi-slash-circle")
+    ) }}
+    <a class="m-stat" href="{{ .u }}"><span class="ico"><i class="bi {{ .i }}"></i></span><span><span class="val">{{ index $s .k }}</span><br><span class="lbl">{{ t $lang .l }}</span></span></a>
+    {{ end }}
+  </div>
+  <div class="m-section-title mt-4">{{ t $lang "הודעות" }}</div>
+  <div class="m-card">{{ range .messages }}
+    <div class="m-row"><div><div style="font-weight:600;">{{ .subject }}</div><div class="sub">{{ .from }} · {{ .body }}</div></div><div class="sub">{{ .date }}</div></div>
+  {{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+
+{{ else if eq .page "employees" }}
+  <div class="m-section-title">{{ t $lang "רשימת עובדים" }} ({{ len .employees }})</div>
+  <div class="m-card">{{ range .employees }}
+    <a class="m-row" href="/mobile/employee?passport={{ .passport }}"><div><div style="font-weight:600;">{{ .first_name }} {{ .last_name }}</div><div class="sub">{{ .department }} · {{ .country }}</div></div>
+      <div style="text-align:end;"><div dir="ltr" class="sub">{{ .passport }}</div><i class="bi bi-chevron-{{ if eq $.dir "rtl" }}left{{ else }}right{{ end }} sub"></i></div></a>
+  {{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+
+{{ else if eq .page "employee" }}
+  {{ $e := .employee }}
+  <div class="m-card"><div style="padding:18px;text-align:center;">
+    <span class="m-avatar" style="width:64px;height:64px;font-size:1.6rem;margin:0 auto 8px;"><i class="bi bi-person"></i></span>
+    <div style="font-size:1.2rem;font-weight:700;">{{ $e.first_name }} {{ $e.last_name }}</div>
+    <div class="sub">{{ $e.department }}</div>
+  </div>
+  <div class="m-row"><span class="sub">{{ t $lang "דרכון" }}</span><span dir="ltr">{{ $e.passport }}</span></div>
+  <div class="m-row"><span class="sub">{{ t $lang "טלפון" }}</span><span dir="ltr">{{ $e.phone_no }}</span></div>
+  <div class="m-row"><span class="sub">{{ t $lang "מין" }}</span><span>{{ $e.gender }}</span></div>
+  <div class="m-row"><span class="sub">{{ t $lang "מדינה" }}</span><span>{{ $e.country }}</span></div>
+  </div>
+  <div class="m-section-title">{{ t $lang "פוליסות" }} ({{ len .policies }})</div>
+  <div class="m-card">{{ range .policies }}<div class="m-row"><div><div style="font-weight:600;">{{ .insurance_company }} · {{ .policy_no }}</div><div class="sub">{{ .start_date }} — {{ .end_date }}</div></div><span class="m-tag" style="background:#eef4ff;color:var(--brand-700);">{{ .status }}</span></div>{{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+  <div class="m-section-title">{{ t $lang "שאלונים רפואיים" }} ({{ len .medical_forms }})</div>
+  <div class="m-card">{{ range .medical_forms }}<div class="m-row"><span>{{ .insurance_company }}</span><span class="m-tag" style="background:#e7f6ec;color:#176b3a;">{{ .status }}</span></div>{{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+  <div class="m-section-title">{{ t $lang "דיווחי תאונות" }} ({{ len .injuries }})</div>
+  <div class="m-card">{{ range .injuries }}<div class="m-row"><span>{{ .injured_limb }}</span><span class="sub">{{ .injury_date }}</span></div>{{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+
+{{ else if eq .page "policies" }}
+  <div class="m-section-title">{{ .header }} ({{ len .policies }})</div>
+  <div class="m-card">{{ range .policies }}
+    <div class="m-row"><div><div style="font-weight:600;">{{ .employee_name }}</div><div class="sub">{{ .insurance_company }} · {{ .policy_no }}</div></div><span class="m-tag" style="background:#eef4ff;color:var(--brand-700);">{{ .status }}</span></div>
+  {{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+
+{{ else if eq .page "medical_forms" }}
+  {{ range $g := (list (dict "t" "ממתין למילוי" "r" .empty) (dict "t" "מולאו" "r" .filled) (dict "t" "הועלו" "r" .uploaded)) }}
+    <div class="m-section-title">{{ t $lang $g.t }} ({{ len $g.r }})</div>
+    <div class="m-card">{{ range $g.r }}<div class="m-row"><div><div style="font-weight:600;">{{ .employee_name }}</div><div class="sub">{{ .passport }}</div></div><span class="sub">{{ .insurance_company }}</span></div>{{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+  {{ end }}
+
+{{ else if eq .page "injury_reports" }}
+  <div class="m-section-title">{{ t $lang "דיווחי תאונות" }} ({{ len .injuries }})</div>
+  <div class="m-card">{{ range .injuries }}<div class="m-row"><div><div style="font-weight:600;">{{ .employee_name }}</div><div class="sub">{{ .injured_limb }} · {{ .injury_location }}</div></div><span class="sub">{{ .injury_date }}</span></div>{{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+
+{{ else if eq .page "aggrements" }}
+  <div class="m-section-title">{{ t $lang "חוזים" }} ({{ len .aggrements }})</div>
+  <div class="m-card">{{ range .aggrements }}<div class="m-row"><div><div style="font-weight:600;">{{ .employee_name }}</div><div class="sub">{{ .kind }}</div></div><span class="m-tag" style="background:#fdf0cf;color:#8a5b00;">{{ .status }}</span></div>{{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+
+{{ else if eq .page "documents" }}
+  <div class="m-section-title">{{ t $lang "מסמכים" }} ({{ len .documents }})</div>
+  <div class="m-card">{{ range .documents }}<div class="m-row"><div><div style="font-weight:600;"><i class="bi bi-file-earmark-text"></i> {{ .kind }}</div><div class="sub">{{ .employee_name }} · {{ .filename }}</div></div><span class="sub">{{ .created_at }}</span></div>{{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+
+{{ else if eq .page "messages" }}
+  <div class="m-section-title">{{ t $lang "הודעות" }}</div>
+  <div class="m-card">{{ range .messages }}<div class="m-row"><div><div style="font-weight:600;">{{ .subject }}</div><div class="sub">{{ .from }} · {{ .body }}</div></div><span class="sub">{{ .date }}</span></div>{{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+
+{{ else if eq .page "search" }}
+  <div class="m-section-title">{{ t $lang "חיפוש" }}: “{{ .q }}” ({{ len .results }})</div>
+  <div class="m-card">{{ range .results }}<a class="m-row" href="/mobile/employee?passport={{ .passport }}"><span style="font-weight:600;">{{ .first_name }} {{ .last_name }}</span><span dir="ltr" class="sub">{{ .passport }}</span></a>{{ else }}<div class="m-row sub">{{ t $lang "אין נתונים" }}</div>{{ end }}</div>
+{{ end }}
+{{ end }}

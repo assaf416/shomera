@@ -74,3 +74,8 @@ doc-manager/doc-manager
 resources/medical-forms-backgrounds/custom/
 # OCR scratch dir (uploaded images + intermediate pdf/txt)
 doc-manager/ocr-work/
+# client-portal runtime artifacts
+client-portal/client-portal
+client-portal/server.log
+client-portal/data/*.db
+client-portal/config.yml
