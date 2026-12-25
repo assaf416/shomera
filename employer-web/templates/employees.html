@@ -20,7 +20,7 @@
                 {{ $T := .T }}
                 {{ range .employees }}
                 <tr>
-                    <td style="font-weight:600;">{{ .FirstName }} {{ .LastName }}</td>
+                    <td style="font-weight:600;"><a href="/employee?passport={{ .Passport }}" style="color:var(--blue);">{{ .FirstName }} {{ .LastName }}</a></td>
                     <td>{{ .Passport }}</td>
                     <td>{{ if eq .Gender "male" }}{{ $T.male }}{{ else if eq .Gender "female" }}{{ $T.female }}{{ else }}{{ .Gender }}{{ end }}</td>
                     <td>{{ .BirthDate }}</td>
@@ -47,7 +47,7 @@
     </div>
 </form>
 {{ range .employees }}
-<div class="box" style="border-radius:14px;">
+<a href="/employee?passport={{ .Passport }}" class="box" style="border-radius:14px;display:block;color:inherit;">
     <article class="media">
         <figure class="media-left"><span class="icon is-large" style="color:#0e2a63;"><i class="bi bi-person-circle" style="font-size:2.2rem;"></i></span></figure>
         <div class="media-content">
@@ -55,8 +55,9 @@
             <p class="is-size-7 has-text-grey mb-0"><i class="bi bi-passport"></i> {{ .Passport }} · {{ .Country }}</p>
             <p class="is-size-7 has-text-grey">{{ .PhoneNo }}</p>
         </div>
+        <div class="media-right"><i class="bi bi-chevron-left has-text-grey"></i></div>
     </article>
-</div>
+</a>
 {{ else }}
 <div class="notification is-light has-text-centered">{{ .T.noEmployees }}</div>
 {{ end }}

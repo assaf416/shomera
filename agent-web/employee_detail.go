@@ -11,6 +11,8 @@ import (
 // documents). Everything is keyed by passport so the agent sees ALL employers.
 
 func migrateExtras() {
+	// employees gets an email column (edited from the toolbar)
+	db.Exec(`ALTER TABLE employees ADD COLUMN email TEXT`)
 	_, err := db.Exec(`
 		CREATE TABLE IF NOT EXISTS employments (
 			id INTEGER PRIMARY KEY AUTOINCREMENT, passport TEXT, employee_id INTEGER,
@@ -122,6 +124,13 @@ func seedExtras() {
 
 // ---------- queries (all keyed by passport) ----------
 
+func str(v interface{}) string {
+	if s, ok := v.(string); ok {
+		return s
+	}
+	return ""
+}
+
 func qrows(sqlStr string, args ...interface{}) []map[string]interface{} {
 	rows, err := db.Query(sqlStr, args...)
 	if err != nil {
@@ -152,10 +161,12 @@ func qrows(sqlStr string, args ...interface{}) []map[string]interface{} {
 
 func dbEmployeeByPassport(passport string) (Employee, bool) {
 	var e Employee
-	err := db.QueryRow(`SELECT id,first_name,last_name,passport,gender,birth_date,country,occupation,phone_no,city,status,employer_id,employer_name,kp_name
+	var email sql.NullString
+	err := db.QueryRow(`SELECT id,first_name,last_name,passport,gender,birth_date,country,occupation,phone_no,city,status,employer_id,employer_name,kp_name,COALESCE(email,'')
 		FROM employees WHERE passport=? LIMIT 1`, passport).Scan(
 		&e.ID, &e.FirstName, &e.LastName, &e.Passport, &e.Gender, &e.BirthDate, &e.Country,
-		&e.Occupation, &e.PhoneNo, &e.City, &e.Status, &e.EmployerID, &e.EmployerName, &e.KpName)
+		&e.Occupation, &e.PhoneNo, &e.City, &e.Status, &e.EmployerID, &e.EmployerName, &e.KpName, &email)
+	e.Email = email.String
 	if err == sql.ErrNoRows {
 		return e, false
 	}
