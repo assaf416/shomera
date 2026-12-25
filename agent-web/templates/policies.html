@@ -9,6 +9,7 @@
   .pdrop-act{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;border-radius:7px;font-size:.84rem;color:var(--ink);cursor:pointer;white-space:nowrap;}
   .pdrop-act:hover{background:#f1f5f9;} .pdrop-act i{width:1.1rem;text-align:center;color:#018ccf;}
   .pdrop-act.danger{color:#b91c1c;} .pdrop-act.danger i{color:#b91c1c;}
+  .pdrop-div{height:1px;background:var(--line);margin:4px 2px;}
   .pnote{width:150px;min-height:34px;border:1px solid var(--line);border-radius:7px;padding:.3rem;font-size:.78rem;font-family:inherit;resize:vertical;}
   .pbulk{position:fixed;inset-inline:0;bottom:0;z-index:40;background:var(--navy);color:#fff;display:none;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.7rem 1rem;box-shadow:0 -4px 20px rgba(0,0,0,.2);}
   .pbulk.show{display:flex;}
@@ -25,6 +26,7 @@
 </style>
 {{ end }}
 
+{{/* ---- per-tab row action menus (mirror Perla's _open / _to_renew / _to_cancel dropdowns) ---- */}}
 {{ define "pol-rowmenu" }}<div class="pdrop"><button class="pdrop-btn" type="button" onclick="polDrop(this)">⋮</button><div class="pdrop-menu">
   <div class="pdrop-act" onclick="polStatus('{{ .ID }}','active','פתיחת פוליסה')"><i class="bi bi-shield-check"></i> פתיחת פוליסה</div>
   <div class="pdrop-act" onclick="polStatus('{{ .ID }}','pending','ממתין לברור')"><i class="bi bi-hourglass-split"></i> ממתין לברור</div>
@@ -33,7 +35,24 @@
   <div class="pdrop-act danger" onclick="polDel('{{ .ID }}')"><i class="bi bi-trash"></i> מחיקת הפוליסה</div>
 </div></div>{{ end }}
 
+{{ define "pol-rowmenu-renew" }}<div class="pdrop"><button class="pdrop-btn" type="button" onclick="polDrop(this)">⋮</button><div class="pdrop-menu">
+  <div class="pdrop-act" onclick="polStatus('{{ .ID }}','active','חידוש הפוליסה')"><i class="bi bi-arrow-repeat"></i> חידוש הפוליסה</div>
+  <div class="pdrop-act danger" onclick="polStatus('{{ .ID }}','rejected','נדחה - גיל')"><i class="bi bi-person-x"></i> נדחה - גיל המועמד/ת</div>
+  <div class="pdrop-act danger" onclick="polStatus('{{ .ID }}','rejected','נדחה - בריאותי')"><i class="bi bi-person-x"></i> נדחה - מצב בריאותי ומחלות רקע</div>
+  <div class="pdrop-act" onclick="polStatus('{{ .ID }}','pending','העברה לברור')"><i class="bi bi-hourglass-split"></i> העברה לברור</div>
+  <div class="pdrop-div"></div>
+  <div class="pdrop-act danger" onclick="polStatus('{{ .ID }}','active','בוטלה בקשת החידוש')"><i class="bi bi-x-circle"></i> ביטול הבקשה</div>
+</div></div>{{ end }}
+
+{{ define "pol-rowmenu-cancel" }}<div class="pdrop"><button class="pdrop-btn" type="button" onclick="polDrop(this)">⋮</button><div class="pdrop-menu">
+  <div class="pdrop-act" onclick="location.href='/employee?passport={{ .Passport }}'"><i class="bi bi-file-earmark-text"></i> עריכת פוליסה</div>
+  <div class="pdrop-act" onclick="polStatus('{{ .ID }}','pending','העברה לברור')"><i class="bi bi-hourglass-split"></i> העברה לברור</div>
+  <div class="pdrop-div"></div>
+  <div class="pdrop-act danger" onclick="polDel('{{ .ID }}')"><i class="bi bi-trash"></i> מחיקת הפוליסה</div>
+</div></div>{{ end }}
+
 {{ define "policies-d" }}{{ template "pol-styles" . }}
+{{ $chk := or .isOpen .isRenew }}
 <div class="pcard">
   <div class="pcard-head">
     <h2>פוליסות <span style="color:var(--muted);font-weight:600;font-size:.9rem;">({{ .count }})</span></h2>
@@ -61,35 +80,76 @@
   <div class="pcard-body p-0"><div style="overflow-x:auto;">
     <table class="ptable">
       <thead><tr>
-        {{ if .isOpen }}<th><input type="checkbox" class="pol-chk" onchange="polAll(this)"></th>{{ end }}
-        <th>תאריך בקשה</th><th>סטטוס</th><th>מס׳ עובד</th><th>שם העובד</th><th>שם המעביד</th>
-        <th>חברת ביטוח</th><th>התחלה</th><th>סיום</th><th>דרכון</th><th>קופ״ח</th>
-        {{ if .isOpen }}<th>מטפל</th><th>BMI</th><th>חתימה</th><th>הערות</th><th>הערות ללקוח</th><th></th>
-        {{ else }}<th>חתימה</th>{{ end }}
+        {{ if $chk }}<th><input type="checkbox" class="pol-chk" onchange="polAll(this)"></th>{{ end }}
+        {{ if .isRenew }}
+          <th>תאריך חידוש</th><th>סטטוס</th><th>מס׳ עובד</th><th>דרכון</th><th>שם העובד</th><th>שם המעביד</th>
+          <th>מס׳ פוליסה</th><th>חברת ביטוח</th><th>התחלה</th><th>סיום</th><th>מטפל</th><th>חתימה</th>
+          <th>BMI</th><th>הערות</th><th>הערות ללקוח</th><th></th>
+        {{ else if .isCancel }}
+          <th>תאריך ביטול</th><th>סטטוס</th><th>תאריך בקשה</th><th>דרכון</th><th>שם העובד</th><th>שם המעביד</th>
+          <th>מס׳ פוליסה</th><th>חברת ביטוח</th><th>התחלה</th><th>סיום</th><th>מטפל</th><th>הערות</th><th></th>
+        {{ else }}
+          <th>תאריך בקשה</th><th>סטטוס</th><th>מס׳ עובד</th><th>שם העובד</th><th>שם המעביד</th>
+          <th>חברת ביטוח</th><th>התחלה</th><th>סיום</th><th>דרכון</th><th>קופ״ח</th>
+          {{ if .isOpen }}<th>מטפל</th><th>BMI</th><th>חתימה</th><th>הערות</th><th>הערות ללקוח</th><th></th>{{ else }}<th>חתימה</th>{{ end }}
+        {{ end }}
       </tr></thead>
       <tbody>
         {{ range .policies }}
         <tr>
-          {{ if $.isOpen }}<td><input type="checkbox" class="pol-chk" value="{{ .ID }}" onchange="polSel()"></td>{{ end }}
-          <td>{{ .RequestDate }}</td>
-          <td><span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status }}</span></td>
-          <td>{{ .EmployeeNo }}</td>
-          <td style="font-weight:600;"><a href="/employee?passport={{ .Passport }}" style="color:var(--blue);">{{ .EmployeeName }}</a></td>
-          <td style="color:var(--muted);">{{ .EmployerName }}</td>
-          <td>{{ .InsuranceCompanyName }}</td>
-          <td>{{ .StartDate }}</td>
-          <td>{{ .EndDate }}</td>
-          <td>{{ .Passport }}</td>
-          <td>{{ .KpName }}</td>
-          {{ if $.isOpen }}
-          <td>{{ .Handler }}</td>
-          <td>{{ .BMI }}</td>
-          <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i></span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i></span>{{ end }}</td>
-          <td style="color:var(--muted);">{{ .Notes }}</td>
-          <td><textarea class="pnote" onblur="polNote('{{ .ID }}',this.value)">{{ .ClientNote }}</textarea></td>
-          <td>{{ template "pol-rowmenu" . }}</td>
+          {{ if $chk }}<td><input type="checkbox" class="pol-chk" value="{{ .ID }}" onchange="polSel()"></td>{{ end }}
+          {{ if $.isRenew }}
+            <td>{{ .EndDate }}</td>
+            <td><span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status }}</span></td>
+            <td>{{ .EmployeeNo }}</td>
+            <td>{{ .Passport }}</td>
+            <td style="font-weight:600;"><a href="/employee?passport={{ .Passport }}" style="color:var(--blue);">{{ .EmployeeName }}</a></td>
+            <td style="color:var(--muted);">{{ .EmployerName }}</td>
+            <td>{{ .PolicyNo }}</td>
+            <td>{{ .InsuranceCompanyName }}</td>
+            <td>{{ .StartDate }}</td>
+            <td>{{ .EndDate }}</td>
+            <td>{{ .Handler }}</td>
+            <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i></span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i></span>{{ end }}</td>
+            <td>{{ .BMI }}</td>
+            <td style="color:var(--muted);">{{ .Notes }}</td>
+            <td><textarea class="pnote" onblur="polNote('{{ .ID }}',this.value)">{{ .ClientNote }}</textarea></td>
+            <td>{{ template "pol-rowmenu-renew" . }}</td>
+          {{ else if $.isCancel }}
+            <td>{{ .EndDate }}</td>
+            <td><span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status }}</span></td>
+            <td>{{ .RequestDate }}</td>
+            <td>{{ .Passport }}</td>
+            <td style="font-weight:600;"><a href="/employee?passport={{ .Passport }}" style="color:var(--blue);">{{ .EmployeeName }}</a></td>
+            <td style="color:var(--muted);">{{ .EmployerName }}</td>
+            <td>{{ .PolicyNo }}</td>
+            <td>{{ .InsuranceCompanyName }}</td>
+            <td>{{ .StartDate }}</td>
+            <td>{{ .EndDate }}</td>
+            <td>{{ .Handler }}</td>
+            <td style="color:var(--muted);">{{ .Notes }}</td>
+            <td>{{ template "pol-rowmenu-cancel" . }}</td>
           {{ else }}
-          <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i> חתום</span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i> לא חתום</span>{{ end }}</td>
+            <td>{{ .RequestDate }}</td>
+            <td><span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status }}</span></td>
+            <td>{{ .EmployeeNo }}</td>
+            <td style="font-weight:600;"><a href="/employee?passport={{ .Passport }}" style="color:var(--blue);">{{ .EmployeeName }}</a></td>
+            <td style="color:var(--muted);">{{ .EmployerName }}</td>
+            <td>{{ .InsuranceCompanyName }}</td>
+            <td>{{ .StartDate }}</td>
+            <td>{{ .EndDate }}</td>
+            <td>{{ .Passport }}</td>
+            <td>{{ .KpName }}</td>
+            {{ if $.isOpen }}
+            <td>{{ .Handler }}</td>
+            <td>{{ .BMI }}</td>
+            <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i></span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i></span>{{ end }}</td>
+            <td style="color:var(--muted);">{{ .Notes }}</td>
+            <td><textarea class="pnote" onblur="polNote('{{ .ID }}',this.value)">{{ .ClientNote }}</textarea></td>
+            <td>{{ template "pol-rowmenu" . }}</td>
+            {{ else }}
+            <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i></span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i></span>{{ end }}</td>
+            {{ end }}
           {{ end }}
         </tr>
         {{ else }}
@@ -99,11 +159,13 @@
     </table>
   </div></div>
 </div>
-{{ if .isOpen }}{{ template "pol-script" . }}{{ end }}
+{{ if or .isOpen .isRenew .isCancel }}{{ template "pol-script" . }}{{ end }}
 {{ end }}
 
 
 {{ define "policies-m" }}
+{{ $chk := or .isOpen .isRenew }}
+{{ $menu := or .isOpen (or .isRenew .isCancel) }}
 <form method="get" action="/policies" class="mb-3">
   <input type="hidden" name="status" value="{{ .activeStatus }}">
   <div class="field has-addons">
@@ -120,9 +182,9 @@
 </div>
 
 {{ range .policies }}
-<div class="pol-mcard {{ if $.isOpen }}mcard-open{{ end }}">
+<div class="pol-mcard {{ if $chk }}mcard-open{{ end }}">
   <div class="pol-mc-top">
-    {{ if $.isOpen }}<input type="checkbox" class="pol-chk" value="{{ .ID }}" onchange="polSel()" style="margin-top:.2rem;">{{ end }}
+    {{ if $chk }}<input type="checkbox" class="pol-chk" value="{{ .ID }}" onchange="polSel()" style="margin-top:.2rem;">{{ end }}
     <div style="flex:1;min-width:0;">
       <div class="is-flex is-justify-content-space-between">
         <div><p class="has-text-weight-bold mb-0"><a href="/employee?passport={{ .Passport }}" style="color:inherit;">{{ .EmployeeName }}</a></p>
@@ -131,14 +193,18 @@
       </div>
       <div class="pol-mc-rows">
         <div class="r"><span>חברת ביטוח</span><b>{{ .InsuranceCompanyName }}</b></div>
-        <div class="r"><span>דרכון · מס׳ עובד</span><b>{{ .Passport }} · {{ .EmployeeNo }}</b></div>
+        <div class="r"><span>דרכון · מס׳ פוליסה</span><b>{{ .Passport }} · {{ .PolicyNo }}</b></div>
         <div class="r"><span>תוקף</span><b>{{ .StartDate }} — {{ .EndDate }}</b></div>
+        {{ if $.isRenew }}<div class="r"><span>תאריך חידוש · מטפל</span><b>{{ .EndDate }} · {{ .Handler }}</b></div>{{ end }}
+        {{ if $.isCancel }}<div class="r"><span>תאריך ביטול · תאריך בקשה</span><b>{{ .EndDate }} · {{ .RequestDate }}</b></div>{{ end }}
         {{ if $.isOpen }}<div class="r"><span>קופ״ח · BMI</span><b>{{ .KpName }} · {{ .BMI }}</b></div>{{ end }}
       </div>
     </div>
-    {{ if $.isOpen }}{{ template "pol-rowmenu" . }}{{ end }}
+    {{ if $.isOpen }}{{ template "pol-rowmenu" . }}
+    {{ else if $.isRenew }}{{ template "pol-rowmenu-renew" . }}
+    {{ else if $.isCancel }}{{ template "pol-rowmenu-cancel" . }}{{ end }}
   </div>
-  {{ if $.isOpen }}<textarea class="pnote" style="width:100%;margin-top:.5rem;" placeholder="הערה ללקוח" onblur="polNote('{{ .ID }}',this.value)">{{ .ClientNote }}</textarea>{{ end }}
+  {{ if or $.isOpen $.isRenew }}<textarea class="pnote" style="width:100%;margin-top:.5rem;" placeholder="הערה ללקוח" onblur="polNote('{{ .ID }}',this.value)">{{ .ClientNote }}</textarea>{{ end }}
 </div>
 {{ else }}
 <div class="notification is-light has-text-centered">לא נמצאו פוליסות</div>
@@ -146,13 +212,15 @@
 {{ end }}
 
 {{ define "pol-script" }}
+{{ if or .isOpen .isRenew }}
 <div class="pbulk" id="pol-bulk">
   <span class="cnt"><span id="pol-cnt">0</span> נבחרו</span>
   <button onclick="polBulk('sms')"><i class="bi bi-chat-dots"></i> שלח SMS לנבחרים</button>
   <button onclick="polBulk('medform')"><i class="bi bi-clipboard2-pulse"></i> יצר שאלון רפואי לנבחרים</button>
-  <button onclick="polBulk('email')"><i class="bi bi-envelope"></i> שלח מייל עם הצהרות</button>
+  {{ if .isOpen }}<button onclick="polBulk('email')"><i class="bi bi-envelope"></i> שלח מייל עם הצהרות</button>{{ end }}
   <button class="clear" onclick="polClear()">נקה בחירה</button>
 </div>
+{{ end }}
 <script>
   function polToast(m){var t=document.getElementById('pol-toast');if(!t){t=document.createElement('div');t.id='pol-toast';document.body.appendChild(t);}t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
   function polDrop(btn){var d=btn.parentElement,o=d.classList.contains('open');document.querySelectorAll('.pdrop.open').forEach(function(x){x.classList.remove('open');});if(!o)d.classList.add('open');}
