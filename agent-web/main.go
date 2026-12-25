@@ -232,7 +232,9 @@ func policiesPage(c *gin.Context) {
 		"title": "פוליסות", "page": "policies",
 		"policies": list, "tabs": statusTabs(),
 		"activeStatus": status, "query": q, "count": len(list),
-		"isOpen": status == "open",
+		"isOpen":   status == "open",
+		"isRenew":  status == "renewal",
+		"isCancel": status == "cancel_request",
 	})
 }
 
