@@ -76,6 +76,9 @@ type Policy struct {
 	Status               string `json:"status"`
 	RequestDate          string `json:"request_date"`
 	Signed               bool   `json:"signed"`
+	Handler              string `json:"handler"`
+	Notes                string `json:"notes"`
+	ClientNote           string `json:"client_note"`
 }
 
 type Store struct {
@@ -152,6 +155,11 @@ func main() {
 	r.GET("/employers", employersPage)
 	r.POST("/api/v1/employee/action", employeeAction)
 	r.POST("/api/v1/employee/edit", employeeEdit)
+	r.GET("/policies/export", policiesExport)
+	r.POST("/api/v1/policies/bulk", apiPoliciesBulk)
+	r.POST("/api/v1/policies/:id/status", apiPolicyStatus)
+	r.POST("/api/v1/policies/:id/delete", apiPolicyDelete)
+	r.POST("/api/v1/policies/:id/note", apiPolicyNote)
 
 	// JSON API
 	r.GET("/api/v1/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "healthy", "service": "agent-web"}) })
@@ -222,6 +230,7 @@ func policiesPage(c *gin.Context) {
 		"title": "פוליסות", "page": "policies",
 		"policies": list, "tabs": statusTabs(),
 		"activeStatus": status, "query": q, "count": len(list),
+		"isOpen": status == "open",
 	})
 }
 

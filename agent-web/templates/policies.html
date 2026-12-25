@@ -1,98 +1,179 @@
-{{ define "policies-d" }}
+{{ define "pol-styles" }}
+<style>
+  .pol-chk{width:17px;height:17px;cursor:pointer;}
+  .pdrop{position:relative;display:inline-block;}
+  .pdrop-btn{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:1.1rem;line-height:1;}
+  .pdrop-btn:hover{background:#f1f5f9;color:var(--ink);}
+  .pdrop-menu{position:absolute;inset-inline-end:0;top:34px;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(16,42,99,.16);padding:5px;z-index:60;display:none;text-align:start;}
+  .pdrop.open .pdrop-menu{display:block;}
+  .pdrop-act{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;border-radius:7px;font-size:.84rem;color:var(--ink);cursor:pointer;white-space:nowrap;}
+  .pdrop-act:hover{background:#f1f5f9;} .pdrop-act i{width:1.1rem;text-align:center;color:#018ccf;}
+  .pdrop-act.danger{color:#b91c1c;} .pdrop-act.danger i{color:#b91c1c;}
+  .pnote{width:150px;min-height:34px;border:1px solid var(--line);border-radius:7px;padding:.3rem;font-size:.78rem;font-family:inherit;resize:vertical;}
+  .pbulk{position:fixed;inset-inline:0;bottom:0;z-index:40;background:var(--navy);color:#fff;display:none;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.7rem 1rem;box-shadow:0 -4px 20px rgba(0,0,0,.2);}
+  .pbulk.show{display:flex;}
+  .pbulk .cnt{font-weight:800;}
+  .pbulk button{background:#fff;color:var(--navy);border:none;border-radius:8px;padding:.45rem .8rem;font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.35rem;}
+  .pbulk .clear{background:transparent;color:#cfe0ff;border:1px solid rgba(255,255,255,.3);margin-inline-start:auto;}
+  @media(max-width:767px){ .mcard-open{border-right:4px solid #018ccf;} }
+  .pol-mcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.85rem;margin-bottom:.55rem;}
+  .pol-mc-top{display:flex;align-items:flex-start;gap:.6rem;}
+  .pol-mc-rows{margin-top:.4rem;display:flex;flex-direction:column;gap:.15rem;font-size:.82rem;color:var(--muted);}
+  .pol-mc-rows .r{display:flex;justify-content:space-between;gap:.6rem;} .pol-mc-rows b{color:var(--ink);font-weight:600;}
+  #pol-toast{position:fixed;inset-block-end:110px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--navy);color:#fff;padding:.7rem 1.2rem;border-radius:10px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:200;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;}
+  #pol-toast.show{opacity:1;transform:translateY(0);}
+</style>
+{{ end }}
+
+{{ define "pol-rowmenu" }}<div class="pdrop"><button class="pdrop-btn" type="button" onclick="polDrop(this)">⋮</button><div class="pdrop-menu">
+  <div class="pdrop-act" onclick="polStatus('{{ .ID }}','active','פתיחת פוליסה')"><i class="bi bi-shield-check"></i> פתיחת פוליסה</div>
+  <div class="pdrop-act" onclick="polStatus('{{ .ID }}','pending','ממתין לברור')"><i class="bi bi-hourglass-split"></i> ממתין לברור</div>
+  <div class="pdrop-act danger" onclick="polStatus('{{ .ID }}','rejected','נדחה - גיל')"><i class="bi bi-person-x"></i> נדחה - גיל המועמד/ת</div>
+  <div class="pdrop-act danger" onclick="polStatus('{{ .ID }}','rejected','נדחה - בריאותי')"><i class="bi bi-person-x"></i> נדחה - מצב בריאותי</div>
+  <div class="pdrop-act danger" onclick="polDel('{{ .ID }}')"><i class="bi bi-trash"></i> מחיקת הפוליסה</div>
+</div></div>{{ end }}
+
+{{ define "policies-d" }}{{ template "pol-styles" . }}
 <div class="pcard">
-    <div class="pcard-head">
-        <h2>פוליסות <span style="color:var(--muted);font-weight:600;font-size:.9rem;">({{ .count }})</span></h2>
-        <form method="get" action="/policies" class="d-flex gap-2">
-            <input type="hidden" name="status" value="{{ .activeStatus }}">
-            <div class="input-group input-group-sm" style="width:260px;">
-                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                <input type="text" name="q" value="{{ .query }}" class="form-control" placeholder="שם עובד, מעביד, דרכון, מס׳ פוליסה">
-            </div>
-            <button class="btn btn-sm text-white" style="background:#018ccf;">חיפוש</button>
-            <button type="button" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel"></i> ייצוא</button>
-        </form>
-    </div>
+  <div class="pcard-head">
+    <h2>פוליסות <span style="color:var(--muted);font-weight:600;font-size:.9rem;">({{ .count }})</span></h2>
+    <form method="get" action="/policies" class="d-flex gap-2">
+      <input type="hidden" name="status" value="{{ .activeStatus }}">
+      <div class="input-group input-group-sm" style="width:260px;">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" value="{{ .query }}" class="form-control" placeholder="שם עובד, מעביד, דרכון, מס׳ פוליסה">
+      </div>
+      <button class="btn btn-sm text-white" style="background:#018ccf;">חיפוש</button>
+      <a href="/policies/export?status={{ .activeStatus }}&q={{ .query }}" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel"></i> ייצוא EXCEL</a>
+    </form>
+  </div>
 
-    <!-- status tabs -->
-    <div class="pcard-body" style="padding-bottom:0;">
-        <div class="d-flex flex-wrap gap-2 mb-3">
-            {{ $as := .activeStatus }}
-            {{ range .tabs }}
-            <a href="/policies?status={{ .key }}" class="ptab {{ if eq .key $as }}on{{ end }}"
-               style="{{ if eq .key $as }}background:{{ .hex }};{{ end }}">
-               {{ .label }} <span class="n" {{ if eq .key $as }}style="background:rgba(255,255,255,.25);color:#fff;"{{ end }}>{{ .count }}</span>
-            </a>
-            {{ end }}
-        </div>
+  <div class="pcard-body" style="padding-bottom:0;">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {{ $as := .activeStatus }}
+      {{ range .tabs }}
+      <a href="/policies?status={{ .key }}" class="ptab {{ if eq .key $as }}on{{ end }}" style="{{ if eq .key $as }}background:{{ .hex }};{{ end }}">
+        {{ .label }} <span class="n" {{ if eq .key $as }}style="background:rgba(255,255,255,.25);color:#fff;"{{ end }}>{{ .count }}</span></a>
+      {{ end }}
     </div>
+  </div>
 
-    <div class="pcard-body p-0">
-        <div style="overflow-x:auto;">
-        <table class="ptable">
-            <thead>
-                <tr>
-                    <th>תאריך בקשה</th><th>סטטוס</th><th>מס׳ עובד</th><th>שם העובד</th><th>שם המעביד</th>
-                    <th>חברת ביטוח</th><th>התחלה</th><th>סיום</th><th>דרכון</th><th>קופ״ח</th><th>חתימה</th>
-                </tr>
-            </thead>
-            <tbody>
-                {{ range .policies }}
-                <tr>
-                    <td>{{ .RequestDate }}</td>
-                    <td><span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status }}</span></td>
-                    <td>{{ .EmployeeNo }}</td>
-                    <td style="font-weight:600;">{{ .EmployeeName }}</td>
-                    <td style="color:var(--muted);">{{ .EmployerName }}</td>
-                    <td>{{ .InsuranceCompanyName }}</td>
-                    <td>{{ .StartDate }}</td>
-                    <td>{{ .EndDate }}</td>
-                    <td>{{ .Passport }}</td>
-                    <td>{{ .KpName }}</td>
-                    <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i> חתום</span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i> לא חתום</span>{{ end }}</td>
-                </tr>
-                {{ else }}
-                <tr><td colspan="11" class="text-center text-muted py-4">לא נמצאו פוליסות</td></tr>
-                {{ end }}
-            </tbody>
-        </table>
-        </div>
-    </div>
+  <div class="pcard-body p-0"><div style="overflow-x:auto;">
+    <table class="ptable">
+      <thead><tr>
+        {{ if .isOpen }}<th><input type="checkbox" class="pol-chk" onchange="polAll(this)"></th>{{ end }}
+        <th>תאריך בקשה</th><th>סטטוס</th><th>מס׳ עובד</th><th>שם העובד</th><th>שם המעביד</th>
+        <th>חברת ביטוח</th><th>התחלה</th><th>סיום</th><th>דרכון</th><th>קופ״ח</th>
+        {{ if .isOpen }}<th>מטפל</th><th>BMI</th><th>חתימה</th><th>הערות</th><th>הערות ללקוח</th><th></th>
+        {{ else }}<th>חתימה</th>{{ end }}
+      </tr></thead>
+      <tbody>
+        {{ range .policies }}
+        <tr>
+          {{ if $.isOpen }}<td><input type="checkbox" class="pol-chk" value="{{ .ID }}" onchange="polSel()"></td>{{ end }}
+          <td>{{ .RequestDate }}</td>
+          <td><span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status }}</span></td>
+          <td>{{ .EmployeeNo }}</td>
+          <td style="font-weight:600;"><a href="/employee?passport={{ .Passport }}" style="color:var(--blue);">{{ .EmployeeName }}</a></td>
+          <td style="color:var(--muted);">{{ .EmployerName }}</td>
+          <td>{{ .InsuranceCompanyName }}</td>
+          <td>{{ .StartDate }}</td>
+          <td>{{ .EndDate }}</td>
+          <td>{{ .Passport }}</td>
+          <td>{{ .KpName }}</td>
+          {{ if $.isOpen }}
+          <td>{{ .Handler }}</td>
+          <td>{{ .BMI }}</td>
+          <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i></span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i></span>{{ end }}</td>
+          <td style="color:var(--muted);">{{ .Notes }}</td>
+          <td><textarea class="pnote" onblur="polNote('{{ .ID }}',this.value)">{{ .ClientNote }}</textarea></td>
+          <td>{{ template "pol-rowmenu" . }}</td>
+          {{ else }}
+          <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i> חתום</span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i> לא חתום</span>{{ end }}</td>
+          {{ end }}
+        </tr>
+        {{ else }}
+        <tr><td colspan="20" class="text-center text-muted py-4">לא נמצאו פוליסות</td></tr>
+        {{ end }}
+      </tbody>
+    </table>
+  </div></div>
 </div>
+{{ if .isOpen }}{{ template "pol-script" . }}{{ end }}
 {{ end }}
 
 
 {{ define "policies-m" }}
 <form method="get" action="/policies" class="mb-3">
-    <input type="hidden" name="status" value="{{ .activeStatus }}">
-    <div class="field has-addons">
-        <div class="control is-expanded"><input class="input" type="text" name="q" value="{{ .query }}" placeholder="חיפוש פוליסה..."></div>
-        <div class="control"><button class="button" style="background:#018ccf;color:#fff;"><i class="bi bi-search"></i></button></div>
-    </div>
+  <input type="hidden" name="status" value="{{ .activeStatus }}">
+  <div class="field has-addons">
+    <div class="control is-expanded"><input class="input" type="text" name="q" value="{{ .query }}" placeholder="חיפוש פוליסה..."></div>
+    <div class="control"><button class="button" style="background:#018ccf;color:#fff;"><i class="bi bi-search"></i></button></div>
+  </div>
 </form>
-
-<div class="tabs is-small" style="overflow-x:auto;"><ul style="flex-wrap:nowrap;">
+<div class="is-flex is-justify-content-space-between is-align-items-center mb-2">
+  <div class="tabs is-small mb-0" style="overflow-x:auto;flex:1;"><ul style="flex-wrap:nowrap;">
     {{ $as := .activeStatus }}
-    {{ range .tabs }}
-    <li class="{{ if eq .key $as }}is-active{{ end }}"><a href="/policies?status={{ .key }}">{{ .label }} ({{ .count }})</a></li>
-    {{ end }}
-</ul></div>
+    {{ range .tabs }}<li class="{{ if eq .key $as }}is-active{{ end }}"><a href="/policies?status={{ .key }}">{{ .label }} ({{ .count }})</a></li>{{ end }}
+  </ul></div>
+  <a href="/policies/export?status={{ .activeStatus }}&q={{ .query }}" class="button is-small is-light ml-2"><i class="bi bi-file-earmark-excel"></i></a>
+</div>
 
 {{ range .policies }}
-<div class="box" style="border-radius:14px;border-right:4px solid {{ statusHex .Status }};">
-    <div class="is-flex is-justify-content-space-between is-align-items-start mb-2">
-        <div>
-            <p class="has-text-weight-bold mb-0">{{ .EmployeeName }}</p>
-            <p class="is-size-7 has-text-grey">{{ .EmployerName }}</p>
-        </div>
+<div class="pol-mcard {{ if $.isOpen }}mcard-open{{ end }}">
+  <div class="pol-mc-top">
+    {{ if $.isOpen }}<input type="checkbox" class="pol-chk" value="{{ .ID }}" onchange="polSel()" style="margin-top:.2rem;">{{ end }}
+    <div style="flex:1;min-width:0;">
+      <div class="is-flex is-justify-content-space-between">
+        <div><p class="has-text-weight-bold mb-0"><a href="/employee?passport={{ .Passport }}" style="color:inherit;">{{ .EmployeeName }}</a></p>
+          <p class="is-size-7 has-text-grey mb-0">{{ .EmployerName }}</p></div>
         <span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status }}</span>
+      </div>
+      <div class="pol-mc-rows">
+        <div class="r"><span>חברת ביטוח</span><b>{{ .InsuranceCompanyName }}</b></div>
+        <div class="r"><span>דרכון · מס׳ עובד</span><b>{{ .Passport }} · {{ .EmployeeNo }}</b></div>
+        <div class="r"><span>תוקף</span><b>{{ .StartDate }} — {{ .EndDate }}</b></div>
+        {{ if $.isOpen }}<div class="r"><span>קופ״ח · BMI</span><b>{{ .KpName }} · {{ .BMI }}</b></div>{{ end }}
+      </div>
     </div>
-    <div class="is-size-7 has-text-grey">
-        <span class="ml-3"><i class="bi bi-building"></i> {{ .InsuranceCompanyName }}</span>
-        <span class="ml-3"><i class="bi bi-passport"></i> {{ .Passport }}</span><br>
-        <span><i class="bi bi-calendar3"></i> {{ .StartDate }} — {{ .EndDate }}</span>
-    </div>
+    {{ if $.isOpen }}{{ template "pol-rowmenu" . }}{{ end }}
+  </div>
+  {{ if $.isOpen }}<textarea class="pnote" style="width:100%;margin-top:.5rem;" placeholder="הערה ללקוח" onblur="polNote('{{ .ID }}',this.value)">{{ .ClientNote }}</textarea>{{ end }}
 </div>
 {{ else }}
 <div class="notification is-light has-text-centered">לא נמצאו פוליסות</div>
 {{ end }}
+{{ end }}
+
+{{ define "pol-script" }}
+<div class="pbulk" id="pol-bulk">
+  <span class="cnt"><span id="pol-cnt">0</span> נבחרו</span>
+  <button onclick="polBulk('sms')"><i class="bi bi-chat-dots"></i> שלח SMS לנבחרים</button>
+  <button onclick="polBulk('medform')"><i class="bi bi-clipboard2-pulse"></i> יצר שאלון רפואי לנבחרים</button>
+  <button onclick="polBulk('email')"><i class="bi bi-envelope"></i> שלח מייל עם הצהרות</button>
+  <button class="clear" onclick="polClear()">נקה בחירה</button>
+</div>
+<script>
+  function polToast(m){var t=document.getElementById('pol-toast');if(!t){t=document.createElement('div');t.id='pol-toast';document.body.appendChild(t);}t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+  function polDrop(btn){var d=btn.parentElement,o=d.classList.contains('open');document.querySelectorAll('.pdrop.open').forEach(function(x){x.classList.remove('open');});if(!o)d.classList.add('open');}
+  document.addEventListener('click',function(e){ if(!e.target.closest('.pdrop')) document.querySelectorAll('.pdrop.open').forEach(function(x){x.classList.remove('open');}); });
+  function polSelected(){ return [].slice.call(document.querySelectorAll('.pol-chk:checked')).map(function(c){return parseInt(c.value,10);}).filter(function(v){return !isNaN(v);}); }
+  function polSel(){ var ids=polSelected(); var b=document.getElementById('pol-bulk'); if(!b)return;
+    document.getElementById('pol-cnt').textContent=ids.length; b.classList.toggle('show', ids.length>0); }
+  function polAll(cb){ document.querySelectorAll('.pol-chk[value]').forEach(function(c){c.checked=cb.checked;}); polSel(); }
+  function polClear(){ document.querySelectorAll('.pol-chk').forEach(function(c){c.checked=false;}); polSel(); }
+  function polBulk(action){ var ids=polSelected(); if(!ids.length){polToast('לא נבחרו פוליסות');return;}
+    polToast('מבצע…');
+    fetch('/api/v1/policies/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,ids:ids})})
+      .then(function(r){return r.json();}).then(function(d){ polToast(d.message||'בוצע'); polClear(); }).catch(function(){polToast('שגיאה');}); }
+  function polStatus(id,status,label){ document.querySelectorAll('.pdrop.open').forEach(function(x){x.classList.remove('open');});
+    fetch('/api/v1/policies/'+id+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:status})})
+      .then(function(r){return r.json();}).then(function(d){ polToast((label||'')+' · '+(d.message||'עודכן')); setTimeout(function(){location.reload();},700); }).catch(function(){polToast('שגיאה');}); }
+  function polDel(id){ if(!confirm('למחוק את הפוליסה?'))return;
+    fetch('/api/v1/policies/'+id+'/delete',{method:'POST'}).then(function(r){return r.json();}).then(function(d){ polToast(d.message||'נמחק'); setTimeout(function(){location.reload();},700); }).catch(function(){polToast('שגיאה');}); }
+  function polNote(id,note){ fetch('/api/v1/policies/'+id+'/note',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:note})})
+      .then(function(r){return r.json();}).then(function(d){ polToast(d.message||'נשמר'); }).catch(function(){}); }
+  // the bulk bar lives in the desktop view wrapper (display:none on mobile) — move it to <body> so it shows in both
+  (function(){ var b=document.getElementById('pol-bulk'); if(b && b.parentElement!==document.body) document.body.appendChild(b); })();
+</script>
 {{ end }}
