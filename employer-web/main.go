@@ -170,6 +170,8 @@ func main() {
 	r.GET("/medical-forms", recordsPage("medforms"))
 	r.GET("/injury-forms", recordsPage("injuries"))
 	r.GET("/documents", recordsPage("documents"))
+	r.GET("/messages", messagesPage)
+	r.POST("/messages/send", messagesSend)
 	r.POST("/api/v1/records/:entity", apiRecCreate)
 	r.POST("/api/v1/records/:entity/:id", apiRecUpdate)
 	r.POST("/api/v1/records/:entity/:id/delete", apiRecDelete)

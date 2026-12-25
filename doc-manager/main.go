@@ -39,6 +39,7 @@ func main() {
 	loadKpTemplates()
 	loadIsureTemplates()
 	loadInjuryTemplates()
+	migrateMessages()
 
 	// messaging client built from config.yml (self-contained)
 	msg = &messaging.Config{}
@@ -144,6 +145,10 @@ func main() {
 	r.POST("/api/v1/managers/:mid", apiUpdateManager)
 	r.POST("/api/v1/managers/:mid/delete", apiDeleteManager)
 	r.POST("/api/v1/employers-import", apiImportEmployers) // one-shot bulk import
+	// Agent <-> employer messaging (shared store)
+	r.POST("/api/v1/messages", apiMsgSend)
+	r.GET("/api/v1/messages", apiMsgThread)
+	r.GET("/api/v1/messages/threads", apiMsgThreads)
 
 	addr := ":" + cfg.Server.Port
 	log.Printf("🚀 doc-manager on %s  (send=%v) — %d templates, %d questions, %d employers",

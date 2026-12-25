@@ -37,6 +37,23 @@ func docPost(path string, payload map[string]interface{}) (map[string]interface{
 	return out, resp.StatusCode, nil
 }
 
+// docGet GETs JSON from doc-manager and returns the decoded response.
+func docGet(path string) (map[string]interface{}, int, error) {
+	req, err := http.NewRequest("GET", docBase()+path, nil)
+	if err != nil {
+		return nil, 0, err
+	}
+	req.Header.Set("X-Caller", "agent-web")
+	resp, err := (&http.Client{Timeout: 20 * time.Second}).Do(req)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer resp.Body.Close()
+	var out map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&out)
+	return out, resp.StatusCode, nil
+}
+
 // insurer Hebrew name -> doc-manager isure template key (harel has no template)
 var insurerKey = map[string]string{"מנורה": "menora", "איילון": "ayalon", "הכשרה": "hachshara"}
 
