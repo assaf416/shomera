@@ -81,8 +81,9 @@
         .mtop .t{font-weight:800;font-size:1.05rem;}
         .mtop .lang{border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:.15rem .6rem;color:#fff;font-size:.78rem;font-weight:700;}
         .mbody{padding:1rem;}
-        .mtabbar{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:.4rem 0 .55rem;z-index:30;box-shadow:0 -2px 12px rgba(16,42,99,.06);}
-        .mtabbar a{flex:1;text-align:center;color:var(--muted);font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;}
+        .mtabbar{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-between;padding:.4rem .2rem .55rem;z-index:30;box-shadow:0 -2px 12px rgba(16,42,99,.06);overflow-x:auto;scrollbar-width:none;}
+        .mtabbar::-webkit-scrollbar{height:0;}
+        .mtabbar a{flex:1 0 auto;min-width:62px;text-align:center;color:var(--muted);font-size:.7rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;}
         .mtabbar a i{font-size:1.3rem;}
         .mtabbar a.active{color:var(--blue);}
     </style>
@@ -98,6 +99,9 @@
                     <a href="/" class="{{ if eq .page "home" }}active{{ end }}"><i class="bi bi-grid-1x2"></i>{{ .T.dashboard }}</a>
                     <a href="/policies" class="{{ if eq .page "policies" }}active{{ end }}"><i class="bi bi-file-earmark-medical"></i>{{ .T.policies }}</a>
                     <a href="/employees" class="{{ if eq .page "employees" }}active{{ end }}"><i class="bi bi-people"></i>{{ .T.employees }}</a>
+                    <a href="/medical-forms" class="{{ if eq .page "medforms" }}active{{ end }}"><i class="bi bi-clipboard2-pulse"></i>שאלונים רפואיים</a>
+                    <a href="/injury-forms" class="{{ if eq .page "injuries" }}active{{ end }}"><i class="bi bi-bandaid"></i>דיווחי פגיעה</a>
+                    <a href="/documents" class="{{ if eq .page "documents" }}active{{ end }}"><i class="bi bi-folder2-open"></i>מסמכים</a>
                 </nav>
             </aside>
             <div class="main">
@@ -113,6 +117,7 @@
                     {{ else if eq .page "policies" }}{{ template "policies-d" . }}
                     {{ else if eq .page "employees" }}{{ template "employees-d" . }}
                     {{ else if eq .page "employee" }}{{ template "employee-d" . }}
+                    {{ else if or (eq .page "medforms") (eq .page "injuries") (eq .page "documents") }}{{ template "records-d" . }}
                     {{ else }}{{ template "home-d" . }}{{ end }}
                 </div>
                 <div class="foot">{{ .T.copyright }}</div>
@@ -132,12 +137,16 @@
                 {{ else if eq .page "policies" }}{{ template "policies-m" . }}
                 {{ else if eq .page "employees" }}{{ template "employees-m" . }}
                 {{ else if eq .page "employee" }}{{ template "employee-m" . }}
+                {{ else if or (eq .page "medforms") (eq .page "injuries") (eq .page "documents") }}{{ template "records-m" . }}
                 {{ else }}{{ template "home-m" . }}{{ end }}
             </div>
             <nav class="mtabbar">
                 <a href="/" class="{{ if eq .page "home" }}active{{ end }}"><i class="bi bi-grid-1x2"></i>{{ .T.dashboard }}</a>
                 <a href="/policies" class="{{ if eq .page "policies" }}active{{ end }}"><i class="bi bi-file-earmark-medical"></i>{{ .T.policies }}</a>
                 <a href="/employees" class="{{ if eq .page "employees" }}active{{ end }}"><i class="bi bi-people"></i>{{ .T.employees }}</a>
+                <a href="/medical-forms" class="{{ if eq .page "medforms" }}active{{ end }}"><i class="bi bi-clipboard2-pulse"></i>שאלונים</a>
+                <a href="/injury-forms" class="{{ if eq .page "injuries" }}active{{ end }}"><i class="bi bi-bandaid"></i>פגיעות</a>
+                <a href="/documents" class="{{ if eq .page "documents" }}active{{ end }}"><i class="bi bi-folder2-open"></i>מסמכים</a>
             </nav>
         </div>
     </div>

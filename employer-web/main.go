@@ -148,8 +148,10 @@ func statusHex(key string) string {
 func main() {
 	godotenv.Load()
 	loadSeed()
+	seedRecords()
 
-	funcs := template.FuncMap{"statusLabel": statusLabel, "statusHex": statusHex}
+	funcs := template.FuncMap{"statusLabel": statusLabel, "statusHex": statusHex,
+		"json": func(v interface{}) template.JS { b, _ := json.Marshal(v); return template.JS(b) }}
 
 	r := gin.Default()
 	r.SetFuncMap(funcs)
@@ -162,6 +164,12 @@ func main() {
 	r.GET("/employee", employeePage)
 	r.POST("/api/v1/employee/action", employeeAction)
 	r.POST("/api/v1/employee/edit", employeeEdit)
+	r.GET("/medical-forms", recordsPage("medforms"))
+	r.GET("/injury-forms", recordsPage("injuries"))
+	r.GET("/documents", recordsPage("documents"))
+	r.POST("/api/v1/records/:entity", apiRecCreate)
+	r.POST("/api/v1/records/:entity/:id", apiRecUpdate)
+	r.POST("/api/v1/records/:entity/:id/delete", apiRecDelete)
 
 	r.GET("/api/v1/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "healthy", "service": "employer-web"}) })
 	r.GET("/api/v1/stats", func(c *gin.Context) { c.JSON(200, buildStats()) })
