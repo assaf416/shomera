@@ -50,6 +50,12 @@ func addChangeReq(p *Policy, kind, detail string) ChangeReq {
 		Detail: detail, Status: "ממתין", CreatedAt: time.Now().Format("2006-01-02 15:04"), UserName: "מעסיק",
 	}
 	changeReqs = append([]ChangeReq{cr}, changeReqs...) // newest first
+	// mirror to doc-manager (shared hub) so the agent app sees the request
+	docPost("/api/v1/change-requests", map[string]interface{}{
+		"employer_id": employerID, "employer_name": employer.Name,
+		"policy_id": p.ID, "passport": p.Passport, "employee_name": p.EmployeeName,
+		"kind": kind, "detail": detail, "status": "ממתין", "source": "employer",
+	})
 	return cr
 }
 
