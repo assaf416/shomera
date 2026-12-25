@@ -116,6 +116,7 @@
                     {{ else if eq .page "employee" }}{{ template "employee-d" . }}
                     {{ else if eq .page "employers" }}{{ template "employers-d" . }}
                     {{ else if eq .page "chat" }}{{ template "chat-d" . }}
+                    {{ else if eq .page "employerDetail" }}{{ template "employerDetail-d" . }}
                     {{ else }}{{ template "home-d" . }}{{ end }}
                 </div>
                 <div class="foot">© 2026 פרלה — אפליקציית סוכן</div>
@@ -134,6 +135,7 @@
                 {{ else if eq .page "employee" }}{{ template "employee-m" . }}
                 {{ else if eq .page "employers" }}{{ template "employers-m" . }}
                 {{ else if eq .page "chat" }}{{ template "chat-m" . }}
+                {{ else if eq .page "employerDetail" }}{{ template "employerDetail-m" . }}
                 {{ else }}{{ template "home-m" . }}{{ end }}
             </div>
             <nav class="mtabbar">

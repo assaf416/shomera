@@ -25,6 +25,8 @@ func initDB(path string) {
 	seedIfEmpty()
 	migrateExtras()
 	seedExtras()
+	migrateEmployerAssocs()
+	seedEmployerAssocs()
 }
 
 func migrate() {
