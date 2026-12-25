@@ -5,10 +5,23 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
+
+// forceMode returns "mobile" when the request's User-Agent is a mobile device,
+// so the layout serves the Bulma mobile UI server-side (no flash, works w/o JS).
+func forceMode(c *gin.Context) string {
+	ua := strings.ToLower(c.GetHeader("User-Agent"))
+	for _, k := range []string{"mobi", "android", "iphone", "ipod", "ipad", "blackberry", "iemobile", "opera mini", "windows phone"} {
+		if strings.Contains(ua, k) {
+			return "mobile"
+		}
+	}
+	return ""
+}
 
 // ---------- Models (shaped from the real Perla export) ----------
 
@@ -190,6 +203,7 @@ func statusTabs() []gin.H {
 
 func homePage(c *gin.Context) {
 	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"forceMode": forceMode(c),
 		"title": "דשבורד", "page": "home",
 		"stats": buildStats(), "recent": dbRecentPolicies(8),
 	})
@@ -200,6 +214,7 @@ func policiesPage(c *gin.Context) {
 	q := c.Query("q")
 	list := dbPolicies(status, q)
 	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"forceMode": forceMode(c),
 		"title": "פוליסות", "page": "policies",
 		"policies": list, "tabs": statusTabs(),
 		"activeStatus": status, "query": q, "count": len(list),
@@ -209,6 +224,7 @@ func policiesPage(c *gin.Context) {
 func employeesPage(c *gin.Context) {
 	list := dbEmployees(c.Query("q"))
 	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"forceMode": forceMode(c),
 		"title": "עובדים", "page": "employees",
 		"employees": list, "query": c.Query("q"), "count": len(list),
 	})
@@ -217,6 +233,7 @@ func employeesPage(c *gin.Context) {
 func employersPage(c *gin.Context) {
 	list := dbEmployers(c.Query("q"))
 	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"forceMode": forceMode(c),
 		"title": "מעסיקים", "page": "employers",
 		"employers": list, "query": c.Query("q"), "count": len(list),
 	})

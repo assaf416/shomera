@@ -5,8 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, shrink-to-fit=no">
     <title>{{ .title }} · פרלה סוכן</title>
 
+    {{ if eq .forceMode "mobile" }}
+    <link href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.rtl.min.css" rel="stylesheet">
+    {{ else }}
     <link href="https://cdn.jsdelivr.net/npm/@coreui/coreui@4.2.0/dist/css/coreui.rtl.min.css" rel="stylesheet" media="(min-width: 768px)">
     <link href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.rtl.min.css" rel="stylesheet" media="(max-width: 767px)">
+    {{ end }}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -82,7 +86,7 @@
         .mtabbar a.active{color:var(--blue);}
     </style>
 </head>
-<body>
+<body{{ if .forceMode }} data-force-mode="{{ .forceMode }}"{{ end }}>
     <!-- DESKTOP -->
     <div class="d-view">
         <div class="shell">
@@ -140,6 +144,7 @@
         (function(){
             var forced=localStorage.getItem('force-view-mode');
             if(forced){document.body.setAttribute('data-force-mode',forced);return;}
+            if(document.body.getAttribute('data-force-mode')) return; // server decided from User-Agent
             var ua=navigator.userAgent.toLowerCase();
             var m=/android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(ua)||window.innerWidth<768;
             document.body.setAttribute('data-force-mode',m?'mobile':'desktop');
