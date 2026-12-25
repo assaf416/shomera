@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -195,24 +196,10 @@ func employerDetailPage(c *gin.Context) {
 		f("מנהל מטפל", "manager_name"), f("הערה", "note"),
 	}
 
-	secs := []assocSec{
-		{"employments", "העסקות", "bi-briefcase", []assocCol{col("דרכון", "passport"), col("מס׳ עובד", "employee_no"), col("מחלקה", "department"), col("טלפון", "phone_no"), col("התחלה", "start_date"), col("סיום", "end_date"), col("סטטוס", "status")}, assocRows("employments", id)},
-		{"policies", "פוליסות", "bi-file-earmark-medical", []assocCol{col("שם עובד", "employee_name"), col("מס׳ פוליסה", "policy_no"), col("חברת ביטוח", "insurance_company_name"), col("דרכון", "passport"), col("סטטוס", "status"), col("התחלה", "start_date"), col("סיום", "end_date")}, assocRows("policies", id)},
-		{"medical_forms", "שאלונים רפואיים", "bi-clipboard2-pulse", []assocCol{col("דרכון", "passport"), col("חברת ביטוח", "insurance_company_name"), col("סטטוס", "status"), col("נשלח", "sent_at"), col("נחתם", "signed_at")}, assocRows("medical_forms", id)},
-		{"messages", "הודעות", "bi-chat-dots", []assocCol{col("מאת", "sender"), col("הודעה", "body"), col("עובד", "employee_name"), col("פוליסה", "policy_no"), col("תאריך", "created_at")}, employerMessages(id)},
-		{"users", "משתמשים (עובדים אצל המעסיק)", "bi-person-gear", []assocCol{col("שם", "name"), col("אימייל", "email"), col("טלפון", "phone_no"), col("תפקיד", "role")}, assocRows("users", id)},
-		{"notes", "הערות", "bi-sticky", []assocCol{col("הערה", "message"), col("נכתב ע״י", "user_name"), col("תאריך", "created_at")}, assocRows("notes", id)},
-		{"change_requests", "בקשות שינוי", "bi-arrow-left-right", []assocCol{col("סוג", "kind"), col("פירוט", "detail"), col("סטטוס", "status"), col("תאריך", "created_at")}, assocRows("change_requests", id)},
-		{"documents", "מסמכים", "bi-folder2-open", []assocCol{col("סוג", "kind"), col("קובץ", "filename"), col("תאריך", "created_at")}, assocRows("documents", id)},
-		{"imported_medical_forms", "שאלונים שיובאו", "bi-clipboard-check", []assocCol{col("שם", "name"), col("דרכון", "passport"), col("תאריך", "created_at")}, assocRows("imported_medical_forms", id)},
-		{"aggrements", "הסכמים", "bi-file-earmark-text", []assocCol{col("דרכון", "passport"), col("תבנית", "template"), col("נשלח", "sent_at"), col("נחתם", "signed_at")}, assocRows("aggrements", id)},
-		{"injury_forms", "דיווחי פגיעה", "bi-bandaid", []assocCol{col("דרכון", "passport"), col("תאריך פגיעה", "injury_date"), col("איבר", "injured_limb"), col("מקום", "injury_location"), col("סטטוס", "status")}, assocRows("injury_forms", id)},
-		{"executives", "נושאי משרה", "bi-person-badge", []assocCol{col("שם", "name"), col("תפקיד", "role"), col("מס׳ רישיון", "license_no"), col("מתאריך", "from_date"), col("עד", "to_date"), col("מורשה", "representative")}, assocRows("executives", id)},
-		{"imports", "ייבוא", "bi-upload", []assocCol{col("שם", "name"), col("חברת ביטוח", "ins_company_name"), col("סטטוס", "status"), col("תאריך", "created_at")}, assocRows("imports", id)},
-		{"exclusion_forms", "טופסי החרגה", "bi-file-earmark-minus", []assocCol{col("דרכון", "passport"), col("BMI", "bmi"), col("נחתם", "signed_at")}, assocRows("exclusion_forms", id)},
-		{"employer_document_templates", "תבניות מסמכים", "bi-files", []assocCol{col("שם", "name"), col("תאריך", "created_at")}, assocRows("employer_document_templates", id)},
-		{"employee_documents", "מסמכי עובדים", "bi-file-person", []assocCol{col("שם", "name"), col("סטטוס", "status"), col("טלפון", "phone_no"), col("נשלח", "sent_at"), col("נחתם", "signed_at")}, assocRows("employee_documents", id)},
-		{"department_managers", "מנהלי מחלקות", "bi-diagram-3", []assocCol{col("שם", "name"), col("מחלקה", "department"), col("אימייל", "email")}, assocRows("department_managers", id)},
+	defs := employerAssocDefs()
+	cards := make([]gin.H, 0, len(defs))
+	for _, d := range defs {
+		cards = append(cards, gin.H{"key": d.Key, "title": d.Title, "icon": d.Icon, "count": assocCount(d, id)})
 	}
 
 	fields := gin.H{}
@@ -223,7 +210,192 @@ func employerDetailPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "layout.html", gin.H{
 		"forceMode": forceMode(c),
 		"title":     name, "page": "employerDetail",
-		"empID": id, "empName": name, "emp": emp, "empInfo": info, "secs": secs, "empFields": fields,
+		"empID": id, "empName": name, "emp": emp, "empInfo": info, "cards": cards, "empFields": fields,
+	})
+}
+
+// assocDef describes one has_many association: its page key, label, icon, the
+// backing table (empty for special cases like messages), the columns to show,
+// and the real DB columns to search when filtering.
+type assocDef struct {
+	Key, Title, Icon, Table string
+	Cols                    []assocCol
+	Search                  []string
+}
+
+func employerAssocDefs() []assocDef {
+	return []assocDef{
+		{"employees", "עובדים", "bi-people", "employees", []assocCol{col("שם", "name"), col("דרכון", "passport"), col("טלפון", "phone_no"), col("עיסוק", "occupation"), col("עיר", "city"), col("סטטוס", "status")}, []string{"first_name", "last_name", "passport", "phone_no", "occupation", "city", "country", "status"}},
+		{"employments", "העסקות", "bi-briefcase", "employments", []assocCol{col("דרכון", "passport"), col("מס׳ עובד", "employee_no"), col("מחלקה", "department"), col("טלפון", "phone_no"), col("התחלה", "start_date"), col("סיום", "end_date"), col("סטטוס", "status")}, nil},
+		{"policies", "פוליסות", "bi-file-earmark-medical", "policies", []assocCol{col("שם עובד", "employee_name"), col("מס׳ פוליסה", "policy_no"), col("חברת ביטוח", "insurance_company_name"), col("דרכון", "passport"), col("סטטוס", "status"), col("התחלה", "start_date"), col("סיום", "end_date")}, nil},
+		{"medical_forms", "שאלונים רפואיים", "bi-clipboard2-pulse", "medical_forms", []assocCol{col("דרכון", "passport"), col("חברת ביטוח", "insurance_company_name"), col("סטטוס", "status"), col("נשלח", "sent_at"), col("נחתם", "signed_at")}, nil},
+		{"injury_forms", "דיווחי פגיעה", "bi-bandaid", "injury_forms", []assocCol{col("דרכון", "passport"), col("תאריך פגיעה", "injury_date"), col("איבר", "injured_limb"), col("מקום", "injury_location"), col("סטטוס", "status")}, nil},
+		{"messages", "הודעות", "bi-chat-dots", "", []assocCol{col("מאת", "sender"), col("הודעה", "body"), col("עובד", "employee_name"), col("פוליסה", "policy_no"), col("תאריך", "created_at")}, nil},
+		{"documents", "מסמכים", "bi-folder2-open", "documents", []assocCol{col("סוג", "kind"), col("קובץ", "filename"), col("תאריך", "created_at")}, nil},
+		{"change_requests", "בקשות שינוי", "bi-arrow-left-right", "change_requests", []assocCol{col("סוג", "kind"), col("פירוט", "detail"), col("סטטוס", "status"), col("תאריך", "created_at")}, nil},
+		{"notes", "הערות", "bi-sticky", "notes", []assocCol{col("הערה", "message"), col("נכתב ע״י", "user_name"), col("תאריך", "created_at")}, nil},
+		{"aggrements", "הסכמים", "bi-file-earmark-text", "aggrements", []assocCol{col("דרכון", "passport"), col("תבנית", "template"), col("נשלח", "sent_at"), col("נחתם", "signed_at")}, nil},
+		{"exclusion_forms", "טופסי החרגה", "bi-file-earmark-minus", "exclusion_forms", []assocCol{col("דרכון", "passport"), col("BMI", "bmi"), col("נחתם", "signed_at")}, nil},
+		{"imported_medical_forms", "שאלונים שיובאו", "bi-clipboard-check", "imported_medical_forms", []assocCol{col("שם", "name"), col("דרכון", "passport"), col("תאריך", "created_at")}, nil},
+		{"users", "משתמשים", "bi-person-gear", "users", []assocCol{col("שם", "name"), col("אימייל", "email"), col("טלפון", "phone_no"), col("תפקיד", "role")}, nil},
+		{"executives", "נושאי משרה", "bi-person-badge", "executives", []assocCol{col("שם", "name"), col("תפקיד", "role"), col("מס׳ רישיון", "license_no"), col("מתאריך", "from_date"), col("עד", "to_date"), col("מורשה", "representative")}, nil},
+		{"department_managers", "מנהלי מחלקות", "bi-diagram-3", "department_managers", []assocCol{col("שם", "name"), col("מחלקה", "department"), col("אימייל", "email")}, nil},
+		{"imports", "ייבוא", "bi-upload", "imports", []assocCol{col("שם", "name"), col("חברת ביטוח", "ins_company_name"), col("סטטוס", "status"), col("תאריך", "created_at")}, nil},
+		{"employer_document_templates", "תבניות מסמכים", "bi-files", "employer_document_templates", []assocCol{col("שם", "name"), col("תאריך", "created_at")}, nil},
+		{"employee_documents", "מסמכי עובדים", "bi-file-person", "employee_documents", []assocCol{col("שם", "name"), col("סטטוס", "status"), col("טלפון", "phone_no"), col("נשלח", "sent_at"), col("נחתם", "signed_at")}, nil},
+	}
+}
+
+const assocPageSize = 15
+
+func assocCount(d assocDef, id int) int {
+	if d.Key == "messages" {
+		return len(employerMessages(id))
+	}
+	var n int
+	db.QueryRow("SELECT COUNT(*) FROM "+d.Table+" WHERE employer_id=?", id).Scan(&n)
+	return n
+}
+
+func searchCols(d assocDef) []string {
+	if len(d.Search) > 0 {
+		return d.Search
+	}
+	out := make([]string, 0, len(d.Cols))
+	for _, c := range d.Cols {
+		out = append(out, c.Field)
+	}
+	return out
+}
+
+func rowMatches(r map[string]string, q string) bool {
+	q = strings.ToLower(q)
+	for _, v := range r {
+		if strings.Contains(strings.ToLower(v), q) {
+			return true
+		}
+	}
+	return false
+}
+
+// loadAssocPage returns one filtered, paginated page of an association + the
+// total matching count (server-side pagination + filter).
+func loadAssocPage(d assocDef, id int, q string, page int) ([]map[string]string, int) {
+	if page < 1 {
+		page = 1
+	}
+	q = strings.TrimSpace(q)
+
+	// messages are fetched from doc-manager, then filtered + paged in memory
+	if d.Key == "messages" {
+		all := employerMessages(id)
+		if q != "" {
+			f := all[:0:0]
+			for _, r := range all {
+				if rowMatches(r, q) {
+					f = append(f, r)
+				}
+			}
+			all = f
+		}
+		total := len(all)
+		start := (page - 1) * assocPageSize
+		if start > total {
+			start = total
+		}
+		end := start + assocPageSize
+		if end > total {
+			end = total
+		}
+		return all[start:end], total
+	}
+
+	where := "employer_id=?"
+	args := []interface{}{id}
+	if q != "" {
+		like := "%" + q + "%"
+		ors := []string{}
+		for _, cc := range searchCols(d) {
+			ors = append(ors, cc+" LIKE ?")
+			args = append(args, like)
+		}
+		if len(ors) > 0 {
+			where += " AND (" + strings.Join(ors, " OR ") + ")"
+		}
+	}
+	var total int
+	db.QueryRow("SELECT COUNT(*) FROM "+d.Table+" WHERE "+where, args...).Scan(&total)
+
+	pargs := append(append([]interface{}{}, args...), assocPageSize, (page-1)*assocPageSize)
+	raw := qrows("SELECT * FROM "+d.Table+" WHERE "+where+" ORDER BY id DESC LIMIT ? OFFSET ?", pargs...)
+	rows := make([]map[string]string, 0, len(raw))
+	for _, m := range raw {
+		r := map[string]string{}
+		for k, v := range m {
+			r[k] = cellStr(v)
+		}
+		if d.Key == "employees" {
+			if nm := strings.TrimSpace(r["first_name"] + " " + r["last_name"]); nm != "" {
+				r["name"] = nm
+			}
+		}
+		rows = append(rows, r)
+	}
+	return rows, total
+}
+
+// GET /employers/:id/:assoc — a single association on its own paginated page
+func employerAssocPage(c *gin.Context) {
+	id, _ := strconv.Atoi(c.Param("id"))
+	key := c.Param("assoc")
+	erows := qrows("SELECT * FROM employers WHERE id=?", id)
+	if len(erows) == 0 {
+		c.HTML(http.StatusNotFound, "layout.html", gin.H{"forceMode": forceMode(c), "title": "מעסיק לא נמצא", "page": "employerAssoc", "notFound": true})
+		return
+	}
+	name := cellStr(erows[0]["name"])
+	defs := employerAssocDefs()
+	nav := make([]gin.H, 0, len(defs))
+	var cur *assocDef
+	for i := range defs {
+		d := defs[i]
+		nav = append(nav, gin.H{"key": d.Key, "title": d.Title, "icon": d.Icon, "count": assocCount(d, id), "active": d.Key == key})
+		if d.Key == key {
+			cur = &defs[i]
+		}
+	}
+	if cur == nil {
+		c.Redirect(http.StatusSeeOther, "/employers/"+strconv.Itoa(id))
+		return
+	}
+	q := c.Query("q")
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	if page < 1 {
+		page = 1
+	}
+	data, total := loadAssocPage(*cur, id, q, page)
+	pages := (total + assocPageSize - 1) / assocPageSize
+	if pages < 1 {
+		pages = 1
+	}
+	if page > pages {
+		page = pages
+	}
+	from, to := (page-1)*assocPageSize+1, page*assocPageSize
+	if to > total {
+		to = total
+	}
+	if total == 0 {
+		from = 0
+	}
+	sec := assocSec{cur.Key, cur.Title, cur.Icon, cur.Cols, data}
+	c.HTML(http.StatusOK, "layout.html", gin.H{
+		"forceMode": forceMode(c),
+		"title":     name + " · " + cur.Title, "page": "employerAssoc",
+		"empID": id, "empName": name, "nav": nav, "sec": sec,
+		"q": q, "pageNum": page, "pages": pages, "total": total,
+		"hasPrev": page > 1, "hasNext": page < pages, "prev": page - 1, "next": page + 1,
+		"from": from, "to": to,
 	})
 }
 
@@ -277,6 +449,7 @@ func apiEmployerDelete(c *gin.Context) {
 
 // GET /api/v1/employers/:id/:assoc — JSON of one association (for integrations)
 var assocTables = map[string]bool{
+	"employees": true,
 	"employments": true, "policies": true, "medical_forms": true, "users": true,
 	"notes": true, "change_requests": true, "documents": true, "imported_medical_forms": true,
 	"aggrements": true, "injury_forms": true, "executives": true, "imports": true,
