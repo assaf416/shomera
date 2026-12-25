@@ -77,3 +77,5 @@ client-portal/client-portal
 client-portal/server.log
 client-portal/data/*.db
 client-portal/config.yml
+resources/injury-backgrounds/custom/
+resources/kp-card-backgrounds/custom/
