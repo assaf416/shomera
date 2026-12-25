@@ -219,9 +219,22 @@ func base(c *gin.Context, page, titleKey string) gin.H {
 	}
 	return gin.H{
 		"page": page, "lang": lang, "dir": dir, "T": tr[lang],
-		"title":   tr[lang][titleKey],
-		"company": employer.Name,
+		"title":     tr[lang][titleKey],
+		"company":   employer.Name,
+		"forceMode": forceMode(c),
 	}
+}
+
+// forceMode returns "mobile" when the request's User-Agent is a mobile device,
+// so the layout serves the Bulma mobile UI server-side (no flash, works w/o JS).
+func forceMode(c *gin.Context) string {
+	ua := strings.ToLower(c.GetHeader("User-Agent"))
+	for _, k := range []string{"mobi", "android", "iphone", "ipod", "ipad", "blackberry", "iemobile", "opera mini", "windows phone"} {
+		if strings.Contains(ua, k) {
+			return "mobile"
+		}
+	}
+	return ""
 }
 
 // ---------- derived ----------

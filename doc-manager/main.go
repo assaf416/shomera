@@ -124,6 +124,7 @@ func main() {
 	r.POST("/api/v1/medical-forms/templates/upload", apiUploadMedTemplate) // PDF -> stitched PNG -> template
 	r.POST("/api/v1/medical-forms/template/:key", apiSaveMedTemplate)      // editor: save field coords
 	r.GET("/api/v1/medical-forms/:key/preview.pdf", apiMedPreviewPDF)      // download PDF
+	r.GET("/api/v1/medical-forms/:key/erb", apiMedTemplateERB)            // generate Perla .erb partial
 	r.POST("/api/v1/isure", apiCreateIsure)                              // generate insurance certificate
 	r.GET("/api/v1/isure/:token", apiIsureByToken)                       // fetch certificate
 	r.POST("/api/v1/injury-forms", apiCreateInjury)                      // generate injury form (+ push to Perla)

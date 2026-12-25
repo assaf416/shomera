@@ -47,6 +47,7 @@
             <a href="/medical-forms/preview/{{ .tmplKey }}" target="_blank"><i class="bi bi-eye"></i> תצוגה + דמה</a>
             <a href="/api/v1/medical-forms/{{ .tmplKey }}/preview.pdf" target="_blank"><i class="bi bi-file-pdf"></i> הורדת PDF</a>
             <a href="/medical-forms/fill-demo/{{ .tmplKey }}" target="_blank"><i class="bi bi-ui-checks"></i> מסך מילוי עובד</a>
+            <button id="genErb"><i class="bi bi-filetype-html"></i> קוד ERB ל-Perla</button>
             <button class="save" id="save"><i class="bi bi-check2"></i> שמירה</button>
         </span>
     </div>
@@ -153,6 +154,36 @@
                 document.getElementById('res').innerHTML=d.saved?'<span style="color:#16a34a;">נשמר ✓</span>':'<span style="color:#dc2626;">שגיאה</span>';})
               .catch(()=>{b.disabled=false;});
         });
+
+        // ERB generation — save current positions first, then fetch the generated partial
+        document.getElementById('genErb').addEventListener('click',function(){
+            var b=this;b.disabled=true;
+            fetch('/api/v1/medical-forms/template/'+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(T)})
+              .then(()=>fetch('/api/v1/medical-forms/'+KEY+'/erb')).then(r=>r.text()).then(function(code){
+                b.disabled=false;
+                document.getElementById('erbCode').value=code;
+                document.getElementById('erbModal').style.display='flex';
+              }).catch(()=>{b.disabled=false;});
+        });
+        document.getElementById('erbCopy').addEventListener('click',function(){
+            var ta=document.getElementById('erbCode'); ta.select();
+            navigator.clipboard.writeText(ta.value).then(()=>{ this.textContent='הועתק ✓'; var t=this; setTimeout(()=>t.textContent='העתק',1500); });
+        });
     </script>
+
+    <div id="erbModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;align-items:center;justify-content:center;padding:2rem;">
+      <div style="background:#fff;border-radius:12px;max-width:900px;width:100%;max-height:88vh;display:flex;flex-direction:column;padding:1.2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;">
+          <b style="font-size:1.05rem;">קוד ERB ל-Perla</b>
+          <span style="display:flex;gap:.5rem;">
+            <button id="erbCopy" style="background:#143a7b;color:#fff;border:none;border-radius:7px;padding:.4rem .9rem;font-weight:700;cursor:pointer;">העתק</button>
+            <a id="erbDownload" href="/api/v1/medical-forms/{{ .tmplKey }}/erb?download=1" style="background:#eef2ff;color:#143a7b;border-radius:7px;padding:.4rem .9rem;font-weight:700;text-decoration:none;">הורדה .erb</a>
+            <button onclick="document.getElementById('erbModal').style.display='none'" style="background:#f1f5f9;border:none;border-radius:7px;padding:.4rem .9rem;font-weight:700;cursor:pointer;">סגור</button>
+          </span>
+        </div>
+        <p style="margin:0 0 .5rem;color:#64748b;font-size:.82rem;">הדבק ל-<code>app/views/shared/_medical_form_&lt;מבטח&gt;_&lt;שפה&gt;.erb</code> בפרלה</p>
+        <textarea id="erbCode" dir="ltr" readonly style="flex:1;width:100%;min-height:360px;font-family:monospace;font-size:.76rem;border:1px solid #cbd5e1;border-radius:8px;padding:.7rem;white-space:pre;overflow:auto;"></textarea>
+      </div>
+    </div>
 </body>
 </html>
