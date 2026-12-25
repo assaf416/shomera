@@ -55,6 +55,7 @@ type Employee struct {
 	EmployerID   int    `json:"employer_id"`
 	EmployerName string `json:"employer_name"`
 	KpName       string `json:"kp_name"`
+	Email        string `json:"email"`
 }
 
 type Policy struct {
@@ -150,6 +151,7 @@ func main() {
 	r.GET("/employee", employeePage)
 	r.GET("/employers", employersPage)
 	r.POST("/api/v1/employee/action", employeeAction)
+	r.POST("/api/v1/employee/edit", employeeEdit)
 
 	// JSON API
 	r.GET("/api/v1/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "healthy", "service": "agent-web"}) })
@@ -253,18 +255,71 @@ func employeePage(c *gin.Context) {
 		})
 		return
 	}
+	medforms := dbMedicalForms(passport)
+	policies := dbPoliciesByPassport(passport)
+	employments := dbEmployments(passport)
+
+	// toolbar context: is there an unsigned medical form, and the latest policy for downloads
+	hasUnsigned, smsInsurer := false, ""
+	for _, m := range medforms {
+		if str(m["status"]) != "מולא" {
+			hasUnsigned = true
+			smsInsurer = str(m["insurance_company_name"])
+			break
+		}
+	}
+	latest := Policy{}
+	if len(policies) > 0 {
+		latest = policies[len(policies)-1]
+	}
+	empNo := ""
+	if len(employments) > 0 {
+		empNo = str(employments[0]["employee_no"])
+	}
+
 	c.HTML(http.StatusOK, "layout.html", gin.H{
 		"forceMode":   forceMode(c),
 		"title":       emp.FirstName + " " + emp.LastName,
 		"page":        "employee",
 		"emp":         emp,
-		"employments": dbEmployments(passport),
-		"policies":    dbPoliciesByPassport(passport),
-		"medforms":    dbMedicalForms(passport),
+		"employments": employments,
+		"policies":    policies,
+		"medforms":    medforms,
 		"injuries":    dbInjuryForms(passport),
 		"changes":     dbChangeRequests(passport),
 		"documents":   dbDocuments(passport),
+		"hasUnsigned": hasUnsigned,
+		"smsInsurer":  smsInsurer,
+		"latest":      latest,
+		"empNo":       empNo,
 	})
+}
+
+// employeeEdit — update passport/name/phone/email on the employee + emp_no on the
+// primary employment (from the toolbar edit action).
+func employeeEdit(c *gin.Context) {
+	var in struct {
+		Passport  string `json:"passport"`  // current passport (lookup key)
+		NewPass   string `json:"new_passport"`
+		FirstName string `json:"first_name"`
+		LastName  string `json:"last_name"`
+		Phone     string `json:"phone_no"`
+		Email     string `json:"email"`
+		EmpNo     string `json:"employee_no"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		c.JSON(400, gin.H{"error": err.Error()})
+		return
+	}
+	np := in.NewPass
+	if np == "" {
+		np = in.Passport
+	}
+	db.Exec(`UPDATE employees SET first_name=?,last_name=?,phone_no=?,email=?,passport=? WHERE passport=?`,
+		in.FirstName, in.LastName, in.Phone, in.Email, np, in.Passport)
+	db.Exec(`UPDATE employments SET employee_no=?,phone_no=?,passport=? WHERE passport=?`, in.EmpNo, in.Phone, np, in.Passport)
+	db.Exec(`UPDATE policies SET passport=? WHERE passport=?`, np, in.Passport)
+	c.JSON(200, gin.H{"ok": true, "message": "הפרטים עודכנו", "passport": np})
 }
 
 // employeeAction — hamburger-menu actions. isure / kp_card / send_sms call the

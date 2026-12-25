@@ -112,6 +112,7 @@
                     {{ if eq .page "home" }}{{ template "home-d" . }}
                     {{ else if eq .page "policies" }}{{ template "policies-d" . }}
                     {{ else if eq .page "employees" }}{{ template "employees-d" . }}
+                    {{ else if eq .page "employee" }}{{ template "employee-d" . }}
                     {{ else }}{{ template "home-d" . }}{{ end }}
                 </div>
                 <div class="foot">{{ .T.copyright }}</div>
@@ -130,6 +131,7 @@
                 {{ if eq .page "home" }}{{ template "home-m" . }}
                 {{ else if eq .page "policies" }}{{ template "policies-m" . }}
                 {{ else if eq .page "employees" }}{{ template "employees-m" . }}
+                {{ else if eq .page "employee" }}{{ template "employee-m" . }}
                 {{ else }}{{ template "home-m" . }}{{ end }}
             </div>
             <nav class="mtabbar">

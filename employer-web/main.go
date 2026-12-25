@@ -44,6 +44,7 @@ type Employee struct {
 	EmployerID   int    `json:"employer_id"`
 	EmployerName string `json:"employer_name"`
 	KpName       string `json:"kp_name"`
+	Email        string `json:"email"`
 }
 
 type Policy struct {
@@ -158,6 +159,9 @@ func main() {
 	r.GET("/", homePage)
 	r.GET("/policies", policiesPage)
 	r.GET("/employees", employeesPage)
+	r.GET("/employee", employeePage)
+	r.POST("/api/v1/employee/action", employeeAction)
+	r.POST("/api/v1/employee/edit", employeeEdit)
 
 	r.GET("/api/v1/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "healthy", "service": "employer-web"}) })
 	r.GET("/api/v1/stats", func(c *gin.Context) { c.JSON(200, buildStats()) })
