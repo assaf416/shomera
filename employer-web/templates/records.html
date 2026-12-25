@@ -1,0 +1,116 @@
+{{ define "rec-styles" }}
+<style>
+  .rc-wrap{max-width:1000px;}
+  .rc-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap;}
+  .rc-head h2{margin:0;font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:.5rem;}
+  .rc-add{display:inline-flex;align-items:center;gap:.4rem;background:var(--blue);color:#fff;border:none;border-radius:9px;padding:.55rem 1rem;font-weight:700;font-size:.88rem;cursor:pointer;font-family:inherit;}
+  .rc-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:visible;}
+  .rc-tbl{width:100%;border-collapse:collapse;}
+  .rc-tbl th{background:#f8fafc;color:var(--muted);font-size:.74rem;font-weight:700;text-align:start;padding:.55rem .9rem;white-space:nowrap;}
+  .rc-tbl td{padding:.6rem .9rem;border-top:1px solid var(--line);font-size:.88rem;}
+  .rc-tbl td:last-child{text-align:end;white-space:nowrap;width:1%;}
+  .rc-badge{display:inline-block;padding:.1rem .55rem;border-radius:999px;font-size:.74rem;font-weight:700;background:#eef2fb;color:var(--navy);}
+  .rc-ibtn{background:transparent;border:1px solid var(--line);border-radius:7px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:.95rem;margin-inline-start:.25rem;}
+  .rc-ibtn:hover{background:#f1f5f9;color:var(--ink);} .rc-ibtn.del:hover{color:#b91c1c;border-color:#fecaca;}
+  .rc-empty{padding:1.2rem;color:var(--muted);text-align:center;font-size:.88rem;}
+  /* mobile cards */
+  .rc-mcard{display:flex;align-items:flex-start;gap:.5rem;background:#fff;border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem;margin-bottom:.55rem;}
+  .rc-mc-main{flex:1;min-width:0;}
+  .rc-mc-title{font-weight:700;font-size:.97rem;}
+  .rc-mc-rows{margin-top:.3rem;display:flex;flex-direction:column;gap:.15rem;}
+  .rc-mc-row{display:flex;justify-content:space-between;gap:.6rem;font-size:.82rem;color:var(--muted);}
+  .rc-mc-row b{color:var(--ink);font-weight:600;}
+  .rc-modal{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:150;display:none;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow:auto;}
+  .rc-modal.open{display:flex;}
+  .rc-modal-box{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:1.3rem;}
+  .rc-modal-box h3{margin:0 0 .9rem;font-size:1.1rem;}
+  .rc-modal-box label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.6rem;}
+  .rc-modal-box input,.rc-modal-box select{width:100%;margin-top:.2rem;padding:.5rem;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;}
+  .rc-modal-acts{display:flex;gap:.6rem;justify-content:flex-end;margin-top:.9rem;}
+  .rc-modal-acts button{border:none;border-radius:8px;padding:.55rem 1.1rem;font-weight:700;cursor:pointer;font-family:inherit;}
+  .rc-modal-acts .save{background:var(--blue);color:#fff;} .rc-modal-acts .cancel{background:#f1f5f9;color:var(--ink);}
+  #rc-toast{position:fixed;inset-block-end:76px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--navy);color:#fff;padding:.7rem 1.2rem;border-radius:10px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:200;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;}
+  #rc-toast.show{opacity:1;transform:translateY(0);}
+</style>
+{{ end }}
+
+{{/* desktop: table */}}
+{{ define "records-d" }}{{ template "rec-styles" . }}
+<div class="rc-wrap">
+  <div class="rc-head"><h2><i class="bi {{ .recIcon }}"></i> {{ .recTitle }}</h2>
+    <button class="rc-add" onclick="recOpen('')"><i class="bi bi-plus-lg"></i> הוספה</button></div>
+  <div class="rc-card"><div style="overflow-x:auto;"><table class="rc-tbl">
+    <thead><tr>{{ range .fields }}<th>{{ .Label }}</th>{{ end }}<th></th></tr></thead>
+    <tbody>{{ range .rows }}{{ $row := . }}
+      <tr>{{ range $.fields }}<td>{{ index $row .Key }}</td>{{ end }}
+        <td><button class="rc-ibtn" title="עריכה" onclick="recOpen('{{ .id }}')"><i class="bi bi-pencil"></i></button>
+            <button class="rc-ibtn del" title="מחיקה" onclick="recDel('{{ .id }}')"><i class="bi bi-trash"></i></button></td></tr>
+    {{ else }}<tr><td colspan="99" class="rc-empty">אין רשומות</td></tr>{{ end }}</tbody>
+  </table></div></div>
+</div>
+{{ template "rec-crud" . }}
+{{ end }}
+
+{{/* mobile: card list */}}
+{{ define "records-m" }}
+<div class="rc-head"><h2><i class="bi {{ .recIcon }}"></i> {{ .recTitle }}</h2>
+  <button class="rc-add" onclick="recOpen('')"><i class="bi bi-plus-lg"></i> הוספה</button></div>
+{{ $fields := .fields }}
+{{ range .rows }}{{ $row := . }}
+  <div class="rc-mcard"><div class="rc-mc-main">
+    <div class="rc-mc-title">{{ index $row (index $fields 0).Key }}</div>
+    <div class="rc-mc-rows">
+      {{ range $i, $f := $fields }}{{ if gt $i 0 }}<div class="rc-mc-row"><span>{{ $f.Label }}</span><b>{{ index $row $f.Key }}</b></div>{{ end }}{{ end }}
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:.35rem;">
+    <button class="rc-ibtn" onclick="recOpen('{{ .id }}')"><i class="bi bi-pencil"></i></button>
+    <button class="rc-ibtn del" onclick="recDel('{{ .id }}')"><i class="bi bi-trash"></i></button>
+  </div></div>
+{{ else }}<div class="rc-empty">אין רשומות</div>{{ end }}
+{{ end }}
+
+{{/* shared modal + CRUD script (rendered once in the desktop view, which is always in the DOM) */}}
+{{ define "rec-crud" }}
+<div id="rc-modal" class="rc-modal"><div class="rc-modal-box">
+  <h3 id="rc-mtitle">רשומה חדשה</h3>
+  {{ range .fields }}
+  <label>{{ .Label }}
+    {{ if eq .Type "select" }}<select id="rf_{{ .Key }}">{{ range .Options }}<option value="{{ . }}">{{ . }}</option>{{ end }}</select>
+    {{ else if eq .Type "date" }}<input id="rf_{{ .Key }}" placeholder="dd/mm/yyyy">
+    {{ else }}<input id="rf_{{ .Key }}">{{ end }}
+  </label>
+  {{ end }}
+  <div class="rc-modal-acts"><button class="cancel" onclick="recClose()">ביטול</button><button class="save" onclick="recSave()">שמירה</button></div>
+</div></div>
+<script>
+  var REC_ENTITY = {{ .entity }};
+  var REC_FIELDS = [{{ range .fields }}"{{ .Key }}",{{ end }}];
+  var REC_ROWS = {{ json .rows }};
+  var recEditId = '';
+  function recG(id){return document.getElementById(id);}
+  function recToast(m){var t=recG('rc-toast');if(!t){t=document.createElement('div');t.id='rc-toast';document.body.appendChild(t);}t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);}
+  function recOpen(id){
+    var m=recG('rc-modal'); if(m.parentElement!==document.body) document.body.appendChild(m);
+    recEditId=id||'';
+    var row={}; if(id){ (REC_ROWS||[]).forEach(function(r){ if(String(r.id)===String(id)) row=r; }); }
+    recG('rc-mtitle').textContent = id? 'עריכת רשומה':'רשומה חדשה';
+    REC_FIELDS.forEach(function(k){ var el=recG('rf_'+k); if(el) el.value=row[k]||''; });
+    m.classList.add('open');
+  }
+  function recClose(){ recG('rc-modal').classList.remove('open'); }
+  function recSave(){
+    var body={}; REC_FIELDS.forEach(function(k){ var el=recG('rf_'+k); body[k]=el?el.value:''; });
+    var url = recEditId? '/api/v1/records/'+REC_ENTITY+'/'+recEditId : '/api/v1/records/'+REC_ENTITY;
+    fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json();}).then(function(d){ recToast(d.message||'נשמר'); setTimeout(function(){location.reload();},500); })
+      .catch(function(){recToast('שגיאה');});
+  }
+  function recDel(id){
+    if(!confirm('למחוק את הרשומה?')) return;
+    fetch('/api/v1/records/'+REC_ENTITY+'/'+id+'/delete',{method:'POST'})
+      .then(function(r){return r.json();}).then(function(d){ recToast(d.message||'נמחק'); setTimeout(function(){location.reload();},500); })
+      .catch(function(){recToast('שגיאה');});
+  }
+</script>
+{{ end }}
