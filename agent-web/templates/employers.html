@@ -2,61 +2,121 @@
 <div class="pcard">
     <div class="pcard-head">
         <h2>מעסיקים <span style="color:var(--muted);font-weight:600;font-size:.9rem;">({{ .count }})</span></h2>
-        <form method="get" action="/employers" class="d-flex gap-2">
-            <div class="input-group input-group-sm" style="width:280px;">
-                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                <input type="text" name="q" value="{{ .query }}" class="form-control" placeholder="שם, ח.פ. או עיר">
-            </div>
-            <button class="btn btn-sm text-white" style="background:#018ccf;">חיפוש</button>
-        </form>
+        <div class="d-flex gap-2">
+          <form method="get" action="/employers" class="d-flex gap-2">
+              <div class="input-group input-group-sm" style="width:280px;">
+                  <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                  <input type="text" name="q" value="{{ .query }}" class="form-control" placeholder="שם, ח.פ. או עיר">
+              </div>
+              <button class="btn btn-sm text-white" style="background:#018ccf;">חיפוש</button>
+          </form>
+          <button class="btn btn-sm text-white" style="background:#16a34a;" onclick="emplNew()"><i class="bi bi-plus-lg"></i> מעסיק חדש</button>
+        </div>
     </div>
     <div class="pcard-body p-0">
         <div style="overflow-x:auto;">
         <table class="ptable">
             <thead>
-                <tr><th>שם המעביד</th><th>ח.פ. / ע.מ.</th><th>איש קשר</th><th>עיר</th><th>טלפון</th><th>אימייל</th><th>עובדים</th></tr>
+                <tr><th>שם המעביד</th><th>ח.פ. / ע.מ.</th><th>איש קשר</th><th>עיר</th><th>טלפון</th><th>אימייל</th><th>עובדים</th><th></th></tr>
             </thead>
             <tbody>
                 {{ range .employers }}
                 <tr>
-                    <td style="font-weight:600;">{{ .Name }}</td>
+                    <td style="font-weight:600;"><a href="/employers/{{ .ID }}" style="color:var(--blue);text-decoration:none;">{{ .Name }}</a></td>
                     <td>{{ .UID }}</td>
                     <td>{{ .Contact }}</td>
                     <td>{{ .City }}</td>
                     <td>{{ .PhoneNo }}</td>
                     <td style="color:var(--muted);">{{ .Email }}</td>
                     <td><span class="badge-st" style="background:#0e2a63;">{{ .EmployeeCount }}</span></td>
+                    <td class="text-nowrap">
+                        <a href="/employers/{{ .ID }}" class="btn btn-sm btn-outline-secondary" title="פרטים"><i class="bi bi-eye"></i></a>
+                        <button class="btn btn-sm btn-outline-danger" onclick="emplDel({{ .ID }})" title="מחיקה"><i class="bi bi-trash"></i></button>
+                    </td>
                 </tr>
                 {{ else }}
-                <tr><td colspan="7" class="text-center text-muted py-4">לא נמצאו מעסיקים</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">לא נמצאו מעסיקים</td></tr>
                 {{ end }}
             </tbody>
         </table>
         </div>
     </div>
 </div>
+{{ template "empl-script" . }}
 {{ end }}
 
 
 {{ define "employers-m" }}
-<form method="get" action="/employers" class="mb-3">
-    <div class="field has-addons">
-        <div class="control is-expanded"><input class="input" type="text" name="q" value="{{ .query }}" placeholder="חיפוש מעביד..."></div>
-        <div class="control"><button class="button" style="background:#018ccf;color:#fff;"><i class="bi bi-search"></i></button></div>
-    </div>
-</form>
+<div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+  <form method="get" action="/employers" style="flex:1;margin-inline-end:.5rem;">
+      <div class="field has-addons">
+          <div class="control is-expanded"><input class="input" type="text" name="q" value="{{ .query }}" placeholder="חיפוש מעביד..."></div>
+          <div class="control"><button class="button" style="background:#018ccf;color:#fff;"><i class="bi bi-search"></i></button></div>
+      </div>
+  </form>
+  <button class="button is-small" style="background:#16a34a;color:#fff;" onclick="emplNew()"><i class="bi bi-plus-lg"></i></button>
+</div>
 {{ range .employers }}
 <div class="box" style="border-radius:14px;">
     <div class="is-flex is-justify-content-space-between is-align-items-start">
         <div>
-            <p class="has-text-weight-bold mb-0">{{ .Name }}</p>
+            <a href="/employers/{{ .ID }}" style="color:inherit;"><p class="has-text-weight-bold mb-0">{{ .Name }}</p></a>
             <p class="is-size-7 has-text-grey mb-0">ח.פ. {{ .UID }}{{ if .City }} · {{ .City }}{{ end }}</p>
             {{ if .Contact }}<p class="is-size-7 has-text-grey"><i class="bi bi-person"></i> {{ .Contact }}</p>{{ end }}
         </div>
-        <span class="tag" style="background:#0e2a63;color:#fff;">{{ .EmployeeCount }} עובדים</span>
+        <div class="has-text-centered">
+          <span class="tag" style="background:#0e2a63;color:#fff;">{{ .EmployeeCount }} עובדים</span>
+          <div class="mt-2"><a href="/employers/{{ .ID }}" class="button is-small is-light"><i class="bi bi-eye"></i></a>
+          <button class="button is-small is-light has-text-danger" onclick="emplDel({{ .ID }})"><i class="bi bi-trash"></i></button></div>
+        </div>
     </div>
 </div>
 {{ else }}
 <div class="notification is-light has-text-centered">לא נמצאו מעסיקים</div>
 {{ end }}
+{{ template "empl-script" . }}
+{{ end }}
+
+{{ define "empl-script" }}
+<style>
+.el-modal{position:fixed;inset:0;background:rgba(10,20,40,.5);display:flex;align-items:flex-start;justify-content:center;z-index:300;padding:3vh 1rem;overflow:auto;}
+.el-card{background:#fff;border-radius:14px;width:min(640px,100%);padding:1.2rem;}
+.el-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.el-grid .full{grid-column:1/-1;}
+.el-field label{display:block;font-size:.74rem;color:#64748b;margin-bottom:2px;}
+.el-field input,.el-field textarea{width:100%;border:1px solid #e6e9f0;border-radius:8px;padding:.45rem .6rem;font-family:inherit;font-size:.88rem;}
+.el-foot{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem;}
+.el-btn{border:1px solid #e6e9f0;background:#fff;border-radius:9px;padding:.45rem .9rem;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
+.el-btn.pri{background:#16a34a;color:#fff;border-color:#16a34a;}
+</style>
+<script>
+(function(){
+  var FORM=[["name","שם המעסיק",1],["uid","ח.פ. / ע.מ."],["tax_no","מס׳ עוסק"],["contact","איש קשר"],
+    ["phone_no","טלפון"],["mobile","נייד"],["email","אימייל"],["city","עיר"],["street","רחוב"],
+    ["country","מדינה"],["industry","ענף"],["kind","סוג"],["menora_phone","טלפון מנורה"],
+    ["manager_name","מנהל מטפל"],["note","הערה",2]];
+  window.emplNew=function(){
+    var ov=document.createElement('div');ov.className='el-modal';
+    var fields=FORM.map(function(f){
+      var cls=f[2]?' full':'';
+      var inp=f[2]===2?'<textarea name="'+f[0]+'" rows="2"></textarea>':'<input name="'+f[0]+'">';
+      return '<div class="el-field'+cls+'"><label>'+f[1]+'</label>'+inp+'</div>';
+    }).join('');
+    ov.innerHTML='<div class="el-card"><h3>מעסיק חדש</h3><form id="el-form"><div class="el-grid">'+fields+
+      '</div><div class="el-foot"><button type="button" class="el-btn" onclick="this.closest(\'.el-modal\').remove()">ביטול</button>'+
+      '<button type="submit" class="el-btn pri">יצירה</button></div></form></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+    ov.querySelector('#el-form').addEventListener('submit',function(e){
+      e.preventDefault();
+      fetch('/api/v1/employers',{method:'POST',body:new FormData(this)})
+        .then(function(r){return r.json();}).then(function(d){ if(d.id){location.href='/employers/'+d.id;}else{location.reload();} });
+    });
+  };
+  window.emplDel=function(id){
+    if(!confirm('למחוק את המעסיק?'))return;
+    fetch('/api/v1/employers/'+id+'/delete',{method:'POST'}).then(function(r){return r.json();}).then(function(){location.reload();});
+  };
+})();
+</script>
 {{ end }}

@@ -1,0 +1,130 @@
+{{ define "emp-detail-styles" }}
+<style>
+.ed-top{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.2rem;margin-bottom:1rem;}
+.ed-top .ed-h{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.ed-top h2{margin:0;font-size:1.3rem;}
+.ed-top .sub{color:var(--muted);font-size:.85rem;margin-top:2px;}
+.ed-btns{display:flex;gap:.5rem;flex-wrap:wrap;}
+.ed-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:.45rem .8rem;font-weight:700;font-size:.82rem;cursor:pointer;color:var(--ink);display:inline-flex;gap:.4rem;align-items:center;font-family:inherit;text-decoration:none;}
+.ed-btn.pri{background:#018ccf;color:#fff;border-color:#018ccf;}
+.ed-btn.danger{color:#b91c1c;border-color:#f3c9c9;}
+.ed-info{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.55rem .9rem;margin-top:.9rem;}
+.ed-info .k{color:var(--muted);font-size:.72rem;}
+.ed-info .v{font-weight:600;font-size:.88rem;word-break:break-word;}
+.ed-tabs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.5rem;margin-bottom:.7rem;scrollbar-width:thin;}
+.ed-tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .8rem;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;display:inline-flex;gap:.4rem;align-items:center;font-family:inherit;}
+.ed-tab .b{background:#eef2f7;border-radius:999px;font-size:.68rem;padding:0 .4rem;font-weight:800;}
+.ed-tab.on{background:var(--navy);color:#fff;border-color:var(--navy);} .ed-tab.on .b{background:rgba(255,255,255,.25);color:#fff;}
+.ed-panel{display:none;}
+.ed-panel.on{display:block;}
+.ed-tablewrap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;}
+.ed-table{width:100%;border-collapse:collapse;font-size:.84rem;min-width:420px;}
+.ed-table th{background:#f7f9fd;text-align:start;padding:.55rem .7rem;color:var(--muted);font-weight:700;white-space:nowrap;border-bottom:1px solid var(--line);}
+.ed-table td{padding:.5rem .7rem;border-bottom:1px solid var(--line);vertical-align:top;}
+.ed-table tr:last-child td{border-bottom:0;}
+.ed-empty{padding:1.3rem;text-align:center;color:var(--muted);font-size:.85rem;}
+.ed-modal{position:fixed;inset:0;background:rgba(10,20,40,.5);display:flex;align-items:flex-start;justify-content:center;z-index:300;padding:3vh 1rem;overflow:auto;}
+.ed-card{background:#fff;border-radius:14px;width:min(640px,100%);padding:1.2rem;}
+.ed-card h3{margin:0 0 .8rem;}
+.ed-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.ed-grid .full{grid-column:1/-1;}
+.ed-field label{display:block;font-size:.74rem;color:var(--muted);margin-bottom:2px;}
+.ed-field input,.ed-field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:.45rem .6rem;font-family:inherit;font-size:.88rem;}
+.ed-foot{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem;}
+</style>
+{{ end }}
+
+{{ define "emp-detail-body" }}
+{{ template "emp-detail-styles" . }}
+<div class="emp-detail">
+  <div class="ed-top">
+    <div class="ed-h">
+      <div>
+        <h2>{{ .empName }}</h2>
+        <div class="sub"><a href="/employers" style="color:var(--blue);text-decoration:none;"><i class="bi bi-arrow-right"></i> חזרה לרשימת המעסיקים</a></div>
+      </div>
+      <div class="ed-btns">
+        <button class="ed-btn pri" onclick="empEdit()"><i class="bi bi-pencil"></i> עריכה</button>
+        <button class="ed-btn danger" onclick="empDelete()"><i class="bi bi-trash"></i> מחיקה</button>
+      </div>
+    </div>
+    <div class="ed-info">
+      {{ range .empInfo }}{{ if .value }}<div><div class="k">{{ .label }}</div><div class="v">{{ .value }}</div></div>{{ end }}{{ end }}
+    </div>
+  </div>
+
+  <div class="ed-tabs">
+    {{ range $i, $s := .secs }}
+    <button class="ed-tab {{ if eq $i 0 }}on{{ end }}" data-tab="{{ $s.Key }}" onclick="empTab(this)">
+      <i class="bi {{ $s.Icon }}"></i>{{ $s.Title }}<span class="b">{{ len $s.Rows }}</span>
+    </button>
+    {{ end }}
+  </div>
+
+  {{ range $i, $s := .secs }}
+  <div class="ed-panel {{ if eq $i 0 }}on{{ end }}" data-panel="{{ $s.Key }}">
+    {{ if $s.Rows }}
+    <div class="ed-tablewrap">
+      <table class="ed-table">
+        <thead><tr>{{ range $s.Cols }}<th>{{ .Label }}</th>{{ end }}</tr></thead>
+        <tbody>
+          {{ range $r := $s.Rows }}<tr>{{ range $s.Cols }}<td>{{ index $r .Field }}</td>{{ end }}</tr>{{ end }}
+        </tbody>
+      </table>
+    </div>
+    {{ else }}
+    <div class="ed-tablewrap"><div class="ed-empty">אין רשומות</div></div>
+    {{ end }}
+  </div>
+  {{ end }}
+</div>
+
+<script>
+(function(){
+  // scope all handlers to each rendered copy (dual desktop/mobile render)
+  window.empTab = function(btn){
+    var box = btn.closest('.emp-detail');
+    var key = btn.getAttribute('data-tab');
+    box.querySelectorAll('.ed-tab').forEach(function(t){ t.classList.toggle('on', t===btn); });
+    box.querySelectorAll('.ed-panel').forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-panel')===key); });
+  };
+  var EMP = {{ .empFields }};
+  var EMP_ID = {{ .empID }};
+  var FORM = [
+    ["name","שם המעסיק",1],["uid","ח.פ. / ע.מ."],["tax_no","מס׳ עוסק"],["contact","איש קשר"],
+    ["phone_no","טלפון"],["mobile","נייד"],["email","אימייל"],["city","עיר"],["street","רחוב"],
+    ["country","מדינה"],["industry","ענף"],["kind","סוג"],["menora_phone","טלפון מנורה"],
+    ["manager_name","מנהל מטפל"],["note","הערה",2]
+  ];
+  window.empEdit = function(){
+    var ov = document.createElement('div'); ov.className='ed-modal';
+    var fields = FORM.map(function(f){
+      var val = (EMP[f[0]]||'').replace(/"/g,'&quot;');
+      var cls = f[2]===1 ? ' full' : (f[2]===2 ? ' full' : '');
+      var inp = f[2]===2 ? '<textarea name="'+f[0]+'" rows="2">'+val+'</textarea>'
+                         : '<input name="'+f[0]+'" value="'+val+'">';
+      return '<div class="ed-field'+cls+'"><label>'+f[1]+'</label>'+inp+'</div>';
+    }).join('');
+    ov.innerHTML = '<div class="ed-card"><h3>עריכת מעסיק</h3><form id="ed-form"><div class="ed-grid">'+fields+
+      '</div><div class="ed-foot"><button type="button" class="ed-btn" onclick="this.closest(\'.ed-modal\').remove()">ביטול</button>'+
+      '<button type="submit" class="ed-btn pri">שמירה</button></div></form></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); });
+    ov.querySelector('#ed-form').addEventListener('submit',function(e){
+      e.preventDefault();
+      var fd = new FormData(this);
+      fetch('/api/v1/employers/'+EMP_ID,{method:'POST',body:fd})
+        .then(function(r){return r.json();}).then(function(){ location.reload(); });
+    });
+  };
+  window.empDelete = function(){
+    if(!confirm('למחוק את המעסיק? פעולה זו אינה הפיכה.')) return;
+    fetch('/api/v1/employers/'+EMP_ID+'/delete',{method:'POST'})
+      .then(function(r){return r.json();}).then(function(){ location.href='/employers'; });
+  };
+})();
+</script>
+{{ end }}
+
+{{ define "employerDetail-d" }}{{ if .notFound }}<div class="pcard"><div class="pcard-body">המעסיק לא נמצא. <a href="/employers">חזרה</a></div></div>{{ else }}{{ template "emp-detail-body" . }}{{ end }}{{ end }}
+{{ define "employerDetail-m" }}{{ if .notFound }}<div class="notification is-light">המעסיק לא נמצא. <a href="/employers">חזרה</a></div>{{ else }}{{ template "emp-detail-body" . }}{{ end }}{{ end }}
