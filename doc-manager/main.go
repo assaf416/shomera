@@ -40,6 +40,7 @@ func main() {
 	loadIsureTemplates()
 	loadInjuryTemplates()
 	migrateMessages()
+	migrateChangeRequests()
 
 	// messaging client built from config.yml (self-contained)
 	msg = &messaging.Config{}
@@ -149,6 +150,9 @@ func main() {
 	r.POST("/api/v1/messages", apiMsgSend)
 	r.GET("/api/v1/messages", apiMsgThread)
 	r.GET("/api/v1/messages/threads", apiMsgThreads)
+	// Shared policy change-requests (employer -> agent visibility)
+	r.POST("/api/v1/change-requests", apiCRCreate)
+	r.GET("/api/v1/change-requests", apiCRList)
 
 	addr := ":" + cfg.Server.Port
 	log.Printf("🚀 doc-manager on %s  (send=%v) — %d templates, %d questions, %d employers",

@@ -232,7 +232,7 @@ func employerAssocDefs() []assocDef {
 		{"injury_forms", "דיווחי פגיעה", "bi-bandaid", "injury_forms", []assocCol{col("דרכון", "passport"), col("תאריך פגיעה", "injury_date"), col("איבר", "injured_limb"), col("מקום", "injury_location"), col("סטטוס", "status")}, nil},
 		{"messages", "הודעות", "bi-chat-dots", "", []assocCol{col("מאת", "sender"), col("הודעה", "body"), col("עובד", "employee_name"), col("פוליסה", "policy_no"), col("תאריך", "created_at")}, nil},
 		{"documents", "מסמכים", "bi-folder2-open", "documents", []assocCol{col("סוג", "kind"), col("קובץ", "filename"), col("תאריך", "created_at")}, nil},
-		{"change_requests", "בקשות שינוי", "bi-arrow-left-right", "change_requests", []assocCol{col("סוג", "kind"), col("פירוט", "detail"), col("סטטוס", "status"), col("תאריך", "created_at")}, nil},
+		{"change_requests", "בקשות שינוי", "bi-arrow-left-right", "change_requests", []assocCol{col("סוג", "kind"), col("פירוט", "detail"), col("סטטוס", "status"), col("מקור", "source"), col("תאריך", "created_at")}, nil},
 		{"notes", "הערות", "bi-sticky", "notes", []assocCol{col("הערה", "message"), col("נכתב ע״י", "user_name"), col("תאריך", "created_at")}, nil},
 		{"aggrements", "הסכמים", "bi-file-earmark-text", "aggrements", []assocCol{col("דרכון", "passport"), col("תבנית", "template"), col("נשלח", "sent_at"), col("נחתם", "signed_at")}, nil},
 		{"exclusion_forms", "טופסי החרגה", "bi-file-earmark-minus", "exclusion_forms", []assocCol{col("דרכון", "passport"), col("BMI", "bmi"), col("נחתם", "signed_at")}, nil},
@@ -254,7 +254,69 @@ func assocCount(d assocDef, id int) int {
 	}
 	var n int
 	db.QueryRow("SELECT COUNT(*) FROM "+d.Table+" WHERE employer_id=?", id).Scan(&n)
+	if d.Key == "change_requests" {
+		n += len(employerChangeRequests(id)) // employer-initiated, from the shared hub
+	}
 	return n
+}
+
+// pageInMemory filters (q across all fields) + paginates a pre-assembled list.
+func pageInMemory(all []map[string]string, q string, page int) ([]map[string]string, int) {
+	if page < 1 {
+		page = 1
+	}
+	if q = strings.TrimSpace(q); q != "" {
+		f := all[:0:0]
+		for _, r := range all {
+			if rowMatches(r, q) {
+				f = append(f, r)
+			}
+		}
+		all = f
+	}
+	total := len(all)
+	start := (page - 1) * assocPageSize
+	if start > total {
+		start = total
+	}
+	end := start + assocPageSize
+	if end > total {
+		end = total
+	}
+	return all[start:end], total
+}
+
+// localAssocAll reads every row of a local table as string maps (no pagination).
+func localAssocAll(table string, id int) []map[string]string {
+	raw := qrows("SELECT * FROM "+table+" WHERE employer_id=? ORDER BY id DESC", id)
+	out := make([]map[string]string, 0, len(raw))
+	for _, m := range raw {
+		r := map[string]string{}
+		for k, v := range m {
+			r[k] = cellStr(v)
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
+// employerChangeRequests pulls this employer's change requests from doc-manager
+// (the shared hub) — these are the renew/cancel/update requests the employer app created.
+func employerChangeRequests(id int) []map[string]string {
+	out := []map[string]string{}
+	res, _, err := docGet("/api/v1/change-requests?employer_id=" + strconv.Itoa(id))
+	if err != nil {
+		return out
+	}
+	arr, _ := res["change_requests"].([]interface{})
+	for _, it := range arr {
+		m, _ := it.(map[string]interface{})
+		out = append(out, map[string]string{
+			"kind": str(m["kind"]), "detail": str(m["detail"]), "status": str(m["status"]),
+			"created_at": str(m["created_at"]), "source": "מעסיק", "passport": str(m["passport"]),
+		})
+	}
+	return out
 }
 
 func searchCols(d assocDef) []string {
@@ -286,28 +348,19 @@ func loadAssocPage(d assocDef, id int, q string, page int) ([]map[string]string,
 	}
 	q = strings.TrimSpace(q)
 
-	// messages are fetched from doc-manager, then filtered + paged in memory
+	// messages + change_requests are assembled in memory (doc-manager + local seed)
 	if d.Key == "messages" {
-		all := employerMessages(id)
-		if q != "" {
-			f := all[:0:0]
-			for _, r := range all {
-				if rowMatches(r, q) {
-					f = append(f, r)
-				}
+		return pageInMemory(employerMessages(id), q, page)
+	}
+	if d.Key == "change_requests" {
+		all := employerChangeRequests(id) // employer-initiated, from the shared hub (newest first)
+		for _, r := range localAssocAll("change_requests", id) {
+			if r["source"] == "" {
+				r["source"] = "מערכת"
 			}
-			all = f
+			all = append(all, r)
 		}
-		total := len(all)
-		start := (page - 1) * assocPageSize
-		if start > total {
-			start = total
-		}
-		end := start + assocPageSize
-		if end > total {
-			end = total
-		}
-		return all[start:end], total
+		return pageInMemory(all, q, page)
 	}
 
 	where := "employer_id=?"
