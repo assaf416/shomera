@@ -65,6 +65,9 @@ type Policy struct {
 	Status               string `json:"status"`
 	RequestDate          string `json:"request_date"`
 	Signed               bool   `json:"signed"`
+	Handler              string `json:"handler"`
+	Notes                string `json:"notes"`
+	ClientNote           string `json:"client_note"`
 }
 
 type Store struct {
@@ -170,6 +173,11 @@ func main() {
 	r.POST("/api/v1/records/:entity", apiRecCreate)
 	r.POST("/api/v1/records/:entity/:id", apiRecUpdate)
 	r.POST("/api/v1/records/:entity/:id/delete", apiRecDelete)
+	r.GET("/policies/export", policiesExport)
+	r.POST("/api/v1/policies/bulk", apiPoliciesBulk)
+	r.POST("/api/v1/policies/:id/status", apiPolicyStatus)
+	r.POST("/api/v1/policies/:id/delete", apiPolicyDelete)
+	r.POST("/api/v1/policies/:id/note", apiPolicyNote)
 
 	r.GET("/api/v1/health", func(c *gin.Context) { c.JSON(200, gin.H{"status": "healthy", "service": "employer-web"}) })
 	r.GET("/api/v1/stats", func(c *gin.Context) { c.JSON(200, buildStats()) })
@@ -321,6 +329,7 @@ func policiesPage(c *gin.Context) {
 	d["activeStatus"] = status
 	d["query"] = q
 	d["count"] = len(list)
+	d["isOpen"] = status == "open"
 	c.HTML(http.StatusOK, "layout.html", d)
 }
 
