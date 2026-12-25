@@ -1,0 +1,98 @@
+{{ define "policies-d" }}
+<div class="pcard">
+    <div class="pcard-head">
+        <h2>פוליסות <span style="color:var(--muted);font-weight:600;font-size:.9rem;">({{ .count }})</span></h2>
+        <form method="get" action="/policies" class="d-flex gap-2">
+            <input type="hidden" name="status" value="{{ .activeStatus }}">
+            <div class="input-group input-group-sm" style="width:260px;">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" value="{{ .query }}" class="form-control" placeholder="שם עובד, מעביד, דרכון, מס׳ פוליסה">
+            </div>
+            <button class="btn btn-sm text-white" style="background:#018ccf;">חיפוש</button>
+            <button type="button" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel"></i> ייצוא</button>
+        </form>
+    </div>
+
+    <!-- status tabs -->
+    <div class="pcard-body" style="padding-bottom:0;">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            {{ $as := .activeStatus }}
+            {{ range .tabs }}
+            <a href="/policies?status={{ .key }}" class="ptab {{ if eq .key $as }}on{{ end }}"
+               style="{{ if eq .key $as }}background:{{ .hex }};{{ end }}">
+               {{ .label }} <span class="n" {{ if eq .key $as }}style="background:rgba(255,255,255,.25);color:#fff;"{{ end }}>{{ .count }}</span>
+            </a>
+            {{ end }}
+        </div>
+    </div>
+
+    <div class="pcard-body p-0">
+        <div style="overflow-x:auto;">
+        <table class="ptable">
+            <thead>
+                <tr>
+                    <th>תאריך בקשה</th><th>סטטוס</th><th>מס׳ עובד</th><th>שם העובד</th><th>שם המעביד</th>
+                    <th>חברת ביטוח</th><th>התחלה</th><th>סיום</th><th>דרכון</th><th>קופ״ח</th><th>חתימה</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ range .policies }}
+                <tr>
+                    <td>{{ .RequestDate }}</td>
+                    <td><span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status }}</span></td>
+                    <td>{{ .EmployeeNo }}</td>
+                    <td style="font-weight:600;">{{ .EmployeeName }}</td>
+                    <td style="color:var(--muted);">{{ .EmployerName }}</td>
+                    <td>{{ .InsuranceCompanyName }}</td>
+                    <td>{{ .StartDate }}</td>
+                    <td>{{ .EndDate }}</td>
+                    <td>{{ .Passport }}</td>
+                    <td>{{ .KpName }}</td>
+                    <td>{{ if .Signed }}<span class="text-success"><i class="bi bi-check-circle-fill"></i> חתום</span>{{ else }}<span class="text-muted"><i class="bi bi-dash-circle"></i> לא חתום</span>{{ end }}</td>
+                </tr>
+                {{ else }}
+                <tr><td colspan="11" class="text-center text-muted py-4">לא נמצאו פוליסות</td></tr>
+                {{ end }}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+
+{{ define "policies-m" }}
+<form method="get" action="/policies" class="mb-3">
+    <input type="hidden" name="status" value="{{ .activeStatus }}">
+    <div class="field has-addons">
+        <div class="control is-expanded"><input class="input" type="text" name="q" value="{{ .query }}" placeholder="חיפוש פוליסה..."></div>
+        <div class="control"><button class="button" style="background:#018ccf;color:#fff;"><i class="bi bi-search"></i></button></div>
+    </div>
+</form>
+
+<div class="tabs is-small" style="overflow-x:auto;"><ul style="flex-wrap:nowrap;">
+    {{ $as := .activeStatus }}
+    {{ range .tabs }}
+    <li class="{{ if eq .key $as }}is-active{{ end }}"><a href="/policies?status={{ .key }}">{{ .label }} ({{ .count }})</a></li>
+    {{ end }}
+</ul></div>
+
+{{ range .policies }}
+<div class="box" style="border-radius:14px;border-right:4px solid {{ statusHex .Status }};">
+    <div class="is-flex is-justify-content-space-between is-align-items-start mb-2">
+        <div>
+            <p class="has-text-weight-bold mb-0">{{ .EmployeeName }}</p>
+            <p class="is-size-7 has-text-grey">{{ .EmployerName }}</p>
+        </div>
+        <span class="badge-st" style="background:{{ statusHex .Status }};">{{ statusLabel .Status }}</span>
+    </div>
+    <div class="is-size-7 has-text-grey">
+        <span class="ml-3"><i class="bi bi-building"></i> {{ .InsuranceCompanyName }}</span>
+        <span class="ml-3"><i class="bi bi-passport"></i> {{ .Passport }}</span><br>
+        <span><i class="bi bi-calendar3"></i> {{ .StartDate }} — {{ .EndDate }}</span>
+    </div>
+</div>
+{{ else }}
+<div class="notification is-light has-text-centered">לא נמצאו פוליסות</div>
+{{ end }}
+{{ end }}

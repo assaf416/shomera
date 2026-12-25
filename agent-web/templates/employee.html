@@ -1,0 +1,156 @@
+{{ define "ep-styles" }}
+<style>
+  .ep-wrap{max-width:1100px;}
+  .ep-head{display:flex;gap:1rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.25rem;margin-bottom:1rem;}
+  .ep-ava{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;display:grid;place-items:center;font-size:1.5rem;flex:0 0 auto;}
+  .ep-head h2{margin:0;font-size:1.3rem;font-weight:800;}
+  .ep-meta{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;color:var(--muted);font-size:.9rem;margin-top:.2rem;}
+  .ep-meta b{color:var(--ink);font-weight:600;}
+  .ep-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:1rem;overflow:visible;}
+  .ep-card-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.8rem 1.1rem;border-bottom:1px solid var(--line);font-weight:800;}
+  .ep-card-h .cnt{background:#eef2fb;color:var(--navy);border-radius:999px;font-size:.78rem;font-weight:700;padding:.1rem .6rem;}
+  .ep-tbl{width:100%;border-collapse:collapse;}
+  .ep-tbl th{background:#f8fafc;color:var(--muted);font-size:.74rem;font-weight:700;text-align:start;padding:.5rem .9rem;white-space:nowrap;}
+  .ep-tbl td{padding:.6rem .9rem;border-top:1px solid var(--line);font-size:.88rem;vertical-align:middle;}
+  .ep-tbl td:last-child{text-align:end;width:1%;}
+  .ep-badge{display:inline-block;padding:.1rem .55rem;border-radius:999px;font-size:.74rem;font-weight:700;background:#eef2fb;color:var(--navy);}
+  .ep-badge.ok{background:#e7f7ed;color:#15803d;} .ep-badge.warn{background:#fef3c7;color:#92400e;} .ep-badge.bad{background:#fee2e2;color:#b91c1c;}
+  .ep-empty{padding:1rem 1.1rem;color:var(--muted);font-size:.86rem;}
+  .ham{position:relative;display:inline-block;}
+  .ham-btn{background:transparent;border:1px solid var(--line);border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:1.15rem;line-height:1;display:grid;place-items:center;}
+  .ham-btn:hover{background:#f1f5f9;color:var(--ink);}
+  .ham-menu{position:absolute;inset-inline-end:0;top:34px;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(16,42,99,.16);padding:5px;z-index:50;display:none;text-align:start;}
+  .ham.open .ham-menu{display:block;}
+  .ham-act{display:flex;align-items:center;gap:.55rem;padding:.5rem .6rem;border-radius:7px;font-size:.85rem;color:var(--ink);cursor:pointer;white-space:nowrap;}
+  .ham-act:hover{background:#f1f5f9;} .ham-act i{width:1.1rem;text-align:center;color:var(--blue);}
+  .ham-act.danger{color:#b91c1c;} .ham-act.danger i{color:#b91c1c;}
+  #ep-toast{position:fixed;inset-block-end:20px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--navy);color:#fff;padding:.7rem 1.2rem;border-radius:10px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:200;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;}
+  #ep-toast.show{opacity:1;transform:translateY(0);}
+  @media (max-width:767px){ .ep-head{flex-direction:column;text-align:center;} .ham-menu{inset-inline-end:auto;inset-inline-start:0;} }
+</style>
+{{ end }}
+
+{{ define "ep-body" }}
+{{ $pass := .emp.Passport }}
+<div class="ep-wrap">
+  <div class="ep-head">
+    <div class="ep-ava"><i class="bi bi-person"></i></div>
+    <div>
+      <h2>{{ .emp.FirstName }} {{ .emp.LastName }}</h2>
+      <div class="ep-meta">
+        <span><b>דרכון:</b> <span dir="ltr">{{ .emp.Passport }}</span></span>
+        <span><b>טלפון:</b> <span dir="ltr">{{ .emp.PhoneNo }}</span></span>
+        <span><b>מין:</b> {{ .emp.Gender }}</span>
+        <span><b>מדינה:</b> {{ .emp.Country }}</span>
+        <span><b>עיסוק:</b> {{ .emp.Occupation }}</span>
+        {{ if .emp.Status }}<span class="ep-badge ok">{{ .emp.Status }}</span>{{ end }}
+      </div>
+    </div>
+  </div>
+
+  <div class="ep-card">
+    <div class="ep-card-h"><span><i class="bi bi-building"></i> העסקות (מעסיקים) <span class="cnt">{{ len .employments }}</span></span></div>
+    <div style="overflow-x:auto;"><table class="ep-tbl">
+      <thead><tr><th>מעסיק</th><th>מס׳ עובד</th><th>מחלקה</th><th>טלפון</th><th>מתאריך</th><th>עד</th><th>סטטוס</th></tr></thead>
+      <tbody>{{ range .employments }}
+        <tr><td style="font-weight:700;">{{ .employer_name }}</td><td dir="ltr">{{ .employee_no }}</td><td>{{ .department }}</td>
+          <td dir="ltr">{{ .phone_no }}</td><td>{{ .start_date }}</td><td>{{ .end_date }}</td>
+          <td><span class="ep-badge ok">{{ .status }}</span></td></tr>
+      {{ else }}<tr><td colspan="7" class="ep-empty">אין העסקות</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+
+  <div class="ep-card">
+    <div class="ep-card-h"><span><i class="bi bi-shield-check"></i> פוליסות <span class="cnt">{{ len .policies }}</span></span></div>
+    <div style="overflow-x:auto;"><table class="ep-tbl">
+      <thead><tr><th>מבטח</th><th>מס׳ פוליסה</th><th>מעסיק</th><th>תוקף</th><th>סטטוס</th><th></th></tr></thead>
+      <tbody>{{ range .policies }}
+        <tr><td style="font-weight:700;">{{ .InsuranceCompanyName }}</td><td dir="ltr">{{ .PolicyNo }}</td><td>{{ .EmployerName }}</td>
+          <td style="white-space:nowrap;">{{ .StartDate }} — {{ .EndDate }}</td><td><span class="ep-badge">{{ .Status }}</span></td>
+          <td><div class="ham"><button class="ham-btn" type="button" onclick="epToggle(this)">⋮</button><div class="ham-menu">
+            <div class="ham-act" onclick="epAct('isure','אישור ביטוח — {{ .PolicyNo }}')"><i class="bi bi-file-earmark-medical"></i> הצג אישור ביטוח</div>
+            <div class="ham-act" onclick="epAct('kp_card','{{ .KpName }}')"><i class="bi bi-person-vcard"></i> כרטיס קופת חולים</div>
+            <div class="ham-act" onclick="epAct('show','פוליסה {{ .PolicyNo }}')"><i class="bi bi-eye"></i> פרטי פוליסה</div>
+          </div></div></td></tr>
+      {{ else }}<tr><td colspan="6" class="ep-empty">אין פוליסות</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+
+  <div class="ep-card">
+    <div class="ep-card-h"><span><i class="bi bi-clipboard2-pulse"></i> שאלונים רפואיים <span class="cnt">{{ len .medforms }}</span></span></div>
+    <div style="overflow-x:auto;"><table class="ep-tbl">
+      <thead><tr><th>מעסיק</th><th>מבטח</th><th>נשלח</th><th>סטטוס</th><th></th></tr></thead>
+      <tbody>{{ range .medforms }}
+        <tr><td style="font-weight:700;">{{ .employer_name }}</td><td>{{ .insurance_company_name }}</td><td>{{ .sent_at }}</td>
+          <td>{{ if eq (printf "%v" .status) "מולא" }}<span class="ep-badge ok">מולא</span>{{ else }}<span class="ep-badge warn">לא מולא</span>{{ end }}</td>
+          <td><div class="ham"><button class="ham-btn" type="button" onclick="epToggle(this)">⋮</button><div class="ham-menu">
+            {{ if not (eq (printf "%v" .status) "מולא") }}<div class="ham-act" onclick="epAct('send_sms','{{ .employer_name }}')"><i class="bi bi-chat-dots"></i> שלח SMS לעובד</div>{{ end }}
+            <div class="ham-act" onclick="epAct('show','שאלון — {{ .employer_name }}')"><i class="bi bi-eye"></i> הצג שאלון</div>
+          </div></div></td></tr>
+      {{ else }}<tr><td colspan="5" class="ep-empty">אין שאלונים</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+
+  <div class="ep-card">
+    <div class="ep-card-h"><span><i class="bi bi-bandaid"></i> דיווחי פגיעה <span class="cnt">{{ len .injuries }}</span></span></div>
+    <div style="overflow-x:auto;"><table class="ep-tbl">
+      <thead><tr><th>מעסיק</th><th>תאריך</th><th>איבר</th><th>מקום</th><th>סטטוס</th><th></th></tr></thead>
+      <tbody>{{ range .injuries }}
+        <tr><td style="font-weight:700;">{{ .employer_name }}</td><td>{{ .injury_date }}</td><td>{{ .injured_limb }}</td><td>{{ .injury_location }}</td>
+          <td><span class="ep-badge">{{ .status }}</span></td>
+          <td><div class="ham"><button class="ham-btn" type="button" onclick="epToggle(this)">⋮</button><div class="ham-menu">
+            <div class="ham-act" onclick="epAct('show','טופס פגיעה')"><i class="bi bi-eye"></i> הצג טופס פגיעה</div>
+          </div></div></td></tr>
+      {{ else }}<tr><td colspan="6" class="ep-empty">אין דיווחי פגיעה</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+
+  <div class="ep-card">
+    <div class="ep-card-h"><span><i class="bi bi-arrow-repeat"></i> בקשות שינוי <span class="cnt">{{ len .changes }}</span></span></div>
+    <div style="overflow-x:auto;"><table class="ep-tbl">
+      <thead><tr><th>מעסיק</th><th>סוג</th><th>פירוט</th><th>סטטוס</th><th></th></tr></thead>
+      <tbody>{{ range .changes }}
+        <tr><td style="font-weight:700;">{{ .employer_name }}</td><td>{{ .kind }}</td><td>{{ .detail }}</td>
+          <td><span class="ep-badge warn">{{ .status }}</span></td>
+          <td><div class="ham"><button class="ham-btn" type="button" onclick="epToggle(this)">⋮</button><div class="ham-menu">
+            <div class="ham-act" onclick="epAct('approve','{{ .kind }}')"><i class="bi bi-check2"></i> אשר בקשה</div>
+            <div class="ham-act danger" onclick="epAct('reject','{{ .kind }}')"><i class="bi bi-x"></i> דחה בקשה</div>
+          </div></div></td></tr>
+      {{ else }}<tr><td colspan="5" class="ep-empty">אין בקשות שינוי</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+
+  <div class="ep-card">
+    <div class="ep-card-h"><span><i class="bi bi-folder2-open"></i> מסמכים <span class="cnt">{{ len .documents }}</span></span></div>
+    <div style="overflow-x:auto;"><table class="ep-tbl">
+      <thead><tr><th>מעסיק</th><th>סוג</th><th>קובץ</th><th>תאריך</th><th></th></tr></thead>
+      <tbody>{{ range .documents }}
+        <tr><td style="font-weight:700;">{{ .employer_name }}</td><td>{{ .kind }}</td><td><i class="bi bi-file-earmark-text"></i> {{ .filename }}</td><td>{{ .created_at }}</td>
+          <td><div class="ham"><button class="ham-btn" type="button" onclick="epToggle(this)">⋮</button><div class="ham-menu">
+            <div class="ham-act" onclick="epAct('show','{{ .filename }}')"><i class="bi bi-download"></i> הצג / הורד</div>
+          </div></div></td></tr>
+      {{ else }}<tr><td colspan="5" class="ep-empty">אין מסמכים</td></tr>{{ end }}</tbody>
+    </table></div>
+  </div>
+</div>
+
+<div id="ep-toast"></div>
+<script>
+  var EP_PASS = {{ $pass }};
+  function epToggle(btn){
+    var ham=btn.parentElement, open=ham.classList.contains('open');
+    document.querySelectorAll('.ham.open').forEach(function(h){h.classList.remove('open');});
+    if(!open) ham.classList.add('open');
+  }
+  document.addEventListener('click',function(e){ if(!e.target.closest('.ham')) document.querySelectorAll('.ham.open').forEach(function(h){h.classList.remove('open');}); });
+  function epToast(msg){ var t=document.getElementById('ep-toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2600); }
+  function epAct(action,label){
+    document.querySelectorAll('.ham.open').forEach(function(h){h.classList.remove('open');});
+    fetch('/api/v1/employee/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action,label:label,passport:EP_PASS})})
+      .then(function(r){return r.json();}).then(function(d){epToast(d.message||'בוצע');}).catch(function(){epToast('שגיאה');});
+  }
+</script>
+{{ end }}
+
+{{ define "employee-d" }}{{ template "ep-styles" . }}{{ if .notFound }}<div class="ep-empty">עובד לא נמצא</div>{{ else }}{{ template "ep-body" . }}{{ end }}{{ end }}
+{{ define "employee-m" }}{{ template "ep-styles" . }}{{ if .notFound }}<div class="ep-empty">עובד לא נמצא</div>{{ else }}{{ template "ep-body" . }}{{ end }}{{ end }}
