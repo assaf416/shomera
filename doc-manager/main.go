@@ -153,6 +153,12 @@ func main() {
 	// Shared policy change-requests (employer -> agent visibility)
 	r.POST("/api/v1/change-requests", apiCRCreate)
 	r.GET("/api/v1/change-requests", apiCRList)
+	// v2 data-driven documents: spec + preview (HTML) + pdf (download/inline)
+	r.GET("/doc-studio", docStudioPage) // management UI
+	r.GET("/api/v2/documents", apiDocsList)
+	r.GET("/api/v2/documents/:type", apiDocSpec)
+	r.POST("/api/v2/documents/:type/preview", apiDocPreview)
+	r.POST("/api/v2/documents/:type/pdf", apiDocPDF)
 
 	addr := ":" + cfg.Server.Port
 	log.Printf("🚀 doc-manager on %s  (send=%v) — %d templates, %d questions, %d employers",
