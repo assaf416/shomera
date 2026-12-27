@@ -18,9 +18,16 @@ func kpCardTypeList() []gin.H {
 	return out
 }
 
+// GET /kp-cards/templates — card templates per health fund (editor / preview / PDF upload)
+func kpTemplatesPage(c *gin.Context) {
+	d := base("kptemplates", "תבניות כרטיס קופת חולים")
+	d["cardTypes"] = kpCardTypeList()
+	c.HTML(http.StatusOK, "layout.html", d)
+}
+
 // GET /kp-cards — list generated cards + a generate form
 func kpCardsPage(c *gin.Context) {
-	d := base("kpcards", "כרטיסי קופת חולים")
+	d := base("kpcards", "כרטיסים שנוצרו לפוליסות")
 	d["cards"] = query(`SELECT token,card_type,name,uid,passport,created_at FROM kp_cards ORDER BY id DESC LIMIT 100`)
 	d["cardTypes"] = kpCardTypeList()
 	d["base"] = cfg.Server.PublicBaseURL

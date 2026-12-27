@@ -71,8 +71,13 @@ func insurerList() []gin.H {
 }
 
 // GET /isure-certs — list + generate
-func isurePage(c *gin.Context) {
-	d := base("isure", "אישורי ביטוח")
+func isurePage(c *gin.Context) { isureRender(c, "isure", "אישורי ביטוח — תבניות") }
+
+// GET /isure-certs/created — generate + list certificates issued for policies
+func isureCreatedPage(c *gin.Context) { isureRender(c, "isure_created", "אישורי ביטוח — אישורים שהופקו") }
+
+func isureRender(c *gin.Context, page, title string) {
+	d := base(page, title)
 	d["certs"] = query(`SELECT token,insurer,employee_name,passport,policy_no,start_date,end_date,created_at FROM isure_certificates ORDER BY id DESC LIMIT 100`)
 	d["insurers"] = insurerList()
 	d["brandLogos"] = brandLogos

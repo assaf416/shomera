@@ -10,28 +10,34 @@
     "key": "name",
     "label": "שם",
     "type": "text",
-    "x": 59.3,
-    "y": 60.1,
-    "fontPx": 30,
-    "align": "left"
+    "x": 22,
+    "y": 55,
+    "fontPx": 20.6,
+    "align": "left",
+    "color": "#000",
+    "bold": true
    },
    {
     "key": "passport",
     "label": "דרכון",
     "type": "text",
-    "x": 35.2,
-    "y": 59.5,
-    "fontPx": 30,
-    "align": "left"
+    "x": 22,
+    "y": 66,
+    "fontPx": 19.2,
+    "align": "left",
+    "color": "#000",
+    "bold": true
    },
    {
     "key": "uid",
     "label": "מס׳ קופ״ח",
     "type": "text",
-    "x": 67.6,
-    "y": 83.2,
-    "fontPx": 30,
-    "align": "left"
+    "x": 80,
+    "y": 84,
+    "fontPx": 19.2,
+    "align": "right",
+    "color": "#000",
+    "bold": true
    }
   ]
  },
@@ -46,28 +52,34 @@
     "key": "name",
     "label": "שם",
     "type": "text",
-    "x": 26.7,
-    "y": 44.4,
-    "fontPx": 18,
-    "align": "left"
+    "x": 50,
+    "y": 43,
+    "fontPx": 23.4,
+    "align": "center",
+    "color": "#fff",
+    "bold": true
    },
    {
     "key": "uid",
     "label": "מס׳ קופ״ח",
     "type": "text",
-    "x": 3,
-    "y": 67.5,
-    "fontPx": 18,
-    "align": "left"
+    "x": 30,
+    "y": 65.5,
+    "fontPx": 21.2,
+    "align": "right",
+    "color": "#fff",
+    "bold": true
    },
    {
     "key": "passport",
     "label": "דרכון",
     "type": "text",
-    "x": 65.3,
-    "y": 88.2,
-    "fontPx": 18,
-    "align": "left"
+    "x": 78,
+    "y": 84.5,
+    "fontPx": 21.2,
+    "align": "right",
+    "color": "#fff",
+    "bold": true
    }
   ]
  },
@@ -84,8 +96,10 @@
     "type": "text",
     "x": 6,
     "y": 22,
-    "fontPx": 24,
-    "align": "left"
+    "fontPx": 12.7,
+    "align": "left",
+    "color": "#000",
+    "bold": true
    },
    {
     "key": "passport",
@@ -93,8 +107,10 @@
     "type": "text",
     "x": 6,
     "y": 45,
-    "fontPx": 22,
-    "align": "left"
+    "fontPx": 11.4,
+    "align": "left",
+    "color": "#000",
+    "bold": true
    },
    {
     "key": "uid",
@@ -102,8 +118,10 @@
     "type": "text",
     "x": 6,
     "y": 57,
-    "fontPx": 22,
-    "align": "left"
+    "fontPx": 11.4,
+    "align": "left",
+    "color": "#000",
+    "bold": true
    }
   ]
  }

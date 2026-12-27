@@ -78,7 +78,7 @@
       if (f.type === 'text' || f.type === 'textarea') {
         if (!v) return;
         addText(f.x, f.y, f.align || (precise ? 'left' : 'center'), v,
-          { fontPx: f.fontPx, size: f.size, width: f.type === 'textarea' ? (f.w || 50) : 0 });
+          { fontPx: f.fontPx, size: f.size, color: f.color, bold: f.bold, width: f.type === 'textarea' ? (f.w || 50) : 0 });
       } else if (f.type === 'yesno') {
         if (v !== 'yes' && v !== 'no') return;
         var x = v === 'yes' ? f.xYes : f.xNo;
