@@ -268,7 +268,8 @@ func seedIfEmpty() {
 	}
 	b, err := os.ReadFile("data/seed-data.json")
 	if err != nil {
-		log.Fatalf("read seed-data.json: %v", err)
+		log.Printf("seed-data.json not found (%v) - starting with an empty database", err)
+		return
 	}
 	var s seedData
 	if err := json.Unmarshal(b, &s); err != nil {

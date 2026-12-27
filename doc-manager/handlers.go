@@ -130,8 +130,15 @@ func agreementTemplatePreviewPage(c *gin.Context) {
 	})
 }
 
+// GET /signed-agreements — agreement instances and their signing status
+func signedAgreementsPage(c *gin.Context) {
+	d := base("signedagr", "חוזים חתומים")
+	d["agreements"] = query(`SELECT token,employee_name,passport,language,status,created_at,COALESCE(signed_at,'') AS signed_at FROM aggrements ORDER BY id DESC LIMIT 200`)
+	c.HTML(http.StatusOK, "layout.html", d)
+}
+
 func medicalFormsPage(c *gin.Context) {
-	d := base("medforms", "שאלונים רפואיים")
+	d := base("medforms", "שאלונים רפואיים חתומים")
 	d["forms"] = query(`SELECT token,employee_name,passport,language,status,created_at FROM medical_forms ORDER BY id DESC LIMIT 100`)
 	d["medtemplates"] = medTemplateList()
 	d["base"] = cfg.Server.PublicBaseURL
