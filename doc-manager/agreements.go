@@ -108,6 +108,7 @@ func agrSubmit(c *gin.Context) {
 		_ = a
 		fireWebhook("aggrement.signed", c.Param("token"), map[string]interface{}{"employee_id": empID, "employer_id": employerID})
 	}
+	markInvitationCompleted(c.Param("token"))
 	c.JSON(200, gin.H{"token": c.Param("token"), "url": "/a/" + c.Param("token") + "/signed"})
 }
 

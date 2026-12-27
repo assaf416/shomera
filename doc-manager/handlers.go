@@ -222,6 +222,7 @@ func medSubmit(c *gin.Context) {
 	var empID, employerID int
 	db.QueryRow(`SELECT employee_id, employer_id FROM medical_forms WHERE token=?`, c.Param("token")).Scan(&empID, &employerID)
 	fireWebhook("medical_form.signed", c.Param("token"), map[string]interface{}{"employee_id": empID, "employer_id": employerID})
+	markInvitationCompleted(c.Param("token"))
 	c.JSON(200, gin.H{"token": c.Param("token"), "url": "/m/" + c.Param("token") + "/signed"})
 }
 
