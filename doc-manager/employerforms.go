@@ -191,6 +191,7 @@ func apiSubmitForm(c *gin.Context) {
 	}
 	// optionally email the employer with the filled data
 	notifyEmployer(c.Param("token"), body.Answers)
+	markInvitationCompleted(c.Param("token"))
 	c.JSON(200, gin.H{"token": c.Param("token"), "url": "/f/" + c.Param("token") + "/filled"})
 }
 

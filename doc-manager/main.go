@@ -41,6 +41,7 @@ func main() {
 	loadInjuryTemplates()
 	migrateMessages()
 	migrateChangeRequests()
+	migrateInvitations()
 
 	// messaging client built from config.yml (self-contained)
 	msg = &messaging.Config{}
@@ -154,7 +155,11 @@ func main() {
 	r.POST("/api/v1/change-requests", apiCRCreate)
 	r.GET("/api/v1/change-requests", apiCRList)
 	// v2 data-driven documents: spec + preview (HTML) + pdf (download/inline)
-	r.GET("/doc-studio", docStudioPage) // management UI
+	r.GET("/doc-studio", docStudioPage)   // document management UI
+	r.GET("/invitations", invitationsPage) // invitation tracking UI
+	r.GET("/i/:token", invitationClick)    // public click -> redirect to target
+	r.POST("/api/v1/invitations", apiCreateInvitation)
+	r.GET("/api/v1/invitations", apiListInvitations)
 	r.GET("/api/v2/documents", apiDocsList)
 	r.GET("/api/v2/documents/:type", apiDocSpec)
 	r.POST("/api/v2/documents/:type/preview", apiDocPreview)
